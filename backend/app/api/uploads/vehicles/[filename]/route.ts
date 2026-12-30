@@ -13,7 +13,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
   const image = await readVehicleImage(filename);
   if (!image) return new Response("Image not found", { status: 404 });
 
-  return new Response(new Uint8Array(image), {
+  return new Response(new Uint8Array(image.buffer), {
     status: 200,
     headers: {
       "Content-Type": image.contentType,
