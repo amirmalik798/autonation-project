@@ -6,6 +6,7 @@ import "./sales.css";
 import { AdminNavigation } from "../admin-navigation";
 import { RecordPagination } from "../../components/record-pagination";
 import { amountToWords } from "../../lib/money-words";
+import { vehicleMediaUrl } from "../../lib/media";
 
 type SaleRecord = {
   vehicle_id: string;
@@ -394,7 +395,7 @@ export default function AdminSalesPage() {
                     onClick={() => openSale(sale)}
                   >
                     <span className="sales-row-photo">
-                      {sale.image_url ? <img src={sale.image_url.startsWith("http://") || sale.image_url.startsWith("https://") ? sale.image_url : API_BASE + sale.image_url} alt={vehicleName(sale)} /> : <span>AN.</span>}
+                      {sale.image_url ? <img src={vehicleMediaUrl(sale.image_url)} alt={vehicleName(sale)} /> : <span>AN.</span>}
                     </span>
                     <span className="sales-row-main">
                       <span className="sales-row-title">{sale.buyer_name}<small>{dateLabel(sale.sale_date)}</small></span>
@@ -463,7 +464,7 @@ export default function AdminSalesPage() {
                   <div className="crm-detail-section">
                     <div className="crm-detail-section-title">VEHICLE INFORMATION</div>
                     <div className="sales-detail-vehicle">
-                      {selected.image_url && <img src={selected.image_url.startsWith("http://") || selected.image_url.startsWith("https://") ? selected.image_url : API_BASE + selected.image_url} alt={vehicleName(selected)} />}
+                      {selected.image_url && <img src={vehicleMediaUrl(selected.image_url)} alt={vehicleName(selected)} />}
                       <div><strong>{vehicleName(selected)}</strong><small>{selected.trim || "Standard specification"}</small></div>
                     </div>
                     <div className="crm-contact-line"><small>IT # / NUMBER PLATE</small><strong>{selected.vehicle_identifier || "Not recorded"}</strong></div>
