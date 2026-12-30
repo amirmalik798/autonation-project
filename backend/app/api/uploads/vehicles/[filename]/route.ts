@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { readVehicleImage } from "../../../../../lib/vehicle-uploads";
+import { readVehicleImage } from "../../../../lib/vehicle-uploads";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
