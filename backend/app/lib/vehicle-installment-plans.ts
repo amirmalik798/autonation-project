@@ -1,13 +1,6 @@
 import type { PoolClient } from "pg";
 import type { VehicleSaleInput } from "./vehicle-sales";
-
-function toCents(value: number) {
-  return Math.round((value + Number.EPSILON) * 100);
-}
-
-function fromCents(value: number) {
-  return (value / 100).toFixed(2);
-}
+import { centsToMoneyString, requireMoneyToCents } from "./money";
 
 function dueDateFor(startDate: string, frequency: VehicleSaleInput["installmentFrequency"], index: number) {
   const [year, month, day] = startDate.split("-").map(Number);
@@ -25,7 +18,8 @@ function dueDateFor(startDate: string, frequency: VehicleSaleInput["installmentF
 
 export function buildInstallmentSchedule(sale: VehicleSaleInput) {
   if (sale.paymentMode !== "installments") return [];
-  const remainingCents = toCents(sale.salePriceAmount) - toCents(sale.downPaymentAmount);
+  const remainingCents = requireMoneyToCents(sale.salePriceAmount, "Agreed sale price") -
+    requireMoneyToCents(sale.downPaymentAmount, "Down payment");
   const installmentCount = sale.installmentCount || 0;
   const frequency = sale.installmentFrequency || "monthly";
   const firstDueDate = sale.firstInstallmentDate || sale.saleDate;
@@ -35,7 +29,7 @@ export function buildInstallmentSchedule(sale: VehicleSaleInput) {
   return Array.from({ length: installmentCount }, (_, index) => ({
     installmentNumber: index + 1,
     dueDate: dueDateFor(firstDueDate, frequency, index),
-    amount: fromCents(baseCents + (index < extraCents ? 1 : 0)),
+    amount: centsToMoneyString(baseCents + (index < extraCents ? 1 : 0)),
   }));
 }
 
@@ -75,9 +69,9 @@ export async function persistVehicleSale(
   if (existing && hasPayments) {
     const unchanged =
       existing.payment_mode === sale.paymentMode &&
-      toCents(Number(existing.sale_price_amount)) === toCents(sale.salePriceAmount) &&
+      requireMoneyToCents(existing.sale_price_amount, "Saved sale price") === requireMoneyToCents(sale.salePriceAmount, "Agreed sale price") &&
       existing.sale_price_currency.trim() === sale.salePriceCurrency &&
-      toCents(Number(existing.down_payment_amount)) === toCents(sale.downPaymentAmount) &&
+      requireMoneyToCents(existing.down_payment_amount, "Saved down payment") === requireMoneyToCents(sale.downPaymentAmount, "Down payment") &&
       (existing.installment_frequency || null) === sale.installmentFrequency &&
       (existing.installment_count ?? null) === (sale.paymentMode === "installments" ? sale.installmentCount : null) &&
       (existing.first_installment_date || null) === sale.firstInstallmentDate &&
@@ -118,7 +112,7 @@ export async function persistVehicleSale(
     );
   }
 
-  if (sale.downPaymentAmount > 0) {
+  if (requireMoneyToCents(sale.downPaymentAmount, "Down payment") > 0) {
     await client.query(
       "INSERT INTO vehicle_sale_payments (vehicle_id, payment_type, amount, currency, paid_on, method, reference, notes, recorded_by) " +
       "VALUES ($1,'down_payment',$2,$3,$4,$5,$6,$7,$8)",
