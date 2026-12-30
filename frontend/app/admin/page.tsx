@@ -171,6 +171,7 @@ function VehicleEditor({
   const [error, setError] = useState("");
   const [status, setStatus] = useState<AdminVehicle["status"]>(vehicle?.status || "available");
   const [saleAgreementName, setSaleAgreementName] = useState("");
+  const [selectedPhotoNames, setSelectedPhotoNames] = useState<string[]>([]);
   const [isDirty, setIsDirty] = useState(false);
   const [discardDialogOpen, setDiscardDialogOpen] = useState(false);
   const modalRef = useRef<HTMLElement>(null);
@@ -266,13 +267,23 @@ function VehicleEditor({
         </div>
 
         <form className="admin-vehicle-form" onSubmit={handleSubmit} onChange={() => setIsDirty(true)}>
+          <nav className="admin-form-step-nav" aria-label="Vehicle editor sections">
+            <a href="#vehicle-identity"><span>01</span> Identity</a>
+            <a href="#vehicle-specifications"><span>02</span> Specs</a>
+            <a href="#vehicle-pricing"><span>03</span> Listing</a>
+            <a href="#vehicle-description"><span>04</span> Details</a>
+            <a href="#vehicle-gallery"><span>05</span> Photos</a>
+          </nav>
           <div className="admin-form-intro">
             <span className="admin-form-intro-mark">AN<span>.</span></span>
-            <div><strong>{vehicle ? "Vehicle record" : "New inventory record"}</strong><small>Complete the essentials first. Fields marked * are required.</small></div>
-            <span className={"admin-form-status-chip status-" + status}>{status === "hidden" ? "HIDDEN" : status.toUpperCase()}</span>
+            <div><strong>{vehicle ? "Vehicle record" : "New inventory record"}</strong><small>{vehicle ? "Review the existing listing and update only what has changed." : "Build a complete listing. Required fields are marked with an asterisk."}</small></div>
+            <div className="admin-form-intro-badges">
+              <span className={"admin-form-status-chip status-" + status}>{status === "hidden" ? "HIDDEN" : status.toUpperCase()}</span>
+              {isDirty && <span className="admin-form-dirty-chip">UNSAVED</span>}
+            </div>
           </div>
 
-          <div className="admin-form-section">
+          <div className="admin-form-section" id="vehicle-identity">
             <div className="admin-form-section-heading">
               <span>01</span><div><strong>Vehicle identity</strong><small>Core identifiers, model details and classification.</small></div>
             </div>
@@ -287,7 +298,7 @@ function VehicleEditor({
             </div>
           </div>
 
-          <div className="admin-form-section">
+          <div className="admin-form-section" id="vehicle-specifications">
             <div className="admin-form-section-heading">
               <span>02</span><div><strong>Performance & specification</strong><small>Capture verified mechanical and physical details.</small></div>
             </div>
@@ -304,7 +315,7 @@ function VehicleEditor({
             </div>
           </div>
 
-          <div className="admin-form-section">
+          <div className="admin-form-section" id="vehicle-pricing">
             <div className="admin-form-section-heading">
               <span>03</span><div><strong>Pricing & listing</strong><small>Set the advertised price and inventory availability.</small></div>
             </div>
@@ -348,7 +359,7 @@ function VehicleEditor({
             )}
           </div>
 
-          <div className="admin-form-section">
+          <div className="admin-form-section" id="vehicle-description">
             <div className="admin-form-section-heading">
               <span>04</span><div><strong>Description & highlights</strong><small>Help customers understand the vehicle’s condition and value.</small></div>
             </div>
@@ -356,7 +367,7 @@ function VehicleEditor({
             <label className="admin-full-field"><span>Key features <small>One per line · max 30.</small></span><textarea name="features" rows={5} maxLength={4000} defaultValue={(vehicle?.features || []).join("\n")} placeholder={"Leather interior\nParking sensors\nReverse camera\nCruise control"}/></label>
           </div>
 
-          <div className="admin-form-section">
+          <div className="admin-form-section" id="vehicle-gallery">
             <div className="admin-form-section-heading">
               <span>05</span><div><strong>Vehicle photo gallery</strong><small>Up to 10 photos · JPG, PNG, WebP or AVIF · 8 MB max each.</small></div>
             </div>
@@ -372,11 +383,17 @@ function VehicleEditor({
               </div>
             )}
             <label className="admin-upload-zone">
-              <input type="file" name="images" accept="image/jpeg,image/png,image/webp,image/avif" multiple/>
+              <input type="file" name="images" accept="image/jpeg,image/png,image/webp,image/avif" multiple onChange={(event) => setSelectedPhotoNames(Array.from(event.currentTarget.files || []).map((file) => file.name))}/>
               <span className="admin-upload-icon">＋</span>
               <strong>{vehicle ? "Add more photos" : "Choose vehicle photos"}</strong>
               <small>Select multiple images. First image is the new cover.</small>
             </label>
+            {selectedPhotoNames.length > 0 && (
+              <div className="admin-selected-photo-summary" aria-live="polite">
+                <strong>{selectedPhotoNames.length} new photo{selectedPhotoNames.length === 1 ? "" : "s"} selected</strong>
+                <span>{selectedPhotoNames.slice(0, 3).join(" · ")}{selectedPhotoNames.length > 3 ? " · +" + (selectedPhotoNames.length - 3) + " more" : ""}</span>
+              </div>
+            )}
           </div>
 
           {error && <div className="admin-form-error" role="alert">{error}</div>}
