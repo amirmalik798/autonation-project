@@ -225,6 +225,7 @@ function VehicleEditor({
   const [isDirty, setIsDirty] = useState(false);
   const [discardDialogOpen, setDiscardDialogOpen] = useState(false);
   const modalRef = useRef<HTMLElement>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -484,12 +485,29 @@ function VehicleEditor({
                 ))}
               </div>
             )}
-            <label className="admin-upload-zone">
-              <input type="file" name="images" accept="image/jpeg,image/png,image/webp,image/avif" multiple onChange={(event) => setSelectedPhotoNames(Array.from(event.currentTarget.files || []).map((file) => file.name))}/>
-              <span className="admin-upload-icon">＋</span>
+            <div className="admin-upload-zone">
+              <input
+                ref={photoInputRef}
+                className="admin-upload-input"
+                type="file"
+                name="images"
+                accept="image/jpeg,image/png,image/webp,image/avif"
+                multiple
+                tabIndex={-1}
+                aria-hidden="true"
+                onChange={(event) => setSelectedPhotoNames(Array.from(event.currentTarget.files || []).map((file) => file.name))}
+              />
+              <span className="admin-upload-icon" aria-hidden="true">＋</span>
               <strong>{vehicle ? "Add more photos" : "Choose vehicle photos"}</strong>
               <small>Select multiple images. First image is the new cover.</small>
-            </label>
+              <button
+                className="admin-upload-trigger"
+                type="button"
+                onClick={() => photoInputRef.current?.click()}
+              >
+                Browse photos
+              </button>
+            </div>
             {selectedPhotoNames.length > 0 && (
               <div className="admin-selected-photo-summary" aria-live="polite">
                 <strong>{selectedPhotoNames.length} new photo{selectedPhotoNames.length === 1 ? "" : "s"} selected</strong>
