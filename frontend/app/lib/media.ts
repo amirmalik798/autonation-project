@@ -19,7 +19,7 @@ export function vehicleMediaUrl(path: string | null | undefined): string {
   if (normalized.startsWith(BACKEND_UPLOAD_PREFIX)) {
     const filename = normalized.slice(BACKEND_UPLOAD_PREFIX.length);
     if (VEHICLE_IMAGE_FILENAME.test(filename)) {
-      return "/media/vehicles/" + filename;
+      return "/media/vehicles/" + filename + "?v=2";
     }
   }
 
