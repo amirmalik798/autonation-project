@@ -5,6 +5,7 @@ import "../inquiries/inquiries.css";
 import "./sales.css";
 import { AdminNavigation } from "../admin-navigation";
 import { RecordPagination } from "../../components/record-pagination";
+import { useMobileDetailDialog } from "../../lib/use-mobile-detail-dialog";
 import { amountToWords } from "../../lib/money-words";
 import { vehicleMediaUrl } from "../../lib/media";
 
@@ -120,9 +121,15 @@ export default function AdminSalesPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
+  const detailPanelRef = useRef<HTMLElement | null>(null);
   const salesRequestRef = useRef(0);
   const selectionVersionRef = useRef(0);
   const appliedFiltersRef = useRef({ search: "", dateFrom: "", dateTo: "", sort: "newest_sale" });
+  const isMobileDetailViewport = useMobileDetailDialog(
+    mobileDetailOpen,
+    detailPanelRef,
+    () => setMobileDetailOpen(false),
+  );
 
   async function loadSales(
     nextPage = page,
@@ -219,15 +226,6 @@ export default function AdminSalesPage() {
     });
     return () => { active = false; };
   }, []);
-
-  useEffect(() => {
-    if (!mobileDetailOpen) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMobileDetailOpen(false);
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [mobileDetailOpen]);
 
   function openSale(sale: SaleRecord) {
     selectionVersionRef.current += 1;
@@ -421,7 +419,14 @@ export default function AdminSalesPage() {
               />
             </section>
 
-            <aside className={"crm-detail-panel sales-detail-panel" + (mobileDetailOpen ? " is-mobile-open" : "")}>
+            <aside
+              ref={detailPanelRef}
+              className={"crm-detail-panel sales-detail-panel" + (mobileDetailOpen ? " is-mobile-open" : "")}
+              role={isMobileDetailViewport && mobileDetailOpen ? "dialog" : undefined}
+              aria-modal={isMobileDetailViewport && mobileDetailOpen ? true : undefined}
+              aria-label="Sales record details"
+              tabIndex={isMobileDetailViewport && mobileDetailOpen ? -1 : undefined}
+            >
               <div className="crm-mobile-detail-head"><button type="button" onClick={() => setMobileDetailOpen(false)}>← Back to sales</button><span>SALE DETAILS</span></div>
               {!selected ? (
                 <div className="crm-detail-empty">
