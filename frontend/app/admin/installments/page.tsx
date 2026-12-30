@@ -361,6 +361,12 @@ export default function AdminInstallmentsPage() {
   }, []);
 
   useEffect(() => {
+    if (paymentConfirmationOpen && savingPayment) {
+      paymentConfirmationDialogRef.current?.focus();
+    }
+  }, [paymentConfirmationOpen, savingPayment]);
+
+  useEffect(() => {
     if (!paymentConfirmationOpen) return;
 
     const dialog = paymentConfirmationDialogRef.current;
