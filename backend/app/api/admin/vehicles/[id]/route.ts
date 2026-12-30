@@ -3,6 +3,8 @@ import { getPool } from "../../../../lib/db";
 import { isTrustedAdminOrigin, readAdminSession } from "../../../../lib/admin-auth";
 import { jsonResponse, optionsResponse } from "../../../../lib/http";
 import { deleteVehicleImage, saveVehicleImages } from "../../../../lib/vehicle-uploads";
+import { deleteSaleAgreement, saveSaleAgreement } from "../../../../lib/vehicle-sale-uploads";
+import { parseVehicleSale } from "../../../../lib/vehicle-sales";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,6 +29,8 @@ export async function PUT(request: NextRequest, context: RouteContext) {
   if (!isUuid(id)) return jsonResponse(request, { message: "Invalid vehicle ID." }, 400);
 
   let saved: Awaited<ReturnType<typeof saveVehicleImages>> = [];
+  let savedAgreement: Awaited<ReturnType<typeof saveSaleAgreement>> | null = null;
+  let oldAgreementFilename: string | null = null;
   const client = await getPool().connect();
   let committed = false;
 
@@ -56,15 +60,27 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     if (!["new", "used", "certified"].includes(condition)) throw new Error("Choose a valid vehicle condition.");
     if (!["available", "reserved", "sold", "hidden"].includes(status)) throw new Error("Choose a valid listing status.");
     if (!/^[A-Z]{3}$/.test(currency)) throw new Error("Use a three-letter currency code.");
+    const sale = parseVehicleSale(form, status);
 
     const features = text(form, "features", 4000).split("\n").map((item) => item.trim().slice(0, 120)).filter(Boolean).slice(0, 30);
     const files = form.getAll("images").filter((value): value is File => typeof value !== "string" && value.size > 0);
     const removeIds = form.getAll("removeImageIds").filter((value): value is string => typeof value === "string" && isUuid(value));
     const primaryImageId = text(form, "primaryImageId", 36);
+    const agreementValue = form.get("sale_agreement");
+    if (sale && agreementValue && typeof agreementValue !== "string" && agreementValue.size > 0) {
+      savedAgreement = await saveSaleAgreement(agreementValue);
+    }
 
     saved = await saveVehicleImages(files);
 
     await client.query("BEGIN");
+    const currentSale = await client.query(
+      "SELECT agreement_file_name FROM vehicle_sales WHERE vehicle_id = $1 FOR UPDATE",
+      [id],
+    );
+    oldAgreementFilename = currentSale.rows[0]?.agreement_file_name
+      ? String(currentSale.rows[0].agreement_file_name)
+      : null;
     const current = await client.query(
       "SELECT id, image_url, is_primary FROM vehicle_images WHERE vehicle_id = $1 FOR UPDATE",
       [id],
@@ -75,6 +91,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       if (vehicleResult.rowCount === 0) {
         await client.query("ROLLBACK");
         await Promise.all(saved.map((item) => deleteVehicleImage(item.imageUrl)));
+        if (savedAgreement) await deleteSaleAgreement(savedAgreement.filename);
         return jsonResponse(request, { message: "Vehicle not found." }, 404);
       }
       await client.query(
@@ -90,6 +107,22 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     const removedRows = imageRows.rows.filter((row) => removeIds.includes(String(row.id)));
     const remainingRows = imageRows.rows.filter((row) => !removeIds.includes(String(row.id)));
     if (remainingRows.length + saved.length === 0) throw new Error("A vehicle must keep at least one photo.");
+
+    if (sale) {
+      const agreementFilename = savedAgreement?.filename || oldAgreementFilename;
+      if (!agreementFilename) throw new Error("Upload a sale agreement picture before marking this vehicle sold.");
+      await client.query(
+        "INSERT INTO vehicle_sales (vehicle_id, buyer_name, buyer_phone, buyer_email, sale_price_amount, sale_price_currency, sale_date, agreement_file_name) " +
+        "VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (vehicle_id) DO UPDATE SET " +
+        "buyer_name=EXCLUDED.buyer_name, buyer_phone=EXCLUDED.buyer_phone, buyer_email=EXCLUDED.buyer_email, " +
+        "sale_price_amount=EXCLUDED.sale_price_amount, sale_price_currency=EXCLUDED.sale_price_currency, " +
+        "sale_date=EXCLUDED.sale_date, agreement_file_name=EXCLUDED.agreement_file_name, updated_at=NOW()",
+        [id, sale.buyerName, sale.buyerPhone, sale.buyerEmail, sale.salePriceAmount,
+          sale.salePriceCurrency, sale.saleDate, agreementFilename],
+      );
+    } else {
+      await client.query("DELETE FROM vehicle_sales WHERE vehicle_id=$1", [id]);
+    }
 
     await client.query(
       "UPDATE vehicles SET make=$1, model=$2, trim=$3, model_year=$4, price_amount=$5, price_currency=$6, " +
@@ -134,11 +167,15 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     await client.query("COMMIT");
     committed = true;
     await Promise.all(removedRows.map((row) => deleteVehicleImage(String(row.image_url))));
+    if (oldAgreementFilename && (!sale || (savedAgreement && oldAgreementFilename !== savedAgreement.filename))) {
+      await deleteSaleAgreement(oldAgreementFilename);
+    }
     return jsonResponse(request, { message: "Vehicle updated." });
   } catch (error) {
     await client.query("ROLLBACK").catch(() => undefined);
     await Promise.all(saved.map((item) => deleteVehicleImage(item.imageUrl)));
-    const message = error instanceof Error ? error.message : "Unable to update vehicle.";
+    if (savedAgreement) await deleteSaleAgreement(savedAgreement.filename);
+    const message = error instanceof Error ? error.message : "Unable to update vehicle.
     return jsonResponse(request, { message }, message.includes("required") || message.includes("valid") || message.includes("keep") || message.includes("smaller") || message.includes("Upload") ? 400 : 503);
   } finally {
     client.release();
