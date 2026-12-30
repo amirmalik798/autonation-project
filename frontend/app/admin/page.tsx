@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent } from "react";
 import "./admin.css";
 import { AdminNavigation } from "./admin-navigation";
+import { RecordPagination } from "../components/record-pagination";
 
 type VehicleImage = {
   id: string;
@@ -49,12 +50,24 @@ type AdminVehicle = {
   has_sale_agreement?: boolean;
 };
 
+type InventoryStats = {
+  total: number;
+  available: number;
+  reserved: number;
+  sold: number;
+};
+
 type ApiResult = {
   message?: string;
   authenticated?: boolean;
   configured?: boolean;
   email?: string;
   vehicles?: AdminVehicle[];
+  count?: number;
+  page?: number;
+  pages?: number;
+  pageSize?: number;
+  stats?: InventoryStats;
 };
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3002").replace(/\/$/, "");
@@ -471,6 +484,10 @@ export default function AdminPage() {
   const [loginBusy, setLoginBusy] = useState(false);
   const [loginError, setLoginError] = useState("");
   const [vehicles, setVehicles] = useState<AdminVehicle[]>([]);
+  const [page, setPage] = useState(1);
+  const [pages, setPages] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [stats, setStats] = useState<InventoryStats>({ total: 0, available: 0, reserved: 0, sold: 0 });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
@@ -483,11 +500,11 @@ export default function AdminPage() {
   const inventoryRequestRef = useRef(0);
   const appliedInventoryFiltersRef = useRef({ search: "", status: "all" });
 
-  async function loadVehicles(searchTerm = search, status = statusFilter) {
+  async function loadVehicles(nextPage = page, searchTerm = search, status = statusFilter) {
     const requestId = ++inventoryRequestRef.current;
     setLoading(true);
     setError("");
-    const params = new URLSearchParams();
+    const params = new URLSearchParams({ page: String(nextPage) });
     if (searchTerm.trim()) params.set("q", searchTerm.trim());
     if (status !== "all") params.set("status", status);
 
@@ -500,6 +517,10 @@ export default function AdminPage() {
       if (requestId !== inventoryRequestRef.current) return;
       if (!response.ok) throw new Error(result.message || "Unable to load inventory.");
       setVehicles(result.vehicles || []);
+      setPage(result.page || nextPage);
+      setPages(result.pages || 1);
+      setTotal(result.count || 0);
+      setStats(result.stats || { total: 0, available: 0, reserved: 0, sold: 0 });
     } catch (caught) {
       if (requestId === inventoryRequestRef.current) {
         setError(caught instanceof Error ? caught.message : "Unable to load inventory.");
@@ -515,7 +536,7 @@ export default function AdminPage() {
     if (previous.search === search && previous.status === statusFilter) return;
     appliedInventoryFiltersRef.current = { search, status: statusFilter };
     const timeout = window.setTimeout(() => {
-      void loadVehicles(search, statusFilter);
+      void loadVehicles(1, search, statusFilter);
     }, 350);
     return () => window.clearTimeout(timeout);
   }, [search, statusFilter, authState]);
@@ -533,7 +554,7 @@ export default function AdminPage() {
       } else if (response.ok && result.authenticated) {
         setAdminEmail(result.email || "");
         setAuthState("logged-in");
-        void loadVehicles("", "all");
+        void loadVehicles(1, "", "all");
       } else {
         setAuthState("logged-out");
       }
@@ -562,7 +583,7 @@ export default function AdminPage() {
       setAdminEmail(result.email || loginEmail);
       setLoginPassword("");
       setAuthState("logged-in");
-      await loadVehicles("", "all");
+      await loadVehicles(1, "", "all");
     } catch (caught) {
       setLoginError(caught instanceof Error ? caught.message : "Sign in failed.");
     } finally {
@@ -607,12 +628,7 @@ export default function AdminPage() {
     }
   }
 
-  const stats = useMemo(() => ({
-    total: vehicles.length,
-    available: vehicles.filter((vehicle) => vehicle.status === "available").length,
-    reserved: vehicles.filter((vehicle) => vehicle.status === "reserved").length,
-    sold: vehicles.filter((vehicle) => vehicle.status === "sold").length,
-  }), [vehicles]);
+
 
   if (authState === "checking") {
     return <main id="main-content" className="admin-gate"><div className="admin-gate-card"><span className="admin-brand-mark">AN<span>.</span></span><p>SECURE ADMINISTRATION</p><h1>Preparing your workspace…</h1></div></main>;
@@ -729,12 +745,22 @@ export default function AdminPage() {
                 ))}
               </div>
             )}
+            <RecordPagination
+              currentPage={page}
+              totalPages={pages}
+              totalRecords={total}
+              pageSize={25}
+              itemLabel="vehicles"
+              isLoading={loading}
+              ariaLabel="Vehicle inventory pagination"
+              onPageChange={(nextPage) => void loadVehicles(nextPage, search, statusFilter)}
+            />
           </section>
 
         </div>
       </section>
 
-      {editorOpen && <VehicleEditor vehicle={editingVehicle} onClose={() => setEditorOpen(false)} onSaved={() => loadVehicles()}/>}
+      {editorOpen && <VehicleEditor vehicle={editingVehicle} onClose={() => setEditorOpen(false)} onSaved={() => loadVehicles(1)}/>}
       {pendingDeleteVehicle && <AdminConfirmDialog
         eyebrow="PERMANENT ACTION"
         title="Delete vehicle listing?"
