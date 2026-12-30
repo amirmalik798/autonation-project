@@ -37,7 +37,7 @@ export function buildInstallmentSchedule(sale: VehicleSaleInput) {
 
 /**
  * Save sale terms and create a schedule atomically with the vehicle transaction.
- * Once any money has been recorded, contractual amounts and schedule terms are locked.
+ * Paid-in-full terms are locked once recorded; installment terms lock after the first payment.
  */
 export async function persistVehicleSale(
   client: PoolClient,
@@ -68,7 +68,7 @@ export async function persistVehicleSale(
   );
   const hasPayments = Number(paymentResult.rows[0]?.count || 0) > 0;
 
-  if (existing && hasPayments) {
+  if (existing && (hasPayments || existing.payment_mode === "paid_in_full")) {
     const unchanged =
       existing.payment_mode === sale.paymentMode &&
       requireMoneyToCents(existing.sale_price_amount, "Saved sale price") === requireMoneyToCents(sale.salePriceAmount, "Agreed sale price") &&
