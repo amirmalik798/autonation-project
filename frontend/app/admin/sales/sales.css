@@ -41,7 +41,7 @@
   line-height: 1.55;
 }
 .sales-search-row {
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 190px;
 }
 .sales-record-list {
   min-height: 340px;
@@ -302,6 +302,7 @@
 @media (max-width: 650px) {
   .sales-page-heading p { font-size: 13px; }
   .sales-heading-meta { font-size: 8px; }
+  .sales-shell .sales-search-row { grid-template-columns: minmax(0, 1fr); }
   .sales-record-row {
     min-height: 112px;
     grid-template-columns: 50px minmax(0, 1fr);
