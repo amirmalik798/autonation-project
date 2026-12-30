@@ -77,7 +77,7 @@ docker compose down -v
 For an existing database created before vehicle administration was added, apply the migration once. Do not delete the PostgreSQL volume.
 
 ```powershell
-Get-Content .\database\init\002_vehicle_admin_gallery.sql -Raw | docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+Get-Content .\database\init\002_vehicle_admin_gallery.sql -Raw | docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 ```
 
 This adds the vehicle gallery table and richer specifications, then registers each existing cover photo as its first gallery image. Fresh databases run the migration automatically during initial setup.
@@ -93,7 +93,7 @@ docker compose up --build -d
 The vehicle editor supports an optional **IT # / Number Plate** identifier. On an existing database, apply the new migration once from the project root:
 
 ```powershell
-Get-Content .\database\init\004_vehicle_identifier.sql -Raw | docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+Get-Content .\database\init\004_vehicle_identifier.sql -Raw | docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 ```
 
 This adds one nullable field and preserves all existing vehicle data. The identifier is searchable and visible in the private admin workspace only; it is not returned by public vehicle APIs or shown in public website search.
@@ -104,7 +104,7 @@ When a vehicle status is changed to **Sold**, the admin editor reveals required 
 For a database that already exists, apply migration 005 once from the project root:
 
 ```powershell
-Get-Content .\database\init\005_vehicle_sales.sql -Raw | docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+Get-Content .\database\init\005_vehicle_sales.sql -Raw | docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 ```
 
 Fresh databases apply this migration automatically during initial setup. No existing vehicle records are deleted. Changing a vehicle away from **Sold** hides the sale fields from the editor but safely retains the buyer and transaction record, together with the private agreement file. Select **Sold** again to review or update those details. Deleting the vehicle removes its sale record and associated agreement file.
@@ -232,7 +232,7 @@ Customer notes and workflow history are stored separately from the public enquir
 Fresh databases apply all SQL files in `database/init` during initial setup. If your database already existed before the enquiry management feature, apply migration 003 once from the project root in PowerShell:
 
 ```powershell
-Get-Content .\database\init\003_inquiry_management.sql -Raw | docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+Get-Content .\database\init\003_inquiry_management.sql -Raw | docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 ```
 
 This adds priority, assignment and last-contacted fields, creates the activity timeline, and backfills a received event for existing enquiries. It does not delete or recreate existing data. Do not run `docker compose down -v`.
