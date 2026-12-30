@@ -373,7 +373,7 @@ export default function AdminSalesPage() {
                 )}
               </form>
 
-              <div className="crm-list-caption"><small>{total === 0 ? "No sales records" : "Showing " + Math.min(total, (page - 1) * 25 + 1) + "–" + Math.min(total, page * 25) + " of " + total + " records"}</small><small>{stats.agreements_on_file.toLocaleString("en-RW")} agreements on file</small></div>
+              <div className="crm-list-caption"><small>{total === 0 ? "No sales records" : "Showing " + Math.min(total, (page - 1) * 25 + 1) + "–" + Math.min(total, page * 25) + " of " + total + " records"}</small><small>{stats.agreements_on_file.toLocaleString("en-RW")} agreements available</small></div>
 
               <div className="sales-record-list">
                 {loading ? (
@@ -395,7 +395,7 @@ export default function AdminSalesPage() {
                       <span className="sales-row-title">{sale.buyer_name}<small>{dateLabel(sale.sale_date)}</small></span>
                       <span className="sales-row-vehicle">{vehicleName(sale)}</span>
                       <span className="sales-row-contact">{sale.buyer_phone}{sale.buyer_email ? " · " + sale.buyer_email : ""}</span>
-                      <span className="sales-row-tags"><i>COMPLETED SALE</i>{sale.payment_mode === "installments" && <i className="is-financed">INSTALLMENTS</i>}{sale.has_sale_agreement && <i className="has-agreement">AGREEMENT ON FILE</i>}</span>
+                      <span className="sales-row-tags"><i>COMPLETED SALE</i>{sale.payment_mode === "installments" && <i className="is-financed">INSTALLMENTS</i>}{sale.has_sale_agreement && <i className="has-agreement">AGREEMENT AVAILABLE</i>}</span>
                     </span>
                     <span className="sales-row-amount">{formatMoney(sale.sale_price_amount, sale.sale_price_currency)}</span>
                     <span className="sales-row-arrow">↗</span>

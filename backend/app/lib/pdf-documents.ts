@@ -61,6 +61,7 @@ export type ReceiptAllocation = {
   due_date: string;
   scheduled_amount: string;
   applied_amount: string;
+  balance_after: string;
 };
 
 export type PaymentReceiptPdfData = {
@@ -558,8 +559,8 @@ export async function generatePaymentReceiptPdf(data: PaymentReceiptPdfData) {
     } else if (data.allocations.length) {
       sectionHeading(doc, "05  Instalment allocation", documentTitle);
       const x = 44;
-      const widths = [72, 145, 145, doc.page.width - 88 - 72 - 145 - 145];
-      const headings = ["INSTALMENT", "DUE DATE", "SCHEDULED", "APPLIED NOW"];
+      const widths = [56, 112, 112, 112, doc.page.width - 88 - 56 - 112 - 112 - 112];
+      const headings = ["INSTALMENT", "DUE DATE", "SCHEDULED", "APPLIED NOW", "BALANCE AFTER"];
       const tableWidth = widths.reduce((sum, width) => sum + width, 0);
       const drawHeader = () => {
         const y = doc.y;
@@ -582,6 +583,7 @@ export async function generatePaymentReceiptPdf(data: PaymentReceiptPdfData) {
           formatDate(item.due_date),
           formatMoney(item.scheduled_amount, data.currency),
           formatMoney(item.applied_amount, data.currency),
+          formatMoney(item.balance_after, data.currency),
         ];
         let cursor = x;
         values.forEach((value, column) => {
