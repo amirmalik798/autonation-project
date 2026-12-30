@@ -108,7 +108,7 @@ export async function getFeaturedVehicles(): Promise<Vehicle[]> {
 
 export async function getInventoryVehicles(): Promise<VehicleInventory> {
   try {
-    const response = await fetch(apiBaseUrl() + "/api/vehicles?featured=false&page=1&limit=12", {
+    const response = await fetch(apiBaseUrl() + "/api/vehicles?featured=false&page=1&limit=25", {
       cache: "no-store",
       signal: AbortSignal.timeout(3000),
     });
