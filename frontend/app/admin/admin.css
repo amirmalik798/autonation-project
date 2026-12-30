@@ -2808,3 +2808,96 @@
   .admin-installment-setup { padding: 13px 11px; }
   .admin-installment-setup-heading { flex-direction: column; }
 }
+
+
+/* Readability and accessible contrast for the admin workspace and vehicle editor drawer. */
+.admin-shell {
+  --admin-muted: #c0ccda;
+  color: #f3f6fa;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.admin-shell p { color: #c4d0dd; line-height: 1.65; }
+.admin-shell small { color: #bdc9d7; font-size: 12px; line-height: 1.55; }
+.admin-sidebar-label { color: #b8c5d3; font-size: 12px; line-height: 1.5; letter-spacing: .12em; }
+.admin-side-link { color: #d0d9e4; font-size: 14px; }
+.admin-user-chip strong { font-size: 13px; }
+.admin-user-chip small { color: #bdc9d7; font-size: 12px; }
+.admin-sidebar-bottom > button { color: #c7d2de; font-size: 13px; }
+.admin-topbar { color: #c4cfdb; font-size: 12px; }
+.admin-panel-heading h2 { font-size: 24px; line-height: 1.25; }
+.admin-refresh-button { font-size: 13px; }
+.admin-list-toolbar input, .admin-list-toolbar select, .admin-list-search input {
+  color: #f5f7fa;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.admin-list-toolbar input::placeholder, .admin-list-search input::placeholder { color: #a9b8c9; opacity: 1; }
+.admin-editor-modal {
+  color: #f3f6fa;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.admin-editor-header h2 { font-size: clamp(25px, 2.4vw, 30px); line-height: 1.2; }
+.admin-editor-header p { color: #c4d0dd; font-size: 14px; line-height: 1.65; }
+.admin-vehicle-form label > span:first-child {
+  color: #e5ebf2;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.admin-vehicle-form label > span:first-child small {
+  color: #bdc9d7;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.admin-vehicle-form input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.admin-vehicle-form select,
+.admin-vehicle-form textarea {
+  min-height: 48px;
+  color: #f7f9fc;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.admin-vehicle-form textarea { min-height: 116px; }
+.admin-vehicle-form input::placeholder,
+.admin-vehicle-form textarea::placeholder { color: #a9b8c9; opacity: 1; }
+.admin-vehicle-form select option { background: #101b2a; color: #f5f7fa; }
+.admin-vehicle-form input:disabled,
+.admin-vehicle-form select:disabled,
+.admin-vehicle-form textarea:disabled,
+.admin-vehicle-form input[readonly] {
+  color: #c6d1de;
+  opacity: 1;
+  -webkit-text-fill-color: #c6d1de;
+}
+.admin-form-step-nav a { color: #d0dbe7; font-size: 13px; line-height: 1.5; }
+.admin-form-section-heading strong { color: #f7f9fc; font-size: 16px; line-height: 1.4; }
+.admin-form-section-heading small { color: #c0ccda; font-size: 13px; line-height: 1.6; }
+.admin-form-intro > div strong { font-size: 15px; line-height: 1.4; }
+.admin-form-intro > div small { color: #c2cedb; font-size: 13px; line-height: 1.6; }
+.admin-form-status-chip { font-size: 11px; line-height: 1.4; }
+.admin-sale-panel-heading > div > span,
+.admin-installment-setup-heading > div > span { font-size: 11px; line-height: 1.5; }
+.admin-sale-panel-heading strong,
+.admin-installment-setup-heading strong { font-size: 17px; line-height: 1.4; }
+.admin-sale-panel-heading small,
+.admin-installment-setup-heading small { color: #c1cedb; font-size: 13px; line-height: 1.65; }
+.admin-sale-panel-heading em,
+.admin-installment-lock { font-size: 11px; line-height: 1.4; }
+.admin-installment-explainer,
+.admin-installment-terms-lock { color: #c3cfdd; font-size: 13px; line-height: 1.65; }
+.admin-agreement-drop strong, .admin-upload-zone strong { font-size: 15px; line-height: 1.45; }
+.admin-agreement-drop small, .admin-upload-zone small { color: #c0ccda; font-size: 13px; line-height: 1.6; }
+.admin-existing-photo > span { color: #c7d2df; font-size: 13px; line-height: 1.5; }
+.admin-form-error { color: #ffc2c6; font-size: 14px; line-height: 1.6; }
+.admin-editor-actions .admin-button { min-height: 46px; font-size: 14px; }
+@media (max-width: 640px) {
+  .admin-vehicle-form label > span:first-child { font-size: 14px; }
+  .admin-vehicle-form input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  .admin-vehicle-form select,
+  .admin-vehicle-form textarea { font-size: 16px; }
+  .admin-form-section-heading small,
+  .admin-form-intro > div small,
+  .admin-sale-panel-heading small,
+  .admin-installment-setup-heading small { font-size: 13px; }
+}
