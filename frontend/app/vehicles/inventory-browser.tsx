@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
-import type { Vehicle } from "../lib/data";
+import { useEffect, useRef, useState } from "react";
+import type { Vehicle, VehicleFacets } from "../lib/data";
 import { RecordPagination } from "../components/record-pagination";
 
 type InventoryResponse = {
@@ -12,6 +12,7 @@ type InventoryResponse = {
   page?: number;
   pageSize?: number;
   message?: string;
+  facets?: VehicleFacets;
 };
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3002").replace(/\/$/, "");
@@ -20,12 +21,8 @@ const mediaUrl = (path: string) => path.startsWith("http://") || path.startsWith
 type Props = {
   initialVehicles: Vehicle[];
   initialCount: number;
+  initialFacets: VehicleFacets;
 };
-
-function uniqueValues(values: Array<string | null | undefined>) {
-  return Array.from(new Set(values.map((value) => (value || "").trim()).filter(Boolean)))
-    .sort((a, b) => a.localeCompare(b));
-}
 
 function formatMileage(value?: number | null) {
   if (value == null) return "Mileage on request";
@@ -99,10 +96,11 @@ function VehicleInventoryCard({ vehicle, index }: { vehicle: Vehicle; index: num
   );
 }
 
-export function InventoryBrowser({ initialVehicles, initialCount }: Props) {
+export function InventoryBrowser({ initialVehicles, initialCount, initialFacets }: Props) {
   const [vehicles, setVehicles] = useState(initialVehicles);
   const [count, setCount] = useState(initialCount);
   const [totalPages, setTotalPages] = useState(Math.max(1, Math.ceil(initialCount / 25)));
+  const [facets, setFacets] = useState<VehicleFacets>(initialFacets);
   const [search, setSearch] = useState("");
   const [bodyType, setBodyType] = useState("");
   const [make, setMake] = useState("");
@@ -116,14 +114,11 @@ export function InventoryBrowser({ initialVehicles, initialCount }: Props) {
   const [error, setError] = useState("");
   const firstRender = useRef(true);
 
-  const makes = useMemo(() => uniqueValues(initialVehicles.map((vehicle) => vehicle.make)), [initialVehicles]);
-  const bodyTypes = useMemo(() => uniqueValues(initialVehicles.map((vehicle) => vehicle.body_type)), [initialVehicles]);
-  const transmissions = useMemo(() => uniqueValues(initialVehicles.map((vehicle) => vehicle.transmission)), [initialVehicles]);
-  const fuelTypes = useMemo(() => uniqueValues(initialVehicles.map((vehicle) => vehicle.fuel_type)), [initialVehicles]);
-  const years = useMemo(
-    () => Array.from(new Set(initialVehicles.map((vehicle) => vehicle.model_year))).sort((a, b) => b - a),
-    [initialVehicles],
-  );
+  const makes = facets.makes;
+  const bodyTypes = facets.bodyTypes;
+  const transmissions = facets.transmissions;
+  const fuelTypes = facets.fuelTypes;
+  const years = facets.years;
 
   const activeFilterCount = [
     search.trim(),
@@ -176,6 +171,7 @@ export function InventoryBrowser({ initialVehicles, initialCount }: Props) {
         setVehicles(nextVehicles);
         setCount(Number(payload.count || 0));
         setTotalPages(Math.max(1, Number(payload.totalPages) || 1));
+        if (payload.facets) setFacets(payload.facets);
       } catch (caught) {
         if (!controller.signal.aborted) {
           setError(caught instanceof Error ? caught.message : "Unable to refresh vehicle listings.");
