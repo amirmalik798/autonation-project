@@ -102,6 +102,7 @@ export default function AdminSalesPage() {
   const [sales, setSales] = useState<SaleRecord[]>([]);
   const [selected, setSelected] = useState<SaleRecord | null>(null);
   const [search, setSearch] = useState("");
+  const [sortOrder, setSortOrder] = useState("newest_sale");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [appliedDateFrom, setAppliedDateFrom] = useState("");
@@ -116,18 +117,19 @@ export default function AdminSalesPage() {
   const [error, setError] = useState("");
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
   const salesRequestRef = useRef(0);
-  const appliedFiltersRef = useRef({ search: "", dateFrom: "", dateTo: "" });
+  const appliedFiltersRef = useRef({ search: "", dateFrom: "", dateTo: "", sort: "newest_sale" });
 
   async function loadSales(
     nextPage = page,
     term = search,
     fromDate = appliedDateFrom,
     toDate = appliedDateTo,
+    sort = sortOrder,
   ) {
     const requestId = ++salesRequestRef.current;
     setLoading(true);
     setError("");
-    const params = new URLSearchParams({ page: String(nextPage) });
+    const params = new URLSearchParams({ page: String(nextPage), sort });
     if (term.trim()) params.set("q", term.trim());
     if (fromDate) params.set("from", fromDate);
     if (toDate) params.set("to", toDate);
@@ -173,19 +175,21 @@ export default function AdminSalesPage() {
     if (
       previous.search === search &&
       previous.dateFrom === appliedDateFrom &&
-      previous.dateTo === appliedDateTo
+      previous.dateTo === appliedDateTo &&
+      previous.sort === sortOrder
     ) return;
 
     appliedFiltersRef.current = {
       search,
       dateFrom: appliedDateFrom,
       dateTo: appliedDateTo,
+      sort: sortOrder,
     };
     const timeout = window.setTimeout(() => {
-      void loadSales(1, search, appliedDateFrom, appliedDateTo);
+      void loadSales(1, search, appliedDateFrom, appliedDateTo, sortOrder);
     }, 350);
     return () => window.clearTimeout(timeout);
-  }, [search, appliedDateFrom, appliedDateTo, authState]);
+  }, [search, appliedDateFrom, appliedDateTo, sortOrder, authState]);
 
   useEffect(() => {
     let active = true;
@@ -334,6 +338,9 @@ export default function AdminSalesPage() {
 
               <div className="crm-search-row sales-search-row">
                 <label className="crm-search-box"><span>⌕</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search buyer, contact, vehicle or plate" aria-label="Search sales records" autoComplete="off"/><small className="crm-live-search-hint">LIVE</small></label>
+                <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)} aria-label="Sort sales records">
+                  <option value="newest_sale">Newest sale date</option><option value="oldest_sale">Oldest sale date</option><option value="recently_recorded">Recently recorded</option><option value="buyer_asc">Buyer: A–Z</option><option value="vehicle_asc">Vehicle: A–Z</option>
+                </select>
               </div>
 
               <form className="sales-date-filter" onSubmit={applyDateFilter}>
@@ -401,7 +408,7 @@ export default function AdminSalesPage() {
                 itemLabel="sales"
                 isLoading={loading}
                 ariaLabel="Sales ledger pagination"
-                onPageChange={(nextPage) => void loadSales(nextPage, search, appliedDateFrom, appliedDateTo)}
+                onPageChange={(nextPage) => void loadSales(nextPage, search, appliedDateFrom, appliedDateTo, sortOrder)}
               />
             </section>
 
