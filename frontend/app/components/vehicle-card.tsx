@@ -4,9 +4,6 @@ import type { Vehicle } from "../lib/data";
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3002").replace(/\/$/, "");
 const mediaUrl = (path: string) => path.startsWith("http://") || path.startsWith("https://") ? path : API_BASE + path;
 
-const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3002").replace(/\/$/, "");
-const mediaUrl = (path: string) => path.startsWith("http://") || path.startsWith("https://") ? path : API_BASE + path;
-
 function formatMileage(value?: number | null) {
   return value == null ? "Mileage on request" : `${new Intl.NumberFormat("en-US").format(value)} km`;
 }
