@@ -23,8 +23,10 @@ export function buildInstallmentSchedule(sale: VehicleSaleInput) {
   const installmentCount = sale.installmentCount || 0;
   const frequency = sale.installmentFrequency || "monthly";
   const firstDueDate = sale.firstInstallmentDate || sale.saleDate;
-  const baseCents = Math.floor(remainingCents / installmentCount);
-  const extraCents = remainingCents % installmentCount;
+  const divisor = BigInt(installmentCount);
+  const remainingAsBigInt = BigInt(remainingCents);
+  const baseCents = Number(remainingAsBigInt / divisor);
+  const extraCents = Number(remainingAsBigInt % divisor);
 
   return Array.from({ length: installmentCount }, (_, index) => ({
     installmentNumber: index + 1,
