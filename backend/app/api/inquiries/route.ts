@@ -24,7 +24,11 @@ function cleanText(value: unknown, maxLength: number): string {
 export async function POST(request: NextRequest) {
   let body: InquiryInput;
   try {
-    body = (await request.json()) as InquiryInput;
+    const parsed: unknown = await request.json();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return jsonResponse(request, { message: "Please submit a valid JSON request." }, 400);
+    }
+    body = parsed as InquiryInput;
   } catch {
     return jsonResponse(request, { message: "Please submit a valid JSON request." }, 400);
   }
