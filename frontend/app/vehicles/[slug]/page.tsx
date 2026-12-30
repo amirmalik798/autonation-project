@@ -35,6 +35,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
+const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3002").replace(/\/$/, "");
+const mediaUrl = (path: string) => path.startsWith("http://") || path.startsWith("https://") ? path : API_BASE + path;
+
 function formatMileage(value?: number | null) {
   if (value == null) return "To be confirmed";
   return new Intl.NumberFormat("en-RW").format(value) + " km";
@@ -66,7 +69,7 @@ function RelatedVehicle({ vehicle }: { vehicle: Vehicle }) {
   return (
     <Link className="vehicle-related-card" href={"/vehicles/" + vehicle.slug}>
       <span className="vehicle-related-image">
-        <Image src={vehicle.image_url} alt={vehicle.model_year + " " + vehicle.make + " " + vehicle.model} fill sizes="(max-width: 720px) 80vw, 30vw" />
+        <Image src={mediaUrl(vehicle.image_url)} alt={vehicle.model_year + " " + vehicle.make + " " + vehicle.model} fill sizes="(max-width: 720px) 80vw, 30vw" unoptimized />
       </span>
       <span className="vehicle-related-info">
         <span>{vehicle.model_year} · {vehicle.body_type || "Vehicle"}</span>
@@ -115,6 +118,7 @@ export default async function VehicleDetailsPage({ params }: PageProps) {
               bodyType={vehicle.body_type}
               modelYear={vehicle.model_year}
               images={vehicle.images}
+              coverImageUrl={vehicle.image_url}
             />
 
             <div className="vehicle-detail-visual-note">

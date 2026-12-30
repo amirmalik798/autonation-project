@@ -15,17 +15,19 @@ export function VehicleGallery({
   bodyType,
   modelYear,
   images,
+  coverImageUrl,
 }: {
   vehicleName: string;
   bodyType?: string | null;
   modelYear: number;
   images?: VehicleImage[];
+  coverImageUrl: string;
 }) {
   const gallery = useMemo(
     () => images?.length
       ? [...images].sort((a, b) => Number(Boolean(b.is_primary)) - Number(Boolean(a.is_primary)) || (a.sort_order || 0) - (b.sort_order || 0))
-      : [],
-    [images],
+      : [{ id: "cover", image_url: coverImageUrl, alt_text: vehicleName, is_primary: true }],
+    [images, coverImageUrl, vehicleName],
   );
   const [activeIndex, setActiveIndex] = useState(0);
   const activeImage = gallery[activeIndex];
