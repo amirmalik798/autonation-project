@@ -436,7 +436,7 @@
 
 .admin-list-toolbar {
   display: grid;
-  grid-template-columns: minmax(0,1fr) 170px;
+  grid-template-columns: minmax(0,1fr) 165px 190px;
   gap: 10px;
   padding: 17px 24px;
   border-bottom: 1px solid var(--admin-line);
