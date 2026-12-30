@@ -1,0 +1,93 @@
+/* Shared, accessible pagination controls for AutoNation lists. */
+.app-pagination {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 18px;
+  border-top: 1px solid rgba(185,203,224,.13);
+  background: linear-gradient(100deg, rgba(18,32,49,.72), rgba(8,16,28,.82));
+}
+.app-pagination-summary {
+  min-width: 0;
+  margin: 0;
+  color: #aebdcd;
+  font-size: 11px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.app-pagination-summary strong { color: #f0f4f9; font-weight: 850; }
+.app-pagination-controls {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.app-pagination-controls > button,
+.app-pagination-pages > button {
+  min-width: 35px;
+  height: 35px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 8px;
+  border: 1px solid rgba(181,199,220,.17);
+  border-radius: 7px;
+  background: rgba(255,255,255,.025);
+  color: #d2dce7;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, color .16s ease, opacity .16s ease;
+}
+.app-pagination-controls > button:hover:not(:disabled),
+.app-pagination-pages > button:hover:not(:disabled) {
+  border-color: rgba(255,126,134,.55);
+  background: rgba(213,53,64,.1);
+  color: #fff;
+}
+.app-pagination-pages { display: flex; align-items: center; gap: 5px; }
+.app-pagination-pages > button.is-current {
+  border-color: rgba(255,126,134,.72);
+  background: linear-gradient(145deg,#c6404c,#922632);
+  color: #fff;
+  box-shadow: 0 5px 15px rgba(145,29,42,.2);
+}
+.app-pagination-controls button:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+.app-pagination-ellipsis {
+  width: 16px;
+  color: #8092a7;
+  text-align: center;
+}
+.app-pagination-page-label {
+  flex: 0 0 auto;
+  color: #91a3b7;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .app-pagination {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 16px;
+    padding: 14px;
+  }
+  .app-pagination-summary { order: 1; flex: 1 1 100%; text-align: center; }
+  .app-pagination-controls { order: 2; }
+  .app-pagination-page-label { order: 3; }
+}
+@media (max-width: 420px) {
+  .app-pagination-controls { gap: 3px; }
+  .app-pagination-controls > button,
+  .app-pagination-pages > button { min-width: 32px; height: 34px; padding-inline: 6px; }
+  .app-pagination-edge { display: none !important; }
+  .app-pagination-page-label { font-size: 9px; }
+}
