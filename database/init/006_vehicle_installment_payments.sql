@@ -22,9 +22,12 @@ BEGIN
         payment_mode = 'installments'
         AND down_payment_amount >= 0
         AND down_payment_amount < sale_price_amount
+        AND installment_frequency IS NOT NULL
         AND installment_frequency IN ('weekly', 'biweekly', 'monthly')
+        AND installment_count IS NOT NULL
         AND installment_count BETWEEN 1 AND 120
         AND first_installment_date IS NOT NULL
+        AND first_installment_date >= sale_date
       )
     );
 EXCEPTION
