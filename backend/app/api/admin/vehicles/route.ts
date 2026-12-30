@@ -134,6 +134,9 @@ export async function GET(request: NextRequest) {
   try {
     const search = (request.nextUrl.searchParams.get("q") || "").trim().slice(0, 100);
     const status = (request.nextUrl.searchParams.get("status") || "").trim();
+    const requestedPage = Number(request.nextUrl.searchParams.get("page") || 1);
+    const page = Number.isInteger(requestedPage) ? Math.max(1, Math.min(10000, requestedPage)) : 1;
+    const pageSize = 25;
     const values: unknown[] = [];
     const where: string[] = [];
 
@@ -146,6 +149,32 @@ export async function GET(request: NextRequest) {
       where.push("v.status = $" + values.length);
     }
 
+    const filter = where.length ? "WHERE " + where.join(" AND ") + " " : "";
+    const [countResult, statsResult] = await Promise.all([
+      query<{ count: string }>(
+        "SELECT COUNT(*)::text AS count FROM vehicles v " + filter,
+        values,
+      ),
+      query<{
+        total: string;
+        available: string;
+        reserved: string;
+        sold: string;
+      }>(
+        "SELECT COUNT(*)::text AS total, " +
+        "COUNT(*) FILTER (WHERE status = 'available')::text AS available, " +
+        "COUNT(*) FILTER (WHERE status = 'reserved')::text AS reserved, " +
+        "COUNT(*) FILTER (WHERE status = 'sold')::text AS sold " +
+        "FROM vehicles",
+      ),
+    ]);
+
+    const count = Number(countResult.rows[0]?.count || 0);
+    const pages = Math.max(1, Math.ceil(count / pageSize));
+    const currentPage = Math.min(page, pages);
+    const listValues = [...values, pageSize, (currentPage - 1) * pageSize];
+    const limitParameter = values.length + 1;
+    const offsetParameter = values.length + 2;
     const result = await query<AdminVehicleRow>(
       "SELECT v.id, v.slug, v.make, v.model, v.trim, v.vehicle_identifier, v.model_year, v.price_amount::text, " +
       "v.price_currency, v.transmission, v.fuel_type, v.mileage_km, v.body_type, v.image_url, " +
@@ -155,14 +184,24 @@ export async function GET(request: NextRequest) {
       "s.buyer_name AS sale_buyer_name, s.buyer_phone AS sale_buyer_phone, s.buyer_email AS sale_buyer_email, " +
       "s.sale_price_amount::text AS sale_price_amount, s.sale_price_currency AS sale_price_currency, " +
       "s.sale_date::text AS sale_date, (s.agreement_file_name IS NOT NULL) AS has_sale_agreement " +
-      "FROM vehicles v LEFT JOIN vehicle_sales s ON s.vehicle_id = v.id " + (where.length ? "WHERE " + where.join(" AND ") : "") +
-      " ORDER BY v.updated_at DESC LIMIT 250",
-      values,
+      "FROM vehicles v LEFT JOIN vehicle_sales s ON s.vehicle_id = v.id " + filter +
+      "ORDER BY v.updated_at DESC LIMIT $" + limitParameter + " OFFSET $" + offsetParameter,
+      listValues,
     );
 
+    const stats = statsResult.rows[0] || { total: "0", available: "0", reserved: "0", sold: "0" };
     return jsonResponse(request, {
       vehicles: result.rows,
-      count: result.rowCount || 0,
+      count,
+      page: currentPage,
+      pages,
+      pageSize,
+      stats: {
+        total: Number(stats.total),
+        available: Number(stats.available),
+        reserved: Number(stats.reserved),
+        sold: Number(stats.sold),
+      },
     });
   } catch (error) {
     const detail = error instanceof Error ? error.message : "Unknown database error";
