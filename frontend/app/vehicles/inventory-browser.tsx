@@ -3,11 +3,14 @@
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Vehicle } from "../lib/data";
+import { RecordPagination } from "../components/record-pagination";
 
 type InventoryResponse = {
   vehicles?: Vehicle[];
   count?: number;
   totalPages?: number;
+  page?: number;
+  pageSize?: number;
   message?: string;
 };
 
@@ -99,6 +102,7 @@ function VehicleInventoryCard({ vehicle, index }: { vehicle: Vehicle; index: num
 export function InventoryBrowser({ initialVehicles, initialCount }: Props) {
   const [vehicles, setVehicles] = useState(initialVehicles);
   const [count, setCount] = useState(initialCount);
+  const [totalPages, setTotalPages] = useState(Math.max(1, Math.ceil(initialCount / 25)));
   const [search, setSearch] = useState("");
   const [bodyType, setBodyType] = useState("");
   const [make, setMake] = useState("");
@@ -144,7 +148,7 @@ export function InventoryBrowser({ initialVehicles, initialCount }: Props) {
       const params = new URLSearchParams({
         featured: "false",
         page: String(page),
-        limit: "12",
+        limit: "25",
         sort,
       });
 
@@ -169,8 +173,9 @@ export function InventoryBrowser({ initialVehicles, initialCount }: Props) {
         }
 
         const nextVehicles = Array.isArray(payload.vehicles) ? payload.vehicles : [];
-        setVehicles((previous) => page === 1 ? nextVehicles : [...previous, ...nextVehicles]);
+        setVehicles(nextVehicles);
         setCount(Number(payload.count || 0));
+        setTotalPages(Math.max(1, Number(payload.totalPages) || 1));
       } catch (caught) {
         if (!controller.signal.aborted) {
           setError(caught instanceof Error ? caught.message : "Unable to refresh vehicle listings.");
@@ -202,7 +207,10 @@ export function InventoryBrowser({ initialVehicles, initialCount }: Props) {
     setPage(1);
   }
 
-  const canLoadMore = vehicles.length < count;
+  function navigateToPage(nextPage: number) {
+    setPage(nextPage);
+    document.getElementById("vehicle-results")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   return (
     <section className="inventory-section" id="inventory">
@@ -338,13 +346,17 @@ export function InventoryBrowser({ initialVehicles, initialCount }: Props) {
           </div>
         )}
 
-        {canLoadMore && (
-          <div className="inventory-load-more">
-            <button type="button" className="button button-outline" onClick={() => setPage((current) => current + 1)} disabled={isLoading}>
-              {isLoading ? "Loading…" : "Load more vehicles"} <span aria-hidden="true">↓</span>
-            </button>
-            <span>{vehicles.length} of {count}</span>
-          </div>
+        {totalPages > 1 && (
+          <RecordPagination
+            currentPage={page}
+            totalPages={totalPages}
+            totalRecords={count}
+            pageSize={25}
+            itemLabel="vehicles"
+            isLoading={isLoading}
+            ariaLabel="Vehicle catalogue pagination"
+            onPageChange={navigateToPage}
+          />
         )}
 
       </div>
