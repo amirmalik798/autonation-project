@@ -4,6 +4,8 @@ import { getPool, query } from "../../../lib/db";
 import { isTrustedAdminOrigin, readAdminSession } from "../../../lib/admin-auth";
 import { jsonResponse, optionsResponse } from "../../../lib/http";
 import { deleteVehicleImage, saveVehicleImages } from "../../../lib/vehicle-uploads";
+import { deleteSaleAgreement, saveSaleAgreement } from "../../../lib/vehicle-sale-uploads";
+import { parseVehicleSale } from "../../../lib/vehicle-sales";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -36,6 +38,13 @@ type AdminVehicleRow = QueryResultRow & {
   doors: number | null;
   features: string[];
   images: Array<{ id: string; image_url: string; alt_text: string | null; sort_order: number; is_primary: boolean }>;
+  sale_buyer_name: string | null;
+  sale_buyer_phone: string | null;
+  sale_buyer_email: string | null;
+  sale_price_amount: string | null;
+  sale_price_currency: string | null;
+  sale_date: string | null;
+  has_sale_agreement: boolean;
 };
 
 function text(form: FormData, name: string, maximum = 500) {
@@ -58,6 +67,7 @@ function parseVehicle(form: FormData) {
   const condition = text(form, "condition", 20) || "used";
   const status = text(form, "status", 20) || "available";
   const currency = (text(form, "price_currency", 3) || "RWF").toUpperCase();
+  const sale = parseVehicleSale(form, status);
 
   if (!make || !model) throw new Error("Vehicle make and model are required.");
   if (!Number.isInteger(year) || year < 1950 || year > 2100) throw new Error("Enter a valid model year.");
@@ -97,6 +107,7 @@ function parseVehicle(form: FormData) {
     doors,
     features,
     status,
+    sale,
     isFeatured: form.get("is_featured") === "on",
   };
 }
@@ -140,8 +151,11 @@ export async function GET(request: NextRequest) {
       "v.price_currency, v.transmission, v.fuel_type, v.mileage_km, v.body_type, v.image_url, " +
       "v.is_featured, v.is_demo, v.status, v.description, v.condition, v.engine, v.drivetrain, " +
       "v.exterior_color, v.interior_color, v.seats, v.doors, v.features, " +
-      "COALESCE((SELECT json_agg(json_build_object('id', i.id, 'image_url', i.image_url, 'alt_text', i.alt_text, 'sort_order', i.sort_order, 'is_primary', i.is_primary) ORDER BY i.sort_order, i.created_at) FROM vehicle_images i WHERE i.vehicle_id = v.id), '[]'::json) AS images " +
-      "FROM vehicles v " + (where.length ? "WHERE " + where.join(" AND ") : "") +
+      "COALESCE((SELECT json_agg(json_build_object('id', i.id, 'image_url', i.image_url, 'alt_text', i.alt_text, 'sort_order', i.sort_order, 'is_primary', i.is_primary) ORDER BY i.sort_order, i.created_at) FROM vehicle_images i WHERE i.vehicle_id = v.id), '[]'::json) AS images, " +
+      "s.buyer_name AS sale_buyer_name, s.buyer_phone AS sale_buyer_phone, s.buyer_email AS sale_buyer_email, " +
+      "s.sale_price_amount::text AS sale_price_amount, s.sale_price_currency AS sale_price_currency, " +
+      "s.sale_date::text AS sale_date, (s.agreement_file_name IS NOT NULL) AS has_sale_agreement " +
+      "FROM vehicles v LEFT JOIN vehicle_sales s ON s.vehicle_id = v.id " + (where.length ? "WHERE " + where.join(" AND ") : "") +
       " ORDER BY v.updated_at DESC LIMIT 250",
       values,
     );
@@ -165,12 +179,20 @@ export async function POST(request: NextRequest) {
   if (!session) return jsonResponse(request, { message: "Admin authentication required." }, 401);
 
   let saved: Awaited<ReturnType<typeof saveVehicleImages>> = [];
+  let savedAgreement: Awaited<ReturnType<typeof saveSaleAgreement>> | null = null;
   let client: PoolClient | null = null;
   try {
     const form = await request.formData();
     const vehicle = parseVehicle(form);
     const files = uploadedFiles(form);
     if (files.length === 0) throw new Error("Upload at least one vehicle photo.");
+    if (vehicle.sale) {
+      const agreementValue = form.get("sale_agreement");
+      if (!agreementValue || typeof agreementValue === "string" || agreementValue.size === 0) {
+        throw new Error("Upload a sale agreement picture before marking this vehicle sold.");
+      }
+      savedAgreement = await saveSaleAgreement(agreementValue);
+    }
     saved = await saveVehicleImages(files);
 
     client = await getPool().connect();
@@ -192,11 +214,20 @@ export async function POST(request: NextRequest) {
         [vehicleId, saved[index].imageUrl, vehicle.make + " " + vehicle.model, index, index === 0],
       );
     }
+    if (vehicle.sale && savedAgreement) {
+      await client.query(
+        "INSERT INTO vehicle_sales (vehicle_id, buyer_name, buyer_phone, buyer_email, sale_price_amount, sale_price_currency, sale_date, agreement_file_name) " +
+        "VALUES ($1,$2,$3,$4,$5,$6,$7,$8)",
+        [vehicleId, vehicle.sale.buyerName, vehicle.sale.buyerPhone, vehicle.sale.buyerEmail,
+          vehicle.sale.salePriceAmount, vehicle.sale.salePriceCurrency, vehicle.sale.saleDate, savedAgreement.filename],
+      );
+    }
     await client.query("COMMIT");
     return jsonResponse(request, { message: "Vehicle created.", id: vehicleId, slug }, 201);
   } catch (error) {
     if (client) await client.query("ROLLBACK").catch(() => undefined);
     await Promise.all(saved.map((item) => deleteVehicleImage(item.imageUrl)));
+    if (savedAgreement) await deleteSaleAgreement(savedAgreement.filename);
     const message = error instanceof Error ? error.message : "Unable to create vehicle.";
     return jsonResponse(request, { message }, message.includes("required") || message.includes("valid") || message.includes("Upload") ? 400 : 503);
   } finally {
