@@ -335,3 +335,144 @@
 @media (prefers-reduced-motion: reduce) {
   .sales-record-row { transition: none; }
 }
+
+
+/* Custom sale-date range controls for the sales ledger. */
+.sales-date-filter {
+  display: grid;
+  gap: 13px;
+  padding: 16px 17px;
+  border-bottom: 1px solid rgba(203,218,236,.1);
+  background: linear-gradient(145deg, rgba(19,34,52,.68), rgba(8,17,29,.48));
+}
+.sales-date-filter-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sales-date-filter-heading > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.sales-date-filter-heading strong {
+  color: #f2f6fb;
+  font-size: 12px;
+  font-weight: 850;
+}
+.sales-date-filter-heading small {
+  color: #aebdcd;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.sales-date-active {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border: 1px solid rgba(93,214,154,.25);
+  border-radius: 999px;
+  background: rgba(55,150,105,.1);
+  color: #91dbb5;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .07em;
+}
+.sales-date-filter-controls {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto;
+  align-items: end;
+  gap: 10px;
+}
+.sales-date-filter-controls > label {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sales-date-filter-controls > label > span {
+  color: #bdc9d7;
+  font-size: 10px;
+  font-weight: 800;
+}
+.sales-date-filter-controls input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid rgba(181,199,220,.2);
+  border-radius: 7px;
+  outline: none;
+  background: rgba(3,11,21,.76);
+  color: #f4f7fb;
+  color-scheme: dark;
+  font: inherit;
+  font-size: 12px;
+}
+.sales-date-filter-controls input:focus {
+  border-color: rgba(255,126,134,.72);
+  box-shadow: 0 0 0 3px rgba(213,53,64,.12);
+}
+.sales-date-filter-actions {
+  display: flex;
+  gap: 7px;
+}
+.sales-date-filter-actions button {
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid rgba(181,199,220,.2);
+  border-radius: 7px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 850;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, opacity .16s ease;
+}
+.sales-date-apply {
+  border-color: #bd3945 !important;
+  background: linear-gradient(135deg,#c9434e,#9e2935);
+  color: #fff;
+}
+.sales-date-apply:hover:not(:disabled) {
+  border-color: #f06a74 !important;
+  background: linear-gradient(135deg,#dc505c,#b3323f);
+}
+.sales-date-clear {
+  background: rgba(255,255,255,.035);
+  color: #d2dce7;
+}
+.sales-date-clear:hover:not(:disabled) {
+  border-color: rgba(255,126,134,.45);
+  background: rgba(213,53,64,.09);
+  color: #fff;
+}
+.sales-date-filter-actions button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+.sales-date-filter-error {
+  margin: 0;
+  color: #ffabb1;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.sales-date-filter-summary {
+  margin: -2px 0 0;
+  color: #a8d8bf;
+  font-size: 10px;
+  line-height: 1.5;
+}
+@media (max-width: 760px) {
+  .sales-date-filter-controls {
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  }
+  .sales-date-filter-actions {
+    grid-column: 1 / -1;
+  }
+  .sales-date-filter-actions button { flex: 1; }
+}
+@media (max-width: 420px) {
+  .sales-date-filter { padding: 14px 12px; }
+  .sales-date-filter-controls { gap: 8px; }
+  .sales-date-filter-controls input { font-size: 11px; padding-inline: 7px; }
+}
