@@ -62,7 +62,10 @@ export async function GET(request: NextRequest) {
       "SELECT COUNT(*)::text AS count FROM inquiries " + clause,
       values,
     );
-    const listValues = [...values, pageSize, (page - 1) * pageSize];
+    const count = Number(countResult.rows[0]?.count || 0);
+    const pages = Math.max(1, Math.ceil(count / pageSize));
+    const currentPage = Math.min(page, pages);
+    const listValues = [...values, pageSize, (currentPage - 1) * pageSize];
     const listResult = await query<InquiryRow>(
       "SELECT id, full_name, email, phone, interest, message, source, consent_received, status, priority, assigned_to, " +
       "created_at, updated_at, last_contacted_at FROM inquiries " + clause +
@@ -89,14 +92,13 @@ export async function GET(request: NextRequest) {
       "FROM inquiries",
     );
 
-    const count = Number(countResult.rows[0]?.count || 0);
     const stats = statsResult.rows[0];
     return jsonResponse(request, {
       inquiries: listResult.rows,
       count,
-      page,
+      page: currentPage,
       pageSize,
-      pages: Math.max(1, Math.ceil(count / pageSize)),
+      pages,
       stats: {
         total: Number(stats?.total || 0),
         new: Number(stats?.new_count || 0),
