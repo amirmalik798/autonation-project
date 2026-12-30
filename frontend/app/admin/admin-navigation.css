@@ -301,3 +301,11 @@
 .admin-navigation-link small { color: #c0ccda; font-size: 12px; }
 .admin-navigation-footer { color: #c3cfdd; }
 .admin-navigation-footer small { color: #bac7d5; font-size: 12px; }
+
+
+/* Match the actual navigation caption, public shortcut and account block. */
+.admin-navigation-caption { color: #b8c5d3; font-size: 12px; line-height: 1.5; letter-spacing: .12em; }
+.admin-navigation-public-link { color: #d0dbe6; font-size: 14px; line-height: 1.5; }
+.admin-navigation-user strong { color: #f3f6fa; font-size: 13px; line-height: 1.4; }
+.admin-navigation-user small { color: #c0ccda; font-size: 12px; line-height: 1.45; }
+.admin-navigation-footer > button { color: #d1dbe6; font-size: 14px; }
