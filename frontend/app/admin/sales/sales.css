@@ -476,3 +476,9 @@
   .sales-date-filter-controls { gap: 8px; }
   .sales-date-filter-controls input { font-size: 11px; padding-inline: 7px; }
 }
+
+.sales-row-tags i.is-financed {
+  border-color: rgba(255,190,105,.24);
+  background: rgba(169,112,42,.11);
+  color: #f4c889;
+}
