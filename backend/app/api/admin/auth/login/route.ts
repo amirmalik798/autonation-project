@@ -4,6 +4,7 @@ import {
   createAdminSessionToken,
   isAdminConfigured,
   verifyAdminCredentials,
+  isTrustedAdminOrigin,
 } from "../../../../lib/admin-auth";
 import { jsonResponse, optionsResponse } from "../../../../lib/http";
 
@@ -20,6 +21,7 @@ function clientKey(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  if (!isTrustedAdminOrigin(request)) return jsonResponse(request, { message: "Request origin is not allowed." }, 403);
   if (!isAdminConfigured()) {
     return jsonResponse(request, {
       message: "Admin access is not configured. Add ADMIN_EMAIL, ADMIN_PASSWORD and a 32-character ADMIN_SESSION_SECRET to the backend environment.",

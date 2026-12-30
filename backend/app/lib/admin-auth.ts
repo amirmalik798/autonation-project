@@ -38,6 +38,14 @@ function safeEqual(left: string, right: string) {
   return timingSafeEqual(leftBuffer, rightBuffer);
 }
 
+export function isTrustedAdminOrigin(request: NextRequest) {
+  const origin = request.headers.get("origin");
+  if (!origin) return false;
+  const allowed = (process.env.APP_ORIGINS || "http://localhost:3001")
+    .split(",").map((value) => value.trim()).filter(Boolean);
+  return allowed.includes(origin);
+}
+
 export function verifyAdminCredentials(email: string, password: string) {
   const expectedEmail = configuredValue("ADMIN_EMAIL").toLowerCase();
   const expectedPassword = process.env.ADMIN_PASSWORD || "";

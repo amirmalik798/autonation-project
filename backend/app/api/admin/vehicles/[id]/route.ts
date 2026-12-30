@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { getPool } from "../../../../lib/db";
-import { readAdminSession } from "../../../../lib/admin-auth";
+import { isTrustedAdminOrigin, readAdminSession } from "../../../../lib/admin-auth";
 import { jsonResponse, optionsResponse } from "../../../../lib/http";
 import { deleteVehicleImage, saveVehicleImages } from "../../../../lib/vehicle-uploads";
 
@@ -21,6 +21,7 @@ function text(form: FormData, name: string, maximum = 500) {
 }
 
 export async function PUT(request: NextRequest, context: RouteContext) {
+  if (!isTrustedAdminOrigin(request)) return jsonResponse(request, { message: "Request origin is not allowed." }, 403);
   if (!readAdminSession(request)) return jsonResponse(request, { message: "Admin authentication required." }, 401);
   const { id } = await context.params;
   if (!isUuid(id)) return jsonResponse(request, { message: "Invalid vehicle ID." }, 400);
@@ -144,6 +145,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
 }
 
 export async function DELETE(request: NextRequest, context: RouteContext) {
+  if (!isTrustedAdminOrigin(request)) return jsonResponse(request, { message: "Request origin is not allowed." }, 403);
   if (!readAdminSession(request)) return jsonResponse(request, { message: "Admin authentication required." }, 401);
   const { id } = await context.params;
   if (!isUuid(id)) return jsonResponse(request, { message: "Invalid vehicle ID." }, 400);

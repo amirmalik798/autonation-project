@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import type { PoolClient, QueryResultRow } from "pg";
 import { getPool, query } from "../../../lib/db";
-import { readAdminSession } from "../../../lib/admin-auth";
+import { isTrustedAdminOrigin, readAdminSession } from "../../../lib/admin-auth";
 import { jsonResponse, optionsResponse } from "../../../lib/http";
 import { deleteVehicleImage, saveVehicleImages } from "../../../lib/vehicle-uploads";
 
@@ -158,6 +158,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  if (!isTrustedAdminOrigin(request)) return jsonResponse(request, { message: "Request origin is not allowed." }, 403);
   const session = readAdminSession(request);
   if (!session) return jsonResponse(request, { message: "Admin authentication required." }, 401);
 
