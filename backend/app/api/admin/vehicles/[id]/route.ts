@@ -197,6 +197,7 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
       await client.query("COMMIT");
       if (!result.rowCount) return jsonResponse(request, { message: "Vehicle not found." }, 404);
       await Promise.all(images.rows.map((row) => deleteVehicleImage(String(row.image_url))));
+      if (agreementFilename) await deleteSaleAgreement(agreementFilename);
       return jsonResponse(request, { message: "Vehicle deleted." });
     } catch (error) {
       await client.query("ROLLBACK").catch(() => undefined);
