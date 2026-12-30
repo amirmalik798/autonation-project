@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import "./admin-navigation.css";
+import "./admin-experience.css";
 
 type AdminSection = "inventory" | "inquiries" | "sales" | "installments";
 
