@@ -108,3 +108,22 @@ export async function getInventoryVehicles(): Promise<VehicleInventory> {
     return { vehicles: fallbackVehicles, count: fallbackVehicles.length };
   }
 }
+
+export async function getVehicleBySlug(slug: string): Promise<Vehicle | null> {
+  try {
+    const response = await fetch(apiBaseUrl() + "/api/vehicles/" + encodeURIComponent(slug), {
+      cache: "no-store",
+      signal: AbortSignal.timeout(3000),
+    });
+
+    if (response.status === 404) return null;
+    if (!response.ok) {
+      return fallbackVehicles.find((vehicle) => vehicle.slug === slug) || null;
+    }
+
+    const payload = (await response.json()) as { vehicle?: Vehicle };
+    return payload.vehicle || null;
+  } catch {
+    return fallbackVehicles.find((vehicle) => vehicle.slug === slug) || null;
+  }
+}

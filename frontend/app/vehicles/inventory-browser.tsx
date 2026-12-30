@@ -38,13 +38,14 @@ function formatPrice(vehicle: Vehicle) {
 function VehicleInventoryCard({ vehicle, index }: { vehicle: Vehicle; index: number }) {
   const name = vehicle.model_year + " " + vehicle.make + " " + vehicle.model;
   const vehicleQuery = encodeURIComponent(name);
+  const detailHref = "/vehicles/" + vehicle.slug;
 
   return (
     <article className="inventory-card">
       <a
         className="inventory-card-image"
-        href={"/?vehicle=" + vehicleQuery + "#contact"}
-        aria-label={"Enquire about " + name}
+        href={detailHref}
+        aria-label={"View details for " + name}
       >
         <Image
           src={vehicle.image_url}
@@ -64,7 +65,7 @@ function VehicleInventoryCard({ vehicle, index }: { vehicle: Vehicle; index: num
           <span>{vehicle.body_type || "Vehicle"}</span>
           <span>{vehicle.model_year}</span>
         </div>
-        <h3>{vehicle.make} <strong>{vehicle.model}</strong></h3>
+        <h3><a href={detailHref}>{vehicle.make} <strong>{vehicle.model}</strong></a></h3>
         {vehicle.trim && vehicle.trim !== "Illustrative listing" && (
           <p className="inventory-trim">{vehicle.trim}</p>
         )}

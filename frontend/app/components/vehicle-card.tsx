@@ -6,9 +6,11 @@ function formatMileage(value?: number | null) {
 }
 
 export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
+  const detailHref = "/vehicles/" + vehicle.slug;
+
   return (
     <article className="vehicle-card">
-      <div className="vehicle-image-wrap">
+      <a className="vehicle-image-wrap" href={detailHref} aria-label={`View ${vehicle.make} ${vehicle.model} details`}>
         <Image
           src={vehicle.image_url}
           alt={`${vehicle.model_year} ${vehicle.make} ${vehicle.model}`}
@@ -18,7 +20,7 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
         />
         <span className="vehicle-tag">{vehicle.is_demo ? "Sample listing" : "Featured"}</span>
         <span className="vehicle-image-arrow" aria-hidden="true">↗</span>
-      </div>
+      </a>
       <div className="vehicle-info">
         <div className="vehicle-year">{vehicle.model_year} <span>·</span> {vehicle.body_type || "Vehicle"}</div>
         <h3>{vehicle.make} {vehicle.model}</h3>
@@ -29,7 +31,7 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
         </div>
         <div className="vehicle-card-bottom">
           <span className="price-on-request">Price on request</span>
-          <a href="#contact" aria-label={`Ask about ${vehicle.make} ${vehicle.model}`}>Enquire <span>↗</span></a>
+          <a href={detailHref} aria-label={`View ${vehicle.make} ${vehicle.model} details`}>View details <span>↗</span></a>
         </div>
       </div>
     </article>
