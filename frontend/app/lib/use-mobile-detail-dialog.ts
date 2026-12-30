@@ -16,13 +16,16 @@ export function useMobileDetailDialog(
   panelRef: DetailPanelRef,
   onClose: () => void,
   closeOnEscape = true,
+  trapFocus = true,
 ): boolean {
   const [isMobileViewport, setIsMobileViewport] = useState(false);
   const onCloseRef = useRef(onClose);
   const closeOnEscapeRef = useRef(closeOnEscape);
+  const trapFocusRef = useRef(trapFocus);
 
   onCloseRef.current = onClose;
   closeOnEscapeRef.current = closeOnEscape;
+  trapFocusRef.current = trapFocus;
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 650px)");
@@ -60,7 +63,7 @@ export function useMobileDetailDialog(
         return;
       }
 
-      if (event.key !== "Tab") return;
+      if (event.key !== "Tab" || !trapFocusRef.current) return;
       const focusable = getFocusable();
       if (focusable.length === 0) {
         event.preventDefault();
