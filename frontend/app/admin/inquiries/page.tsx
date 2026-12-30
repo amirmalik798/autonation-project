@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import "./inquiries.css";
 import { AdminNavigation } from "../admin-navigation";
+import { RecordPagination } from "../../components/record-pagination";
 
 type Inquiry = {
   id: string;
@@ -384,10 +385,16 @@ export default function AdminInquiriesPage() {
                 ))}
               </div>
 
-              <div className="crm-pagination">
-                <span>PAGE {page} OF {pages}</span>
-                <div><button type="button" onClick={() => void loadInquiries(Math.max(1, page - 1))} disabled={page <= 1 || loading}>← Previous</button><button type="button" onClick={() => void loadInquiries(Math.min(pages, page + 1))} disabled={page >= pages || loading}>Next →</button></div>
-              </div>
+              <RecordPagination
+                currentPage={page}
+                totalPages={pages}
+                totalRecords={total}
+                pageSize={25}
+                itemLabel="enquiries"
+                isLoading={loading}
+                ariaLabel="Customer enquiry pagination"
+                onPageChange={(nextPage) => void loadInquiries(nextPage, search, statusFilter, priorityFilter)}
+              />
             </section>
 
             <aside className={"crm-detail-panel" + (mobileDetailOpen ? " is-mobile-open" : "")}>
