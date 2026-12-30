@@ -5,6 +5,7 @@ import { jsonResponse, optionsResponse } from "../../../../lib/http";
 import { deleteVehicleImage, saveVehicleImages } from "../../../../lib/vehicle-uploads";
 import { deleteSaleAgreement, saveSaleAgreement } from "../../../../lib/vehicle-sale-uploads";
 import { parseVehicleSale } from "../../../../lib/vehicle-sales";
+import { persistVehicleSale } from "../../../../lib/vehicle-installment-plans";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,7 +34,8 @@ function text(form: FormData, name: string, maximum = 500) {
 
 export async function PUT(request: NextRequest, context: RouteContext) {
   if (!isTrustedAdminOrigin(request)) return jsonResponse(request, { message: "Request origin is not allowed." }, 403);
-  if (!readAdminSession(request)) return jsonResponse(request, { message: "Admin authentication required." }, 401);
+  const session = readAdminSession(request);
+  if (!session) return jsonResponse(request, { message: "Admin authentication required." }, 401);
   const { id } = await context.params;
   if (!isUuid(id)) return jsonResponse(request, { message: "Invalid vehicle ID." }, 400);
 
@@ -120,14 +122,11 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     if (sale) {
       const agreementFilename = savedAgreement?.filename || oldAgreementFilename;
       if (!agreementFilename) throw new Error("Upload a sale agreement picture before marking this vehicle sold.");
-      await client.query(
-        "INSERT INTO vehicle_sales (vehicle_id, buyer_name, buyer_phone, buyer_email, sale_price_amount, sale_price_currency, sale_date, agreement_file_name) " +
-        "VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (vehicle_id) DO UPDATE SET " +
-        "buyer_name=EXCLUDED.buyer_name, buyer_phone=EXCLUDED.buyer_phone, buyer_email=EXCLUDED.buyer_email, " +
-        "sale_price_amount=EXCLUDED.sale_price_amount, sale_price_currency=EXCLUDED.sale_price_currency, " +
-        "sale_date=EXCLUDED.sale_date, agreement_file_name=EXCLUDED.agreement_file_name, updated_at=NOW()",
-        [id, sale.buyerName, sale.buyerPhone, sale.buyerEmail, sale.salePriceAmount,
-          sale.salePriceCurrency, sale.saleDate, agreementFilename],
+      await persistVehicleSale(
+        client,
+        id,
+        { ...sale, agreementFilename },
+        session.email,
       );
     }
 
