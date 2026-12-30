@@ -607,3 +607,116 @@
     letter-spacing: .1em;
   }
 }
+
+
+/* Cross-workspace finishing pass: clearer controls, calmer density and touch-safe actions. */
+:where(.admin-shell, .crm-shell) {
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+.admin-main,
+.crm-main { min-width: 0; }
+.admin-topbar,
+.crm-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 16;
+}
+.admin-content,
+.crm-content { scroll-margin-top: 82px; }
+
+:where(.admin-shell, .crm-shell) :where(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+  select,
+  textarea
+) {
+  min-width: 0;
+  accent-color: #ed4b56;
+  caret-color: #ff7a83;
+  transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+}
+:where(.admin-shell, .crm-shell) :where(input, textarea)::placeholder {
+  color: #9eafc1;
+  opacity: 1;
+}
+:where(.admin-shell, .crm-shell) :where(select, button) {
+  touch-action: manipulation;
+}
+.admin-list-toolbar select,
+.crm-search-row select,
+.crm-control-field :where(input, select),
+.sales-date-filter input,
+.installment-record-payment :where(input, select, textarea),
+.admin-login-card input {
+  min-height: 46px;
+  border: 1px solid rgba(190,207,227,.2);
+  border-radius: 8px;
+  background-color: #0b1726;
+  color: #f1f5f9;
+}
+.admin-list-toolbar select:hover,
+.crm-search-row select:hover,
+.crm-control-field :where(input, select):hover,
+.sales-date-filter input:hover,
+.installment-record-payment :where(input, select, textarea):hover,
+.admin-login-card input:hover {
+  border-color: rgba(255,125,134,.48);
+}
+.admin-list-toolbar select:focus-visible,
+.crm-search-row select:focus-visible,
+.crm-control-field :where(input, select):focus-visible,
+.sales-date-filter input:focus-visible,
+.installment-record-payment :where(input, select, textarea):focus-visible,
+.admin-login-card input:focus-visible {
+  border-color: rgba(255,132,140,.82);
+  box-shadow: 0 0 0 3px rgba(237,75,86,.15);
+}
+.admin-list-toolbar select,
+.crm-search-row select { cursor: pointer; }
+.admin-stat-card,
+.crm-stat-card {
+  transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.admin-editor-modal,
+.crm-detail-panel {
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.admin-editor-modal {
+  padding-bottom: max(18px, env(safe-area-inset-bottom));
+}
+.admin-vehicle-row,
+.crm-lead-row,
+.sales-record-row,
+.installment-record-row { -webkit-tap-highlight-color: transparent; }
+
+@media (hover: hover) and (pointer: fine) {
+  .admin-stat-card:hover,
+  .crm-stat-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255,126,134,.3);
+    box-shadow: 0 14px 34px rgba(0,0,0,.16);
+  }
+}
+@media (max-width: 650px) {
+  .admin-content,
+  .crm-content { scroll-margin-top: 70px; }
+  .admin-page-heading,
+  .crm-page-heading { gap: 13px; }
+  .admin-page-heading > :last-child .admin-button,
+  .admin-page-heading > .admin-button { min-height: 46px; }
+  .admin-topbar > a,
+  .crm-topbar > a { min-height: 42px; }
+  .crm-workspace { gap: 12px; }
+  .admin-editor-modal { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.admin-shell, .crm-shell) *,
+  :where(.admin-shell, .crm-shell) *::before,
+  :where(.admin-shell, .crm-shell) *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
