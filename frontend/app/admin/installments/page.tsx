@@ -374,9 +374,13 @@ export default function AdminInstallmentsPage() {
 
     const getFocusable = () => Array.from(
       dialog.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        'a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]):not([tabindex="-1"]), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
       ),
-    ).filter((element) => element.getAttribute("aria-hidden") !== "true");
+    ).filter((element) =>
+      element.getClientRects().length > 0 &&
+      getComputedStyle(element).visibility !== "hidden" &&
+      !element.closest('[aria-hidden="true"]'),
+    );
 
     const initialTarget = getFocusable()[0] || dialog;
     initialTarget.focus();
