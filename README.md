@@ -262,3 +262,17 @@ This adds priority, assignment and last-contacted fields, creates the activity t
 - `PATCH /api/admin/inquiries/:id` — update status, priority, assignment or add a private note.
 
 All admin endpoints require the signed administrator session. Admin updates also require an allowed request origin.
+
+
+## Installment payment tracking
+
+The private installment workspace is available at `/admin/installments`. It displays each scheduled installment as paid, upcoming, due today or overdue using the Africa/Kigali calendar date. Filter by status or search by buyer, vehicle or plate. Open a financed sale to view the full repayment schedule and append a payment record.
+
+Payments support partial amounts and methods including cash, Mobile Money, bank transfer, card, cheque and other. The system allocates receipts against the oldest unpaid installment, records who entered the payment, and retains the payment date, method, transaction reference and private notes. The endpoint serializes payment entry per sale and protects the agreed contract terms after the first payment is recorded.
+
+Admin installment endpoints:
+- `GET /api/admin/installments` — authenticated, searchable and filterable schedule with overdue, due-today, upcoming and outstanding-balance summaries.
+- `GET /api/admin/installments/:vehicleId` — repayment plan, scheduled installments and payment history.
+- `POST /api/admin/installments/:vehicleId` — append a payment and automatically allocate it to outstanding installments.
+
+On databases that already have vehicle sales, apply `006_vehicle_installment_payments.sql` once. Existing sales remain paid-in-full records by default; the migration does not create artificial payment history.
