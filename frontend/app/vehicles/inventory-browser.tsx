@@ -109,7 +109,7 @@ export function InventoryBrowser({ initialVehicles, initialCount }: Props) {
   const [transmission, setTransmission] = useState("");
   const [fuelType, setFuelType] = useState("");
   const [yearFrom, setYearFrom] = useState("");
-  const [sort, setSort] = useState("newest");
+  const [sort, setSort] = useState("recently_updated");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [page, setPage] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
@@ -198,7 +198,7 @@ export function InventoryBrowser({ initialVehicles, initialCount }: Props) {
     setTransmission("");
     setFuelType("");
     setYearFrom("");
-    setSort("newest");
+    setSort("recently_updated");
     setPage(1);
   }
 
@@ -264,7 +264,9 @@ export function InventoryBrowser({ initialVehicles, initialCount }: Props) {
           <label className="inventory-sort">
             <span>Sort by</span>
             <select value={sort} onChange={(event) => updateFilter(setSort, event.target.value)}>
-              <option value="newest">Recently added</option>
+              <option value="recently_updated">Recently updated</option>
+              <option value="recently_added">Recently added</option>
+              <option value="oldest_added">Oldest added</option>
               <option value="year_desc">Newest model year</option>
               <option value="year_asc">Oldest model year</option>
               <option value="mileage_asc">Lowest mileage</option>
