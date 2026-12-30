@@ -23,7 +23,7 @@ export function parseVehicleSale(form: FormData, status: string): VehicleSaleInp
   const salePriceCurrency = (field(form, "sale_price_currency", 3) || "RWF").toUpperCase();
   const saleDate = field(form, "sale_date", 10);
 
-  if (!buyerName) throw new Error("Enter the buyer's full name.");
+  if (!buyerName) throw new Error("Buyer full name is required.");
   if (!/^[+0-9][0-9\s().-]{5,39}$/.test(buyerPhone)) throw new Error("Enter a valid buyer contact number.");
   if (buyerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(buyerEmail)) {
     throw new Error("Enter a valid buyer email address or leave it empty.");
@@ -32,7 +32,7 @@ export function parseVehicleSale(form: FormData, status: string): VehicleSaleInp
     throw new Error("Enter a valid actual sale price.");
   }
   if (!/^[A-Z]{3}$/.test(salePriceCurrency)) throw new Error("Choose a valid sale price currency.");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(saleDate)) throw new Error("Enter the date of sale.");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(saleDate)) throw new Error("A valid date of sale is required.");
   const parsedDate = new Date(saleDate + "T00:00:00.000Z");
   if (Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== saleDate) {
     throw new Error("Enter a valid date of sale.");
