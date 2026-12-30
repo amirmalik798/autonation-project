@@ -558,3 +558,25 @@
   .installment-expandable { margin-inline: 12px; }
   .installments-stats .crm-stat-card > strong { font-size: 15px; }
 }
+
+
+/* Installment workspace readability refinements. */
+.installments-page-heading p { color: #cbd5e0; font-size: 15px; line-height: 1.7; }
+.installments-as-of { color: #c3cfdd; font-size: 11px; line-height: 1.5; }
+.installment-plan-context { color: #bdcbd9; font-size: 12px; line-height: 1.6; }
+.installment-plan-context strong { color: #f1f5f9; }
+.installment-attention-note, .installment-on-track-note { font-size: 13px; line-height: 1.65; }
+.installment-expandable > summary, .installment-extra-fields > summary { color: #f0f4f8; font-size: 13px; line-height: 1.5; }
+.installment-expandable > summary span { color: #bdc9d7; font-size: 12px; }
+.installment-extra-fields-content label { color: #d3dce6; font-size: 13px; line-height: 1.5; }
+.installment-extra-fields-content input, .installment-extra-fields-content textarea, .installment-record-payment input, .installment-record-payment select, .installment-record-payment textarea {
+  color: #f5f7fa;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.installment-extra-fields-content input::placeholder, .installment-extra-fields-content textarea::placeholder { color: #aab9ca; opacity: 1; }
+@media (max-width: 650px) {
+  .installment-plan-context { font-size: 12px; }
+  .installment-attention-note, .installment-on-track-note { font-size: 13px; }
+  .installments-stats .crm-stat-card > strong { font-size: 18px; }
+}
