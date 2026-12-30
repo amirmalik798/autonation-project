@@ -81,6 +81,7 @@ function AdminConfirmDialog({
   tone = "warning",
   busy = false,
   error,
+  requiresPassword = false,
   onConfirm,
   onCancel,
 }: {
@@ -92,18 +93,23 @@ function AdminConfirmDialog({
   tone?: "warning" | "danger";
   busy?: boolean;
   error?: string;
-  onConfirm: () => void | Promise<void>;
+  requiresPassword?: boolean;
+  onConfirm: (password?: string) => void | Promise<void>;
   onCancel: () => void;
 }) {
+  const [password, setPassword] = useState("");
   const dialogRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    dialogRef.current?.querySelector<HTMLButtonElement>("[data-dialog-cancel]")?.focus();
+    const initialFocus = requiresPassword
+      ? dialogRef.current?.querySelector<HTMLInputElement>("[data-admin-password]")
+      : dialogRef.current?.querySelector<HTMLButtonElement>("[data-dialog-cancel]");
+    initialFocus?.focus();
     return () => {
       if (returnFocus?.isConnected) returnFocus.focus();
     };
-  }, []);
+  }, [requiresPassword]);
 
   function handleDialogKeyDown(event: KeyboardEvent<HTMLElement>) {
     if (event.key === "Escape") {
@@ -146,10 +152,26 @@ function AdminConfirmDialog({
         <span className="admin-confirm-eyebrow">{eyebrow}</span>
         <h2 id="admin-confirm-title">{title}</h2>
         <p id="admin-confirm-description">{description}</p>
+        {requiresPassword && (
+          <label className="admin-confirm-password-field">
+            <span>Administrator password</span>
+            <input
+              data-admin-password
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder="Enter your admin password"
+              maxLength={512}
+              required
+            />
+            <small>Confirm your identity before this listing is permanently deleted.</small>
+          </label>
+        )}
         {error && <div className="admin-confirm-error" role="alert">{error}</div>}
         <div className="admin-confirm-actions">
           <button className="admin-confirm-button is-quiet" type="button" onClick={onCancel} disabled={busy} data-dialog-cancel>{cancelLabel}</button>
-          <button className={"admin-confirm-button is-" + tone} type="button" onClick={() => void onConfirm()} disabled={busy}>
+          <button className={"admin-confirm-button is-" + tone} type="button" onClick={() => void onConfirm(requiresPassword ? password : undefined)} disabled={busy || (requiresPassword && !password.trim())}>
             {busy ? "Please wait…" : confirmLabel}
           </button>
         </div>
@@ -542,7 +564,7 @@ export default function AdminPage() {
     setPendingDeleteVehicle(vehicle);
   }
 
-  async function confirmRemoveVehicle() {
+  async function confirmRemoveVehicle(password: string) {
     const vehicle = pendingDeleteVehicle;
     if (!vehicle || deleteBusy) return;
     setDeleteBusy(true);
@@ -550,7 +572,9 @@ export default function AdminPage() {
     try {
       const response = await fetch(API_BASE + "/api/admin/vehicles/" + vehicle.id, {
         method: "DELETE",
+        headers: { "Content-Type": "application/json" },
         credentials: "include",
+        body: JSON.stringify({ password }),
       });
       const result = (await response.json()) as ApiResult;
       if (!response.ok) throw new Error(result.message || "Could not delete vehicle.");
@@ -707,10 +731,11 @@ export default function AdminPage() {
         confirmLabel="Delete vehicle"
         cancelLabel="Keep vehicle"
         tone="danger"
+        requiresPassword
         busy={deleteBusy}
         error={deleteError}
         onCancel={() => { if (!deleteBusy) { setPendingDeleteVehicle(null); setDeleteError(""); } }}
-        onConfirm={confirmRemoveVehicle}
+        onConfirm={(password) => confirmRemoveVehicle(password || "")}
       />}
     </main>
   );
