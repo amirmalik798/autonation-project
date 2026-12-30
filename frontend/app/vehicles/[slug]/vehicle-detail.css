@@ -1067,3 +1067,15 @@
  .vehicle-detail-main { padding-bottom:42px; } .vehicle-detail-image-stage { border-radius:9px; }
  .vehicle-detail-aside { border-radius:10px; } .vehicle-detail-mobile-cta > div > strong { font-size:14px; }
 }
+
+
+/* Vehicle detail accessibility pass: supporting labels and secondary copy. */
+.vehicle-detail-breadcrumbs { color: #d0dbe6; font-size: 14px; line-height: 1.6; }
+.vehicle-detail-status, .vehicle-detail-image-index, .vehicle-detail-image-bottom { font-size: 12px; line-height: 1.5; }
+.vehicle-detail-title > span { color: #e0e7ef; font-size: 14px; line-height: 1.6; }
+.vehicle-detail-quickfacts span { color: #cbd6e1; font-size: 13px; line-height: 1.55; }
+.vehicle-detail-spec > div span, .vehicle-detail-feature-list h3 { color: #c9d4df; font-size: 13px; line-height: 1.55; }
+.vehicle-detail-gallery-counter { color: #f6f8fb; font-size: 13px; line-height: 1.4; }
+.vehicle-related-info > span:first-child { color: #cbd6e1; font-size: 13px; line-height: 1.5; }
+.vehicle-detail-price > span { color: #c0ccda; }
+.vehicle-detail-trust > div > p, .vehicle-detail-description { color: #d0d9e4; }
