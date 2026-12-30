@@ -108,7 +108,7 @@ export function InquiryForm() {
         <span>I agree that AutoNation Rwanda may contact me about this enquiry.</span>
       </label>
       <div className="form-submit-row">
-        <p>Your details will be used to respond to this enquiry. Add the company privacy notice before public launch.</p>
+        <p>Your details are used to respond to your enquiry.</p>
         <button className="button button-primary" type="submit" disabled={isSubmitting}>
           {isSubmitting ? "Sending..." : "Send enquiry"} <span aria-hidden="true">↗</span>
         </button>

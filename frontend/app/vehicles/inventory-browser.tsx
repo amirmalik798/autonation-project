@@ -74,11 +74,13 @@ function VehicleInventoryCard({ vehicle, index }: { vehicle: Vehicle; index: num
           <p className="inventory-trim">{vehicle.trim}</p>
         )}
 
-        <div className="inventory-spec-grid">
-          <div><span className="inventory-spec-icon">◷</span><span>{formatMileage(vehicle.mileage_km)}</span></div>
-          <div><span className="inventory-spec-icon">⚙</span><span>{vehicle.transmission || "Transmission on request"}</span></div>
-          <div><span className="inventory-spec-icon">◉</span><span>{vehicle.fuel_type || "Fuel on request"}</span></div>
-        </div>
+        {(vehicle.mileage_km != null || vehicle.transmission || vehicle.fuel_type) && (
+          <div className="inventory-spec-grid">
+            {vehicle.mileage_km != null && <div><span className="inventory-spec-icon">◷</span><span>{formatMileage(vehicle.mileage_km)}</span></div>}
+            {vehicle.transmission && <div><span className="inventory-spec-icon">⚙</span><span>{vehicle.transmission}</span></div>}
+            {vehicle.fuel_type && <div><span className="inventory-spec-icon">◉</span><span>{vehicle.fuel_type}</span></div>}
+          </div>
+        )}
 
         <div className="inventory-card-footer">
           <div className="inventory-price">
@@ -345,11 +347,6 @@ export function InventoryBrowser({ initialVehicles, initialCount }: Props) {
           </div>
         )}
 
-        {vehicles.some((vehicle) => vehicle.is_demo) && (
-          <p className="inventory-demo-note">
-            Sample listings are illustrative; confirm availability and details with our team.
-          </p>
-        )}
       </div>
     </section>
   );

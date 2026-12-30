@@ -139,10 +139,10 @@ export default async function VehicleDetailsPage({ params }: PageProps) {
 
               <div className="vehicle-detail-spec-grid">
                 <DetailSpec label="Model year" value={String(vehicle.model_year)} icon="◷" />
-                <DetailSpec label="Body style" value={vehicle.body_type || "To be confirmed"} icon="◇" />
-                <DetailSpec label="Mileage" value={formatMileage(vehicle.mileage_km)} icon="↗" />
-                <DetailSpec label="Transmission" value={vehicle.transmission || "To be confirmed"} icon="⚙" />
-                <DetailSpec label="Fuel type" value={vehicle.fuel_type || "To be confirmed"} icon="◉" />
+                {vehicle.body_type && <DetailSpec label="Body style" value={vehicle.body_type} icon="◇" />}
+                {vehicle.mileage_km != null && <DetailSpec label="Mileage" value={formatMileage(vehicle.mileage_km)} icon="↗" />}
+                {vehicle.transmission && <DetailSpec label="Transmission" value={vehicle.transmission} icon="⚙" />}
+                {vehicle.fuel_type && <DetailSpec label="Fuel type" value={vehicle.fuel_type} icon="◉" />}
                 <DetailSpec label="Make & model" value={vehicle.make + " " + vehicle.model} icon="▣" />
                 {vehicle.engine && <DetailSpec label="Engine" value={vehicle.engine} icon="⚙" />}
                 {vehicle.drivetrain && <DetailSpec label="Drivetrain" value={vehicle.drivetrain} icon="◇" />}
@@ -190,11 +190,13 @@ export default async function VehicleDetailsPage({ params }: PageProps) {
               <p>Final price confirmed by our team.</p>
             </div>
 
-            <div className="vehicle-detail-quickfacts">
-              <div><span>MILEAGE</span><strong>{formatMileage(vehicle.mileage_km)}</strong></div>
-              <div><span>TRANSMISSION</span><strong>{vehicle.transmission || "To be confirmed"}</strong></div>
-              <div><span>FUEL</span><strong>{vehicle.fuel_type || "To be confirmed"}</strong></div>
-            </div>
+            {(vehicle.mileage_km != null || vehicle.transmission || vehicle.fuel_type) && (
+              <div className="vehicle-detail-quickfacts">
+                {vehicle.mileage_km != null && <div><span>MILEAGE</span><strong>{formatMileage(vehicle.mileage_km)}</strong></div>}
+                {vehicle.transmission && <div><span>TRANSMISSION</span><strong>{vehicle.transmission}</strong></div>}
+                {vehicle.fuel_type && <div><span>FUEL</span><strong>{vehicle.fuel_type}</strong></div>}
+              </div>
+            )}
 
             <div className="vehicle-detail-actions">
               <a className="button button-primary" href={enquiryHref}>

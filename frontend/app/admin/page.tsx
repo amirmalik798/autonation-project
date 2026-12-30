@@ -141,7 +141,7 @@ function VehicleEditor({
     <div className="admin-modal-backdrop" role="presentation" onMouseDown={(event) => {
       if (event.target === event.currentTarget && !saving) onClose();
     }}>
-      <section ref={modalRef} className="admin-editor-modal" role="dialog" aria-modal="true" aria-labelledby="admin-editor-title"  onKeyDown={handleModalKeyDown}>
+      <section ref={modalRef} className="admin-editor-modal" role="dialog" aria-modal="true" aria-labelledby="admin-editor-title" onKeyDown={handleModalKeyDown}>
         <div className="admin-editor-header">
           <div>
             <span className="admin-kicker">INVENTORY MANAGEMENT</span>
@@ -153,7 +153,6 @@ function VehicleEditor({
         <form className="admin-vehicle-form" onSubmit={handleSubmit}>
           <div className="admin-form-section">
             <div className="admin-form-section-heading">
-              <span>01</span>
               <div><strong>Vehicle identity</strong></div>
             </div>
             <div className="admin-form-grid">
@@ -168,7 +167,6 @@ function VehicleEditor({
 
           <div className="admin-form-section">
             <div className="admin-form-section-heading">
-              <span>02</span>
               <div><strong>Performance & specification</strong></div>
             </div>
             <div className="admin-form-grid">
@@ -186,7 +184,6 @@ function VehicleEditor({
 
           <div className="admin-form-section">
             <div className="admin-form-section-heading">
-              <span>03</span>
               <div><strong>Pricing & visibility</strong></div>
             </div>
             <div className="admin-form-grid">
@@ -199,7 +196,6 @@ function VehicleEditor({
 
           <div className="admin-form-section">
             <div className="admin-form-section-heading">
-              <span>04</span>
               <div><strong>Description & highlights</strong></div>
             </div>
             <label className="admin-full-field"><span>Vehicle description</span><textarea name="description" rows={4} maxLength={5000} defaultValue={vehicle?.description || ""} placeholder="Verified description of condition, history and equipment."/></label>
@@ -208,7 +204,6 @@ function VehicleEditor({
 
           <div className="admin-form-section">
             <div className="admin-form-section-heading">
-              <span>05</span>
               <div><strong>Vehicle photo gallery</strong><small>Up to 10 photos · JPG, PNG, WebP or AVIF · 8 MB max each.</small></div>
             </div>
             {existingImages.length > 0 && (
@@ -408,7 +403,7 @@ export default function AdminPage() {
     <main className="admin-shell">
       <aside className={"admin-sidebar" + (mobileMenuOpen ? " is-open" : "")}>
         <a className="admin-sidebar-brand" href="/"><span>AN<span>.</span></span><small>AUTONATION RWANDA</small></a>
-                <a className="admin-side-link active" href="/admin"><span>▦</span> Vehicle inventory</a>
+        <a className="admin-side-link active" href="/admin"><span>▦</span> Vehicle inventory</a>
         <a className="admin-side-link" href="/admin/inquiries"><span>✉</span> Customer enquiries</a>
         <a className="admin-side-link" href="/vehicles"><span>↗</span> View public inventory</a>
         <div className="admin-sidebar-bottom">
