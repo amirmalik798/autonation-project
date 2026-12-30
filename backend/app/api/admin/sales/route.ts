@@ -49,6 +49,17 @@ function isValidDateOnly(value: string) {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
+function kigaliDate() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Kigali",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return values.year + "-" + values.month + "-" + values.day;
+}
+
 export async function GET(request: NextRequest) {
   if (!readAdminSession(request)) {
     return jsonResponse(request, { message: "Admin authentication required." }, 401);
@@ -110,6 +121,11 @@ export async function GET(request: NextRequest) {
     const from = "FROM vehicle_sales s INNER JOIN vehicles v ON v.id = s.vehicle_id ";
     const filter = where.length ? "WHERE " + where.join(" AND ") + " " : "";
     const dateFilter = dateWhere.length ? "WHERE " + dateWhere.join(" AND ") + " " : "";
+    const statsDateWhere = dateWhere.map((condition) =>
+      condition.replace(/\$(\d+)/g, (_match, index: string) => "$" + (Number(index) + 1))
+    );
+    const statsFilter = statsDateWhere.length ? "WHERE " + statsDateWhere.join(" AND ") + " " : "";
+    const statsValues = [kigaliDate(), ...dateValues];
 
     const [countResult, statsResult, revenueResult] = await Promise.all([
       query<{ count: string }>(
@@ -118,11 +134,11 @@ export async function GET(request: NextRequest) {
       ),
       query<StatsRow>(
         "SELECT COUNT(*)::text AS total, " +
-        "COUNT(*) FILTER (WHERE sale_date >= date_trunc('month', CURRENT_DATE)::date)::text AS this_month, " +
-        "COUNT(*) FILTER (WHERE sale_date = CURRENT_DATE)::text AS today, " +
+        "COUNT(*) FILTER (WHERE sale_date >= date_trunc('month', $1::date)::date)::text AS this_month, " +
+        "COUNT(*) FILTER (WHERE sale_date = $1::date)::text AS today, " +
         "COUNT(*) FILTER (WHERE s.agreement_file_name IS NOT NULL)::text AS agreements_on_file " +
-        "FROM vehicle_sales s " + dateFilter,
-        dateValues,
+        "FROM vehicle_sales s " + statsFilter,
+        statsValues,
       ),
       query<RevenueRow>(
         "SELECT s.sale_price_currency AS currency, SUM(s.sale_price_amount)::text AS amount " +
