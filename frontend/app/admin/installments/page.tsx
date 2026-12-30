@@ -116,6 +116,7 @@ type ApiResult = {
   count?: number;
   page?: number;
   pages?: number;
+  asOfDate?: string;
   summary?: InstallmentSummary;
 };
 
