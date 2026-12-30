@@ -7,6 +7,7 @@ import { deleteVehicleImage, saveVehicleImages } from "../../../lib/vehicle-uplo
 import { deleteSaleAgreement, saveSaleAgreement } from "../../../lib/vehicle-sale-uploads";
 import { parseVehicleSale } from "../../../lib/vehicle-sales";
 import { persistVehicleSale } from "../../../lib/vehicle-installment-plans";
+import { centsToMoneyString, parseMoneyToCents } from "../../../lib/money";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -66,7 +67,8 @@ function parseVehicle(form: FormData) {
   const model = text(form, "model", 100);
   const year = Number(text(form, "model_year", 4));
   const priceRaw = text(form, "price_amount", 20);
-  const price = priceRaw ? Number(priceRaw) : null;
+  const priceCents = priceRaw ? parseMoneyToCents(priceRaw) : null;
+  const price = priceRaw && priceCents !== null ? centsToMoneyString(priceCents) : null;
   const mileageRaw = text(form, "mileage_km", 12);
   const mileage = mileageRaw ? Number(mileageRaw) : null;
   const seatsRaw = text(form, "seats", 3);
@@ -80,7 +82,7 @@ function parseVehicle(form: FormData) {
 
   if (!make || !model) throw new Error("Vehicle make and model are required.");
   if (!Number.isInteger(year) || year < 1950 || year > 2100) throw new Error("Enter a valid model year.");
-  if (price !== null && (!Number.isFinite(price) || price < 0)) throw new Error("Enter a valid price.");
+  if (priceRaw && priceCents === null) throw new Error("Enter a valid price with up to two decimal places.");
   if (mileage !== null && (!Number.isInteger(mileage) || mileage < 0 || mileage > 2_000_000)) throw new Error("Enter valid mileage in kilometres.");
   if (seats !== null && (!Number.isInteger(seats) || seats < 1 || seats > 100)) throw new Error("Enter a valid seat count.");
   if (doors !== null && (!Number.isInteger(doors) || doors < 1 || doors > 20)) throw new Error("Enter a valid door count.");
