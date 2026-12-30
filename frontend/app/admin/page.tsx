@@ -530,19 +530,20 @@ export default function AdminPage() {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [sortOrder, setSortOrder] = useState("recently_updated");
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingVehicle, setEditingVehicle] = useState<AdminVehicle | null>(null);
   const [pendingDeleteVehicle, setPendingDeleteVehicle] = useState<AdminVehicle | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const inventoryRequestRef = useRef(0);
-  const appliedInventoryFiltersRef = useRef({ search: "", status: "all" });
+  const appliedInventoryFiltersRef = useRef({ search: "", status: "all", sort: "recently_updated" });
 
-  async function loadVehicles(nextPage = page, searchTerm = search, status = statusFilter) {
+  async function loadVehicles(nextPage = page, searchTerm = search, status = statusFilter, sort = sortOrder) {
     const requestId = ++inventoryRequestRef.current;
     setLoading(true);
     setError("");
-    const params = new URLSearchParams({ page: String(nextPage) });
+    const params = new URLSearchParams({ page: String(nextPage), sort });
     if (searchTerm.trim()) params.set("q", searchTerm.trim());
     if (status !== "all") params.set("status", status);
 
@@ -571,13 +572,13 @@ export default function AdminPage() {
   useEffect(() => {
     if (authState !== "logged-in") return;
     const previous = appliedInventoryFiltersRef.current;
-    if (previous.search === search && previous.status === statusFilter) return;
-    appliedInventoryFiltersRef.current = { search, status: statusFilter };
+    if (previous.search === search && previous.status === statusFilter && previous.sort === sortOrder) return;
+    appliedInventoryFiltersRef.current = { search, status: statusFilter, sort: sortOrder };
     const timeout = window.setTimeout(() => {
-      void loadVehicles(1, search, statusFilter);
+      void loadVehicles(1, search, statusFilter, sortOrder);
     }, 350);
     return () => window.clearTimeout(timeout);
-  }, [search, statusFilter, authState]);
+  }, [search, statusFilter, sortOrder, authState]);
 
   useEffect(() => {
     let active = true;
@@ -744,6 +745,9 @@ export default function AdminPage() {
               <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter by vehicle status">
                 <option value="all">All statuses</option><option value="available">Available</option><option value="reserved">Reserved</option><option value="sold">Sold</option><option value="hidden">Hidden</option>
               </select>
+              <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)} aria-label="Sort vehicle inventory">
+                <option value="recently_updated">Recently updated</option><option value="recently_added">Recently added</option><option value="oldest_added">Oldest added</option><option value="year_desc">Newest model year</option><option value="year_asc">Oldest model year</option><option value="price_asc">Price: low to high</option><option value="price_desc">Price: high to low</option><option value="make_asc">Make: A–Z</option>
+              </select>
             </div>
 
             {error && <div className="admin-form-error admin-list-error" role="alert">{error}</div>}
@@ -791,7 +795,7 @@ export default function AdminPage() {
               itemLabel="vehicles"
               isLoading={loading}
               ariaLabel="Vehicle inventory pagination"
-              onPageChange={(nextPage) => void loadVehicles(nextPage, search, statusFilter)}
+              onPageChange={(nextPage) => void loadVehicles(nextPage, search, statusFilter, sortOrder)}
             />
           </section>
 
