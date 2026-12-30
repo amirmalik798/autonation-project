@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import "../inquiries/inquiries.css";
 import "./installments.css";
 import { AdminNavigation } from "../admin-navigation";
@@ -39,6 +39,9 @@ type InstallmentSummary = {
   upcoming: number;
   paid: number;
   outstandingByCurrency: CurrencyBalance[];
+  overdueByCurrency: CurrencyBalance[];
+  dueByCurrency: CurrencyBalance[];
+  upcomingByCurrency: CurrencyBalance[];
 };
 
 type PaymentAllocation = { installment_number: number; amount: string };
@@ -123,6 +126,9 @@ const EMPTY_SUMMARY: InstallmentSummary = {
   upcoming: 0,
   paid: 0,
   outstandingByCurrency: [],
+  overdueByCurrency: [],
+  dueByCurrency: [],
+  upcomingByCurrency: [],
 };
 
 function formatMoney(amount: string | number | null | undefined, currency: string) {
@@ -312,7 +318,7 @@ export default function AdminInstallmentsPage() {
     await loadPlan(row.vehicle_id);
   }
 
-  async function recordPayment(event: React.FormEvent<HTMLFormElement>) {
+  async function recordPayment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!detail || savingPayment) return;
     setSavingPayment(true);
@@ -356,9 +362,9 @@ export default function AdminInstallmentsPage() {
     setSelected(null);
   }
 
-  const outstandingLabels = summary.outstandingByCurrency.length
-    ? summary.outstandingByCurrency.map((item) => formatMoney(item.amount, item.currency)).join(" · ")
-    : "No outstanding balances";
+  const formatCurrencyTotals = (items: CurrencyBalance[]) =>
+    items.length ? items.map((item) => formatMoney(item.amount, item.currency)).join(" · ") : "No balance"; 
+  const outstandingLabels = formatCurrencyTotals(summary.outstandingByCurrency);
 
   if (authState === "checking") {
     return <main id="main-content" className="crm-gate"><div className="crm-gate-card"><span className="crm-wordmark">AN<span>.</span></span><h1>Loading installment tracking…</h1></div></main>;
@@ -388,17 +394,17 @@ export default function AdminInstallmentsPage() {
             <article className="crm-stat-card crm-stat-urgent">
               <div className="crm-stat-top"><span>OVERDUE</span><i>!</i></div>
               <strong>{summary.overdue.toLocaleString("en-RW")}</strong>
-              <small>Unpaid installments past their due date</small>
+              <small>{formatCurrencyTotals(summary.overdueByCurrency)} past due</small>
             </article>
             <article className="crm-stat-card">
               <div className="crm-stat-top"><span>DUE TODAY</span><i>◷</i></div>
               <strong>{summary.due.toLocaleString("en-RW")}</strong>
-              <small>Installments due today</small>
+              <small>{formatCurrencyTotals(summary.dueByCurrency)} due today</small>
             </article>
             <article className="crm-stat-card">
               <div className="crm-stat-top"><span>UPCOMING</span><i>↗</i></div>
               <strong>{summary.upcoming.toLocaleString("en-RW")}</strong>
-              <small>Future unpaid installments</small>
+              <small>{formatCurrencyTotals(summary.upcomingByCurrency)} scheduled</small>
             </article>
             <article className="crm-stat-card installments-outstanding-card">
               <div className="crm-stat-top"><span>OUTSTANDING BALANCE</span><i>RWF</i></div>
