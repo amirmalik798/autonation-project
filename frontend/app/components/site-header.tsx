@@ -33,6 +33,7 @@ export function SiteHeader() {
   }, [isOpen]);
 
   return (
+    <>
     <header className="site-header">
       <div className="container nav-row">
         <BrandMark />
@@ -65,9 +66,10 @@ export function SiteHeader() {
           <span /><span /><span />
         </button>
       </div>
-      {isOpen && (
-        <button className="mobile-menu-backdrop" type="button" aria-label="Close navigation menu" onClick={() => setIsOpen(false)} />
-      )}
     </header>
+    {isOpen && (
+      <button className="mobile-menu-backdrop" type="button" aria-label="Close navigation menu" onClick={() => setIsOpen(false)} />
+    )}
+    </>
   );
 }
