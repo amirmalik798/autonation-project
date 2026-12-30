@@ -1,5 +1,7 @@
 "use client";
 
+import "./record-pagination.css";
+
 type PaginationItem = number | "ellipsis-left" | "ellipsis-right";
 
 type RecordPaginationProps = {
