@@ -270,7 +270,7 @@ export default function AdminInquiriesPage() {
           <span className="crm-wordmark">AN<span>.</span></span>
           <h1>Sign in to view enquiries.</h1>
           <a href="/admin">Go to secure admin sign in <b>↗</b></a>
-                  </div>
+        </div>
       </main>
     );
   }
@@ -289,16 +289,12 @@ export default function AdminInquiriesPage() {
 
       <section className="crm-main">
         <header className="crm-topbar">
-          <div><strong>Customer enquiries</strong></div>
           <a href="/" target="_blank" rel="noreferrer">Open website <span>↗</span></a>
         </header>
 
         <div id="main-content" tabIndex={-1} className="crm-content">
           <div className="crm-page-heading">
-            <div>
-              <h1>Customer enquiries</h1>
-            </div>
-            
+            <h1>Customer enquiries</h1>
           </div>
 
           <section className="crm-stats-grid" aria-label="Enquiry overview">
@@ -448,7 +444,7 @@ export default function AdminInquiriesPage() {
             </aside>
           </div>
 
-                  </div>
+        </div>
       </section>
     </main>
   );

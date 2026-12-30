@@ -154,7 +154,6 @@ export default async function VehicleDetailsPage({ params }: PageProps) {
             </section>
 
             <section className="vehicle-detail-overview">
-              <span className="eyebrow"><span /> VEHICLE OVERVIEW</span>
               <h2>Vehicle overview</h2>
               <p>
                 {vehicle.description ||

@@ -420,7 +420,6 @@ export default function AdminPage() {
       <section className="admin-main">
         <header className="admin-topbar">
           <button type="button" className="admin-mobile-menu" onClick={() => setMobileMenuOpen((open) => !open)} aria-label="Toggle navigation">☰</button>
-          <div><strong>Vehicle inventory</strong></div>
           <a href="/" target="_blank" rel="noreferrer">Open website <span>↗</span></a>
         </header>
 
@@ -441,7 +440,7 @@ export default function AdminPage() {
 
           <section className="admin-inventory-panel">
             <div className="admin-panel-heading">
-              <div><h2>Vehicles <span>{vehicles.length}</span></h2></div>
+              <div><h2>Vehicles</h2></div>
               <button type="button" className="admin-refresh-button" onClick={() => void loadVehicles()} disabled={loading}>↻ Refresh</button>
             </div>
 

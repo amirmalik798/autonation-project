@@ -64,7 +64,8 @@ export default async function HomePage() {
             <a className="button button-primary" href="#vehicles">Explore vehicles <span>↗</span></a>
             <a className="button button-ghost" href="#contact">Talk to our team <span>↗</span></a>
           </div>
-          </section>
+        </div>
+      </section>
 
       <section className="section vehicles-section" id="vehicles">
         <div className="container">
