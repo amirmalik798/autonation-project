@@ -39,6 +39,13 @@ type AdminVehicle = {
   doors?: number | null;
   features?: string[];
   images?: VehicleImage[];
+  sale_buyer_name?: string | null;
+  sale_buyer_phone?: string | null;
+  sale_buyer_email?: string | null;
+  sale_price_amount?: string | number | null;
+  sale_price_currency?: string | null;
+  sale_date?: string | null;
+  has_sale_agreement?: boolean;
 };
 
 type ApiResult = {
@@ -75,6 +82,8 @@ function VehicleEditor({
 }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [status, setStatus] = useState<AdminVehicle["status"]>(vehicle?.status || "available");
+  const [saleAgreementName, setSaleAgreementName] = useState("");
   const modalRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -152,14 +161,21 @@ function VehicleEditor({
           <div>
             <span className="admin-kicker">VEHICLE RECORD</span>
             <h2 id="admin-editor-title">{vehicle ? "Edit vehicle" : "Add a vehicle"}</h2>
+            <p>{vehicle ? "Update the listing, specifications and sale record." : "Create a complete, publication-ready vehicle record."}</p>
           </div>
           <button className="admin-icon-button" type="button" onClick={onClose} disabled={saving} aria-label="Close editor">×</button>
         </div>
 
         <form className="admin-vehicle-form" onSubmit={handleSubmit}>
+          <div className="admin-form-intro">
+            <span className="admin-form-intro-mark">AN<span>.</span></span>
+            <div><strong>{vehicle ? "Vehicle record" : "New inventory record"}</strong><small>Complete the essentials first. Fields marked * are required.</small></div>
+            <span className={"admin-form-status-chip status-" + status}>{status === "hidden" ? "HIDDEN" : status.toUpperCase()}</span>
+          </div>
+
           <div className="admin-form-section">
             <div className="admin-form-section-heading">
-              <div><strong>Vehicle identity</strong></div>
+              <span>01</span><div><strong>Vehicle identity</strong><small>Core identifiers, model details and classification.</small></div>
             </div>
             <div className="admin-form-grid">
               <label><span>Make *</span><input name="make" required maxLength={80} defaultValue={vehicle?.make || ""} placeholder="e.g. Toyota"/></label>
@@ -174,7 +190,7 @@ function VehicleEditor({
 
           <div className="admin-form-section">
             <div className="admin-form-section-heading">
-              <div><strong>Performance & specification</strong></div>
+              <span>02</span><div><strong>Performance & specification</strong><small>Capture verified mechanical and physical details.</small></div>
             </div>
             <div className="admin-form-grid">
               <label><span>Transmission</span><select name="transmission" defaultValue={vehicle?.transmission || ""}><option value="">Select transmission</option><option>Automatic</option><option>Manual</option><option>CVT</option><option>Dual-clutch</option></select></label>
@@ -191,19 +207,47 @@ function VehicleEditor({
 
           <div className="admin-form-section">
             <div className="admin-form-section-heading">
-              <div><strong>Pricing & visibility</strong></div>
+              <span>03</span><div><strong>Pricing & listing</strong><small>Set the advertised price and inventory availability.</small></div>
             </div>
             <div className="admin-form-grid">
               <label><span>Price amount</span><input name="price_amount" type="number" min="0" step="1" defaultValue={vehicle?.price_amount ?? ""} placeholder="Leave empty for price on request"/></label>
               <label><span>Currency</span><select name="price_currency" defaultValue={vehicle?.price_currency || "RWF"}><option>RWF</option><option>USD</option><option>EUR</option><option>GBP</option></select></label>
-              <label><span>Listing status</span><select name="status" defaultValue={vehicle?.status || "available"}><option value="available">Available</option><option value="reserved">Reserved</option><option value="sold">Sold</option><option value="hidden">Hidden from public</option></select></label>
+              <label><span>Listing status</span><select name="status" value={status} onChange={(event) => setStatus(event.target.value as AdminVehicle["status"])}><option value="available">Available</option><option value="reserved">Reserved</option><option value="sold">Sold</option><option value="hidden">Hidden from public</option></select></label>
               <label className="admin-featured-field"><span>Homepage visibility</span><span className="admin-checkbox-row"><input type="checkbox" name="is_featured" defaultChecked={vehicle?.is_featured ?? false}/><span>Feature this vehicle on the homepage</span></span></label>
             </div>
+
+            {status === "sold" && (
+              <div className="admin-sale-panel">
+                <div className="admin-sale-panel-heading">
+                  <div><span>SALE COMPLETION</span><strong>Buyer & transaction details</strong><small>These details are private and visible only to authenticated administrators.</small></div>
+                  <em>REQUIRED WHEN SOLD</em>
+                </div>
+                <div className="admin-form-grid">
+                  <label><span>Buyer full name *</span><input name="sale_buyer_name" required maxLength={160} autoComplete="name" defaultValue={vehicle?.sale_buyer_name || ""} placeholder="Enter the buyer’s full name"/></label>
+                  <label><span>Buyer contact number *</span><input name="sale_buyer_phone" type="tel" required maxLength={40} autoComplete="tel" defaultValue={vehicle?.sale_buyer_phone || ""} placeholder="+250 7XX XXX XXX"/></label>
+                  <label><span>Buyer email address <small>Optional</small></span><input name="sale_buyer_email" type="email" maxLength={254} autoComplete="email" defaultValue={vehicle?.sale_buyer_email || ""} placeholder="buyer@example.com"/></label>
+                  <label><span>Date of sale *</span><input name="sale_date" type="date" required defaultValue={vehicle?.sale_date || new Date().toISOString().slice(0, 10)}/></label>
+                  <label><span>Actual sale price *</span><input name="sale_price_amount" type="number" min="0" step="0.01" required defaultValue={vehicle?.sale_price_amount ?? ""} placeholder="Enter the final agreed amount"/></label>
+                  <label><span>Sale price currency *</span><select name="sale_price_currency" defaultValue={vehicle?.sale_price_currency || "RWF"}><option>RWF</option><option>USD</option><option>EUR</option><option>GBP</option></select></label>
+                </div>
+                <label className="admin-full-field admin-agreement-field">
+                  <span>Sale agreement picture * <small>JPG, PNG or WebP · maximum 10 MB</small></span>
+                  {vehicle?.has_sale_agreement && <a className="admin-agreement-current" href={API_BASE + "/api/admin/vehicles/" + vehicle.id + "/sale-agreement"} target="_blank" rel="noreferrer">View current sale agreement ↗</a>}
+                  <span className="admin-agreement-drop">
+                    <span className="admin-agreement-icon">↥</span>
+                    <strong>{saleAgreementName || (vehicle?.has_sale_agreement ? "Replace sale agreement picture" : "Upload sale agreement picture")}</strong>
+                    <small>{saleAgreementName ? "Selected file will be uploaded when you save." : "Choose a clear photo or scan of the signed agreement."}</small>
+                    <input name="sale_agreement" type="file" accept="image/jpeg,image/png,image/webp" required={!vehicle?.has_sale_agreement} onChange={(event) => setSaleAgreementName(event.currentTarget.files?.[0]?.name || "")}/>
+                  </span>
+                </label>
+                <p className="admin-sale-privacy-note">The agreement is stored in private file storage and can only be opened by an administrator.</p>
+              </div>
+            )}
           </div>
 
           <div className="admin-form-section">
             <div className="admin-form-section-heading">
-              <div><strong>Description & highlights</strong></div>
+              <span>04</span><div><strong>Description & highlights</strong><small>Help customers understand the vehicle’s condition and value.</small></div>
             </div>
             <label className="admin-full-field"><span>Vehicle description</span><textarea name="description" rows={4} maxLength={5000} defaultValue={vehicle?.description || ""} placeholder="Verified description of condition, history and equipment."/></label>
             <label className="admin-full-field"><span>Key features <small>One per line · max 30.</small></span><textarea name="features" rows={5} maxLength={4000} defaultValue={(vehicle?.features || []).join("\n")} placeholder={"Leather interior\nParking sensors\nReverse camera\nCruise control"}/></label>
@@ -211,7 +255,7 @@ function VehicleEditor({
 
           <div className="admin-form-section">
             <div className="admin-form-section-heading">
-              <div><strong>Vehicle photo gallery</strong><small>Up to 10 photos · JPG, PNG, WebP or AVIF · 8 MB max each.</small></div>
+              <span>05</span><div><strong>Vehicle photo gallery</strong><small>Up to 10 photos · JPG, PNG, WebP or AVIF · 8 MB max each.</small></div>
             </div>
             {existingImages.length > 0 && (
               <div className="admin-existing-gallery">
