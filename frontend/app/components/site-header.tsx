@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { BrandMark } from "./brand-mark";
 
@@ -15,26 +15,59 @@ const links = [
 export function SiteHeader() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => setIsOpen(false), [pathname]);
 
   useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 721px)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) setIsOpen(false);
+    };
+    closeOnDesktop();
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
+
+  useEffect(() => {
     if (!isOpen) return;
+    const returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : menuToggleRef.current;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    headerRef.current?.querySelector<HTMLElement>('#primary-navigation a[href]')?.focus();
+
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsOpen(false);
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setIsOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = headerRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])');
+      if (!focusable?.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
+
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
+      if (returnFocus?.isConnected) returnFocus.focus();
     };
   }, [isOpen]);
 
   return (
     <>
-    <header className="site-header">
+    <header ref={headerRef} className="site-header">
       <div className="container nav-row">
         <BrandMark />
         <nav id="primary-navigation" className={`desktop-nav${isOpen ? " nav-open" : ""}`} aria-label="Main navigation">
@@ -56,6 +89,7 @@ export function SiteHeader() {
           Let&apos;s talk <span aria-hidden="true">↗</span>
         </a>
         <button
+          ref={menuToggleRef}
           className={`menu-toggle${isOpen ? " menu-toggle-open" : ""}`}
           type="button"
           aria-label={isOpen ? "Close menu" : "Open menu"}
