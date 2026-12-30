@@ -2711,3 +2711,86 @@
 @media (prefers-reduced-motion: reduce) {
   .admin-vehicle-form-scroll { scroll-behavior: auto; }
 }
+
+
+/* Financing setup inside the vehicle Sold workflow. */
+.admin-sale-financing {
+  display: grid;
+  gap: 13px;
+  margin-top: 19px;
+  padding: 16px;
+  border: 1px solid rgba(173,194,219,.14);
+  border-radius: 13px;
+  background: linear-gradient(145deg,rgba(18,34,53,.8),rgba(7,16,28,.82));
+}
+.admin-sale-payment-mode { max-width: 100%; }
+.admin-sale-payment-mode select { max-width: 100%; }
+.admin-installment-setup {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid rgba(255,126,134,.28);
+  border-left: 3px solid #d94753;
+  border-radius: 11px;
+  background: radial-gradient(ellipse at 100% 0,rgba(195,55,69,.12),transparent 50%),rgba(5,13,24,.62);
+}
+.admin-installment-setup-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.admin-installment-setup-heading > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.admin-installment-setup-heading > div > span {
+  color: #ff9aa2;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .13em;
+}
+.admin-installment-setup-heading strong {
+  color: #fff;
+  font-family: "Manrope",sans-serif;
+  font-size: 16px;
+}
+.admin-installment-setup-heading small {
+  max-width: 450px;
+  color: #b5c3d3;
+  font-size: 10px;
+  line-height: 1.55;
+}
+.admin-installment-lock {
+  flex: 0 0 auto;
+  padding: 5px 7px;
+  border: 1px solid rgba(93,214,154,.24);
+  border-radius: 999px;
+  background: rgba(45,143,100,.09);
+  color: #9ce0bd;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .07em;
+}
+.admin-installment-explainer,
+.admin-installment-terms-lock {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(173,194,219,.12);
+  border-radius: 8px;
+  color: #b9c8d8;
+  font-size: 10px;
+  line-height: 1.6;
+}
+.admin-installment-terms-lock {
+  border-color: rgba(255,190,105,.25);
+  background: rgba(169,112,42,.08);
+  color: #f1d3a8;
+}
+@media (max-width: 640px) {
+  .admin-sale-financing { padding: 12px; }
+  .admin-installment-setup { padding: 13px 11px; }
+  .admin-installment-setup-heading { flex-direction: column; }
+}
