@@ -904,3 +904,51 @@
 }
 
 .inventory-filter-panel[hidden] { display: none; }
+
+
+/* Collection page interaction and layout refinement */
+.vehicles-page { background:#070c15; }
+.vehicles-hero,.vehicles-hero-content { min-height:clamp(470px,58vw,620px); }
+.vehicles-hero { background-position:center 58%; }
+.vehicles-hero-shade { background:linear-gradient(90deg,rgba(4,8,15,.96) 0%,rgba(4,8,15,.8) 42%,rgba(4,8,15,.2) 100%),linear-gradient(0deg,rgba(4,8,15,.82),transparent 65%); }
+.vehicles-hero-copy { max-width:720px; }
+.vehicles-hero h1 { font-size:clamp(45px,8vw,82px); letter-spacing:-.065em; }
+.vehicles-hero-copy p { max-width:500px; font-size:clamp(15px,1.4vw,18px); }
+.inventory-section { padding-top:clamp(48px,6vw,82px); background:radial-gradient(ellipse at 12% 0%,rgba(45,72,106,.15),transparent 48%),#080f19; }
+.inventory-section-heading h2 { letter-spacing:-.06em; }
+.inventory-toolbar { gap:12px; padding:14px; border:1px solid rgba(191,207,226,.15); border-radius:11px; background:rgba(16,28,43,.72); box-shadow:0 14px 38px rgba(0,0,0,.12); }
+.inventory-search { border-radius:7px; border-color:rgba(191,207,226,.25); background:#080f1b; }
+.inventory-search:focus-within { border-color:rgba(255,102,112,.75); box-shadow:0 0 0 3px rgba(239,75,85,.12); }
+.inventory-search input { font-size:16px; }
+.inventory-filter-toggle,.inventory-sort select,.inventory-filter-panel select { border-radius:7px; }
+.inventory-filter-toggle { border-color:rgba(191,207,226,.25); background:#101c2b; font-size:14px; }
+.inventory-filter-toggle.is-open,.inventory-filter-toggle:hover { border-color:rgba(255,102,112,.72); background:rgba(201,46,57,.1); }
+.inventory-sort { border-radius:7px; background:rgba(255,255,255,.025); }
+.inventory-sort select { font-size:14px; }
+.inventory-category-row { margin-top:23px; }
+.inventory-category-chips button { border-radius:999px; min-height:42px; padding-inline:17px; }
+.inventory-filter-panel { padding:21px; border-radius:10px; background:linear-gradient(145deg,#111e2e,#0b1522); box-shadow:0 18px 38px rgba(0,0,0,.16); }
+.inventory-filter-panel[hidden] { display:none !important; }
+.inventory-filter-panel select { border-color:rgba(191,207,226,.24); border-radius:7px; }
+.inventory-results-line { min-height:54px; } .inventory-results-line p { font-size:14px; }
+.inventory-grid { gap:20px; }
+.inventory-card { border-color:rgba(191,207,226,.16); border-radius:11px; background:linear-gradient(155deg,#142236,#0c1726 75%); box-shadow:0 15px 34px rgba(0,0,0,.15); }
+.inventory-card:hover { transform:translateY(-5px); border-color:rgba(255,102,112,.62); box-shadow:0 25px 50px rgba(0,0,0,.28); }
+.inventory-card-image { aspect-ratio:16 / 10; }
+.inventory-badge { border-radius:5px; } .inventory-image-arrow { border-radius:7px; }
+.inventory-card-content { padding:21px 20px 18px; }
+.inventory-card-content h3 { font-size:clamp(19px,2vw,23px); }
+.inventory-card-footer { border-top:1px solid rgba(191,207,226,.15); margin-top:19px; padding-top:16px; }
+.inventory-card-footer > a { border-radius:6px; }
+.inventory-empty { border-radius:12px; background:rgba(255,255,255,.018); }
+.inventory-load-more .button { border-radius:7px; }
+.vehicles-assistance { background:radial-gradient(ellipse at 88% 50%,rgba(115,28,40,.18),transparent 42%),linear-gradient(120deg,#121f30,#0a121f); }
+.vehicles-assistance-inner { gap:26px; } .vehicles-assistance h2 { letter-spacing:-.06em; }
+@media (min-width:620px) { .inventory-toolbar { padding:16px; } }
+@media (min-width:980px) { .vehicles-hero,.vehicles-hero-content { min-height:610px; } .inventory-section { padding-bottom:106px; } }
+@media (max-width:619px) {
+ .inventory-toolbar { grid-template-columns:minmax(0,1fr) auto; }
+ .inventory-search-wrap { min-width:0; } .inventory-search { padding-inline:10px; } .inventory-filter-toggle { padding-inline:11px; }
+ .inventory-sort { grid-column:1 / -1; } .inventory-card-footer { align-items:center; flex-direction:row; }
+ .inventory-card-footer > a { width:auto; }
+}
