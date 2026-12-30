@@ -247,3 +247,19 @@
 @media (prefers-reduced-motion: reduce) {
   .crm-shell *, .crm-shell *::before, .crm-shell *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+.crm-live-search-hint {
+  flex: 0 0 auto;
+  padding: 3px 6px;
+  border: 1px solid rgba(93,214,154,.25);
+  border-radius: 999px;
+  color: #8bdab2;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .1em;
+}
+.crm-search-box:focus-within {
+  border-color: rgba(255,102,112,.55);
+  box-shadow: 0 0 0 3px rgba(255,102,112,.08);
+}
