@@ -28,7 +28,7 @@ export function SiteFooter() {
       </div>
       <div className="container footer-bottom">
         <span>© {new Date().getFullYear()} AutoNation Rwanda. All rights reserved.</span>
-        <a href="#" className="footer-back-top">Back to top ↑</a>
+        <a href="#main-content" className="footer-back-top">Back to top ↑</a>
       </div>
     </footer>
   );
