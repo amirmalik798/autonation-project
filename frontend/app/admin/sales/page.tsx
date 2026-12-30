@@ -120,6 +120,7 @@ export default function AdminSalesPage() {
   const [error, setError] = useState("");
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
   const salesRequestRef = useRef(0);
+  const selectionVersionRef = useRef(0);
   const appliedFiltersRef = useRef({ search: "", dateFrom: "", dateTo: "", sort: "newest_sale" });
 
   async function loadSales(
@@ -130,6 +131,7 @@ export default function AdminSalesPage() {
     sort = sortOrder,
   ) {
     const requestId = ++salesRequestRef.current;
+    const selectionVersion = selectionVersionRef.current;
     setLoading(true);
     setError("");
     const params = new URLSearchParams({ page: String(nextPage), sort });
@@ -154,7 +156,7 @@ export default function AdminSalesPage() {
       setStats(result.stats || EMPTY_STATS);
       setRevenueByCurrency(result.revenueByCurrency || []);
 
-      if (selected) {
+      if (selected && selectionVersionRef.current === selectionVersion) {
         const updatedSelected = rows.find((item) => item.vehicle_id === selected.vehicle_id);
         if (updatedSelected) {
           setSelected(updatedSelected);
@@ -227,6 +229,7 @@ export default function AdminSalesPage() {
   }, [mobileDetailOpen]);
 
   function openSale(sale: SaleRecord) {
+    selectionVersionRef.current += 1;
     setSelected(sale);
     setMobileDetailOpen(true);
   }
@@ -253,6 +256,8 @@ export default function AdminSalesPage() {
   }
 
   async function handleLogout() {
+    salesRequestRef.current += 1;
+    selectionVersionRef.current += 1;
     await fetch(API_BASE + "/api/admin/auth/logout", { method: "POST", credentials: "include" }).catch(() => undefined);
     setAuthState("logged-out");
     setSales([]);
