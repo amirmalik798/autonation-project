@@ -6,6 +6,7 @@ import "./installments.css";
 import { AdminNavigation } from "../admin-navigation";
 import { RecordPagination } from "../../components/record-pagination";
 import { vehicleMediaUrl } from "../../lib/media";
+import { useMobileDetailDialog } from "../../lib/use-mobile-detail-dialog";
 
 type InstallmentStatus = "overdue" | "due" | "upcoming" | "paid";
 type PaymentMethod = "cash" | "bank_transfer" | "mobile_money" | "card" | "cheque" | "other";
@@ -241,6 +242,7 @@ export default function AdminInstallmentsPage() {
   const [selected, setSelected] = useState<InstallmentRow | null>(null);
   const [detail, setDetail] = useState<InstallmentPlan | null>(null);
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
+  const detailPanelRef = useRef<HTMLElement | null>(null);
   const [loading, setLoading] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
   const [savingPayment, setSavingPayment] = useState(false);
@@ -255,6 +257,12 @@ export default function AdminInstallmentsPage() {
   const requestRef = useRef(0);
   const planRequestRef = useRef(0);
   const appliedFiltersRef = useRef({ search: "", status: "all" });
+  const isMobileDetailViewport = useMobileDetailDialog(
+    mobileDetailOpen,
+    detailPanelRef,
+    () => setMobileDetailOpen(false),
+    !paymentConfirmationOpen,
+  );
 
   async function loadInstallments(nextPage = page, term = search, status = statusFilter) {
     const requestId = ++requestRef.current;
@@ -347,15 +355,6 @@ export default function AdminInstallmentsPage() {
     });
     return () => { active = false; };
   }, []);
-
-  useEffect(() => {
-    if (!mobileDetailOpen) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !paymentConfirmationOpen) setMobileDetailOpen(false);
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [mobileDetailOpen, paymentConfirmationOpen]);
 
   useEffect(() => {
     if (!paymentConfirmationOpen) return;
@@ -603,7 +602,14 @@ export default function AdminInstallmentsPage() {
               />
             </section>
 
-            <aside className={"crm-detail-panel installments-detail-panel" + (mobileDetailOpen ? " is-mobile-open" : "")}>
+            <aside
+              ref={detailPanelRef}
+              className={"crm-detail-panel installments-detail-panel" + (mobileDetailOpen ? " is-mobile-open" : "")}
+              role={isMobileDetailViewport && mobileDetailOpen ? "dialog" : undefined}
+              aria-modal={isMobileDetailViewport && mobileDetailOpen ? true : undefined}
+              aria-label="Installment payment plan details"
+              tabIndex={isMobileDetailViewport && mobileDetailOpen ? -1 : undefined}
+            >
               <div className="crm-mobile-detail-head"><button type="button" onClick={() => setMobileDetailOpen(false)}>← Back to schedule</button><span>PAYMENT PLAN</span></div>
               {detailLoading ? (
                 <div className="crm-detail-empty"><span className="crm-loader"/><p>Loading payment plan…</p></div>
