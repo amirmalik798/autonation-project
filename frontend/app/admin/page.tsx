@@ -1,0 +1,471 @@
+"use client";
+
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import "./admin.css";
+
+type VehicleImage = {
+  id: string;
+  image_url: string;
+  alt_text?: string | null;
+  sort_order?: number;
+  is_primary?: boolean;
+};
+
+type AdminVehicle = {
+  id: string;
+  slug: string;
+  make: string;
+  model: string;
+  trim?: string | null;
+  model_year: number;
+  price_amount?: string | number | null;
+  price_currency?: string;
+  transmission?: string | null;
+  fuel_type?: string | null;
+  mileage_km?: number | null;
+  body_type?: string | null;
+  image_url: string;
+  is_featured: boolean;
+  is_demo: boolean;
+  status: "available" | "reserved" | "sold" | "hidden";
+  description?: string | null;
+  condition?: string;
+  engine?: string | null;
+  drivetrain?: string | null;
+  exterior_color?: string | null;
+  interior_color?: string | null;
+  seats?: number | null;
+  doors?: number | null;
+  features?: string[];
+  images?: VehicleImage[];
+};
+
+type ApiResult = {
+  message?: string;
+  authenticated?: boolean;
+  configured?: boolean;
+  email?: string;
+  vehicles?: AdminVehicle[];
+};
+
+const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3002").replace(/\/$/, "");
+
+function mediaUrl(path: string) {
+  return path.startsWith("http://") || path.startsWith("https://") ? path : API_BASE + path;
+}
+
+function formatPrice(vehicle: AdminVehicle) {
+  if (vehicle.price_amount == null || vehicle.price_amount === "") return "Price on request";
+  const amount = Number(vehicle.price_amount);
+  if (!Number.isFinite(amount)) return "Price on request";
+  return (vehicle.price_currency || "RWF") + " " + new Intl.NumberFormat("en-RW", {
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+function VehicleEditor({
+  vehicle,
+  onClose,
+  onSaved,
+}: {
+  vehicle: AdminVehicle | null;
+  onClose: () => void;
+  onSaved: () => Promise<void>;
+}) {
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+
+    const formData = new FormData(event.currentTarget);
+    const url = vehicle
+      ? API_BASE + "/api/admin/vehicles/" + vehicle.id
+      : API_BASE + "/api/admin/vehicles";
+
+    try {
+      const response = await fetch(url, {
+        method: vehicle ? "PUT" : "POST",
+        body: formData,
+        credentials: "include",
+      });
+      const result = (await response.json()) as ApiResult;
+      if (!response.ok) throw new Error(result.message || "Could not save this vehicle.");
+
+      await onSaved();
+      onClose();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not save this vehicle.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const existingImages = vehicle?.images || [];
+
+  return (
+    <div className="admin-modal-backdrop" role="presentation" onMouseDown={(event) => {
+      if (event.target === event.currentTarget && !saving) onClose();
+    }}>
+      <section className="admin-editor-modal" role="dialog" aria-modal="true" aria-labelledby="admin-editor-title">
+        <div className="admin-editor-header">
+          <div>
+            <span className="admin-kicker">INVENTORY MANAGEMENT</span>
+            <h2 id="admin-editor-title">{vehicle ? "Edit vehicle" : "Add a vehicle"}</h2>
+            <p>{vehicle ? "Update the listing, specifications, photos and availability." : "Create a new listing with its details and photo gallery."}</p>
+          </div>
+          <button className="admin-icon-button" type="button" onClick={onClose} disabled={saving} aria-label="Close editor">×</button>
+        </div>
+
+        <form className="admin-vehicle-form" onSubmit={handleSubmit}>
+          <div className="admin-form-section">
+            <div className="admin-form-section-heading">
+              <span>01</span>
+              <div><strong>Vehicle identity</strong><small>Start with the essentials.</small></div>
+            </div>
+            <div className="admin-form-grid">
+              <label><span>Make *</span><input name="make" required maxLength={80} defaultValue={vehicle?.make || ""} placeholder="e.g. Toyota"/></label>
+              <label><span>Model *</span><input name="model" required maxLength={100} defaultValue={vehicle?.model || ""} placeholder="e.g. Land Cruiser Prado"/></label>
+              <label><span>Model year *</span><input name="model_year" type="number" min="1950" max="2100" required defaultValue={vehicle?.model_year || new Date().getFullYear()}/></label>
+              <label><span>Trim / variant</span><input name="trim" maxLength={120} defaultValue={vehicle?.trim === "Illustrative listing" ? "" : vehicle?.trim || ""} placeholder="e.g. TX-L, VX, Limited"/></label>
+              <label><span>Body style</span><select name="body_type" defaultValue={vehicle?.body_type || "SUV"}><option value="">Select body style</option>{["SUV","Sedan","Hatchback","Pickup","Coupe","Van","Wagon","Convertible","Crossover","Other"].map((value) => <option key={value}>{value}</option>)}</select></label>
+              <label><span>Condition</span><select name="condition" defaultValue={vehicle?.condition || "used"}><option value="new">New</option><option value="used">Used</option><option value="certified">Certified pre-owned</option></select></label>
+            </div>
+          </div>
+
+          <div className="admin-form-section">
+            <div className="admin-form-section-heading">
+              <span>02</span>
+              <div><strong>Performance & specification</strong><small>Help buyers understand the vehicle.</small></div>
+            </div>
+            <div className="admin-form-grid">
+              <label><span>Transmission</span><select name="transmission" defaultValue={vehicle?.transmission || ""}><option value="">Select transmission</option><option>Automatic</option><option>Manual</option><option>CVT</option><option>Dual-clutch</option></select></label>
+              <label><span>Fuel type</span><select name="fuel_type" defaultValue={vehicle?.fuel_type || ""}><option value="">Select fuel</option><option>Petrol</option><option>Diesel</option><option>Hybrid</option><option>Plug-in hybrid</option><option>Electric</option><option>LPG</option></select></label>
+              <label><span>Engine</span><input name="engine" maxLength={80} defaultValue={vehicle?.engine || ""} placeholder="e.g. 2.8L Turbo Diesel"/></label>
+              <label><span>Drivetrain</span><select name="drivetrain" defaultValue={vehicle?.drivetrain || ""}><option value="">Select drivetrain</option><option>FWD</option><option>RWD</option><option>AWD</option><option>4WD</option></select></label>
+              <label><span>Mileage (km)</span><input name="mileage_km" type="number" min="0" max="2000000" defaultValue={vehicle?.mileage_km ?? ""} placeholder="e.g. 42000"/></label>
+              <label><span>Seats</span><input name="seats" type="number" min="1" max="100" defaultValue={vehicle?.seats ?? ""} placeholder="e.g. 7"/></label>
+              <label><span>Doors</span><input name="doors" type="number" min="1" max="20" defaultValue={vehicle?.doors ?? ""} placeholder="e.g. 5"/></label>
+              <label><span>Exterior colour</span><input name="exterior_color" maxLength={50} defaultValue={vehicle?.exterior_color || ""} placeholder="e.g. Pearl white"/></label>
+              <label><span>Interior colour</span><input name="interior_color" maxLength={50} defaultValue={vehicle?.interior_color || ""} placeholder="e.g. Black leather"/></label>
+            </div>
+          </div>
+
+          <div className="admin-form-section">
+            <div className="admin-form-section-heading">
+              <span>03</span>
+              <div><strong>Pricing & visibility</strong><small>Set the price and public listing status.</small></div>
+            </div>
+            <div className="admin-form-grid">
+              <label><span>Price amount</span><input name="price_amount" type="number" min="0" step="1" defaultValue={vehicle?.price_amount ?? ""} placeholder="Leave empty for price on request"/></label>
+              <label><span>Currency</span><select name="price_currency" defaultValue={vehicle?.price_currency || "RWF"}><option>RWF</option><option>USD</option><option>EUR</option><option>GBP</option></select></label>
+              <label><span>Listing status</span><select name="status" defaultValue={vehicle?.status || "available"}><option value="available">Available</option><option value="reserved">Reserved</option><option value="sold">Sold</option><option value="hidden">Hidden from public</option></select></label>
+              <label className="admin-featured-field"><span>Homepage visibility</span><span className="admin-checkbox-row"><input type="checkbox" name="is_featured" defaultChecked={vehicle?.is_featured ?? false}/><span>Feature this vehicle on the homepage</span></span></label>
+            </div>
+          </div>
+
+          <div className="admin-form-section">
+            <div className="admin-form-section-heading">
+              <span>04</span>
+              <div><strong>Description & highlights</strong><small>Give customers useful, accurate context.</small></div>
+            </div>
+            <label className="admin-full-field"><span>Vehicle description</span><textarea name="description" rows={4} maxLength={5000} defaultValue={vehicle?.description || ""} placeholder="Describe the vehicle, its history, condition and notable equipment. Only include details verified by the company."/></label>
+            <label className="admin-full-field"><span>Key features <small>One feature per line, up to 30.</small></span><textarea name="features" rows={5} maxLength={4000} defaultValue={(vehicle?.features || []).join("\n")} placeholder={"Leather interior\nParking sensors\nReverse camera\nCruise control"}/></label>
+          </div>
+
+          <div className="admin-form-section">
+            <div className="admin-form-section-heading">
+              <span>05</span>
+              <div><strong>Vehicle photo gallery</strong><small>Upload up to 10 JPG, PNG, WebP or AVIF photos. Maximum 8 MB each.</small></div>
+            </div>
+            {existingImages.length > 0 && (
+              <div className="admin-existing-gallery">
+                {existingImages.map((image, index) => (
+                  <label className="admin-existing-photo" key={image.id}>
+                    <img src={mediaUrl(image.image_url)} alt={image.alt_text || "Vehicle photo " + (index + 1)}/>
+                    <span><input type="checkbox" name="removeImageIds" value={image.id}/> Remove</span>
+                    <span><input type="radio" name="primaryImageId" value={image.id} defaultChecked={image.is_primary}/> Cover photo</span>
+                  </label>
+                ))}
+              </div>
+            )}
+            <label className="admin-upload-zone">
+              <input type="file" name="images" accept="image/jpeg,image/png,image/webp,image/avif" multiple/>
+              <span className="admin-upload-icon">＋</span>
+              <strong>{vehicle ? "Add more photos" : "Choose vehicle photos"}</strong>
+              <small>Select multiple images. The first image becomes the cover for a new vehicle.</small>
+            </label>
+          </div>
+
+          {error && <div className="admin-form-error" role="alert">{error}</div>}
+          <div className="admin-editor-actions">
+            <button className="admin-button admin-button-quiet" type="button" onClick={onClose} disabled={saving}>Cancel</button>
+            <button className="admin-button admin-button-primary" type="submit" disabled={saving}>
+              {saving ? "Saving vehicle…" : vehicle ? "Save changes" : "Create vehicle"} <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  );
+}
+
+export default function AdminPage() {
+  const [authState, setAuthState] = useState<"checking" | "logged-out" | "logged-in" | "unconfigured">("checking");
+  const [adminEmail, setAdminEmail] = useState("");
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [loginBusy, setLoginBusy] = useState(false);
+  const [loginError, setLoginError] = useState("");
+  const [vehicles, setVehicles] = useState<AdminVehicle[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editingVehicle, setEditingVehicle] = useState<AdminVehicle | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  async function loadVehicles(searchTerm = search, status = statusFilter) {
+    setLoading(true);
+    setError("");
+    const params = new URLSearchParams();
+    if (searchTerm.trim()) params.set("q", searchTerm.trim());
+    if (status !== "all") params.set("status", status);
+
+    try {
+      const response = await fetch(API_BASE + "/api/admin/vehicles?" + params.toString(), {
+        credentials: "include",
+        cache: "no-store",
+      });
+      const result = (await response.json()) as ApiResult;
+      if (!response.ok) throw new Error(result.message || "Unable to load inventory.");
+      setVehicles(result.vehicles || []);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to load inventory.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    let active = true;
+    fetch(API_BASE + "/api/admin/auth/session", {
+      credentials: "include",
+      cache: "no-store",
+    }).then(async (response) => {
+      const result = (await response.json()) as ApiResult;
+      if (!active) return;
+      if (result.configured === false) {
+        setAuthState("unconfigured");
+      } else if (response.ok && result.authenticated) {
+        setAdminEmail(result.email || "");
+        setAuthState("logged-in");
+        void loadVehicles("", "all");
+      } else {
+        setAuthState("logged-out");
+      }
+    }).catch(() => {
+      if (active) {
+        setAuthState("logged-out");
+        setLoginError("Could not connect to the administration service. Check that the backend is running.");
+      }
+    });
+    return () => { active = false; };
+  }, []);
+
+  async function handleLogin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setLoginBusy(true);
+    setLoginError("");
+    try {
+      const response = await fetch(API_BASE + "/api/admin/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ email: loginEmail, password: loginPassword }),
+      });
+      const result = (await response.json()) as ApiResult;
+      if (!response.ok) throw new Error(result.message || "Sign in failed.");
+      setAdminEmail(result.email || loginEmail);
+      setLoginPassword("");
+      setAuthState("logged-in");
+      await loadVehicles("", "all");
+    } catch (caught) {
+      setLoginError(caught instanceof Error ? caught.message : "Sign in failed.");
+    } finally {
+      setLoginBusy(false);
+    }
+  }
+
+  async function handleLogout() {
+    await fetch(API_BASE + "/api/admin/auth/logout", {
+      method: "POST",
+      credentials: "include",
+    }).catch(() => undefined);
+    setVehicles([]);
+    setAuthState("logged-out");
+  }
+
+  async function removeVehicle(vehicle: AdminVehicle) {
+    const confirmed = window.confirm("Delete " + vehicle.model_year + " " + vehicle.make + " " + vehicle.model + "? This permanently removes the vehicle and its uploaded photos.");
+    if (!confirmed) return;
+
+    try {
+      const response = await fetch(API_BASE + "/api/admin/vehicles/" + vehicle.id, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      const result = (await response.json()) as ApiResult;
+      if (!response.ok) throw new Error(result.message || "Could not delete vehicle.");
+      await loadVehicles();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not delete vehicle.");
+    }
+  }
+
+  const stats = useMemo(() => ({
+    total: vehicles.length,
+    available: vehicles.filter((vehicle) => vehicle.status === "available").length,
+    reserved: vehicles.filter((vehicle) => vehicle.status === "reserved").length,
+    sold: vehicles.filter((vehicle) => vehicle.status === "sold").length,
+  }), [vehicles]);
+
+  if (authState === "checking") {
+    return <main className="admin-gate"><div className="admin-gate-card"><span className="admin-brand-mark">AN<span>.</span></span><p>SECURE ADMINISTRATION</p><h1>Preparing your workspace…</h1></div></main>;
+  }
+
+  if (authState === "unconfigured") {
+    return (
+      <main className="admin-gate">
+        <div className="admin-gate-card admin-setup-card">
+          <span className="admin-brand-mark">AN<span>.</span></span>
+          <p>SECURE ADMINISTRATION</p>
+          <h1>Admin access needs configuration.</h1>
+          <span className="admin-gate-copy">Add these private environment variables to the backend service, then restart it.</span>
+          <pre>ADMIN_EMAIL=admin@your-company.rw{"\n"}ADMIN_PASSWORD=use-a-long-unique-password{"\n"}ADMIN_SESSION_SECRET=at-least-32-random-characters</pre>
+          <span className="admin-gate-copy">Do not commit real credentials to GitHub or share them in chat.</span>
+        </div>
+      </main>
+    );
+  }
+
+  if (authState === "logged-out") {
+    return (
+      <main className="admin-gate">
+        <div className="admin-login-layout">
+          <div className="admin-login-brand-panel">
+            <span className="admin-brand-mark">AN<span>.</span></span>
+            <span className="admin-kicker">AUTONATION RWANDA · CONTROL CENTRE</span>
+            <h1>Move your<br/><em>business forward.</em></h1>
+            <p>One focused workspace to manage your vehicle collection, images, pricing and availability.</p>
+            <div className="admin-login-foot">PRIVATE ADMINISTRATION <b>·</b> KIGALI, RWANDA</div>
+          </div>
+          <form className="admin-login-card" onSubmit={handleLogin}>
+            <span className="admin-login-icon">↗</span>
+            <span className="admin-kicker">WELCOME BACK</span>
+            <h2>Sign in to AutoNation.</h2>
+            <p>Use the administrator credentials configured for this deployment.</p>
+            <label><span>Email address</span><input type="email" autoComplete="username" value={loginEmail} onChange={(event) => setLoginEmail(event.target.value)} required placeholder="admin@your-company.rw"/></label>
+            <label><span>Password</span><input type="password" autoComplete="current-password" value={loginPassword} onChange={(event) => setLoginPassword(event.target.value)} required placeholder="Enter your password"/></label>
+            {loginError && <div className="admin-form-error" role="alert">{loginError}</div>}
+            <button className="admin-button admin-button-primary" type="submit" disabled={loginBusy}>{loginBusy ? "Signing in…" : "Sign in securely"} <span>↗</span></button>
+            <a className="admin-back-link" href="/">← Return to public website</a>
+          </form>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="admin-shell">
+      <aside className={"admin-sidebar" + (mobileMenuOpen ? " is-open" : "")}>
+        <a className="admin-sidebar-brand" href="/"><span>AN<span>.</span></span><small>AUTONATION RWANDA</small></a>
+        <span className="admin-sidebar-label">WORKSPACE</span>
+        <a className="admin-side-link active" href="/admin"><span>▦</span> Vehicle inventory <b>01</b></a>
+        <a className="admin-side-link" href="/vehicles"><span>↗</span> View public inventory</a>
+        <div className="admin-sidebar-bottom">
+          <div className="admin-user-chip"><span>{(adminEmail[0] || "A").toUpperCase()}</span><div><strong>Administrator</strong><small>{adminEmail}</small></div></div>
+          <button type="button" onClick={handleLogout}>Sign out <span>↗</span></button>
+        </div>
+      </aside>
+
+      <section className="admin-main">
+        <header className="admin-topbar">
+          <button type="button" className="admin-mobile-menu" onClick={() => setMobileMenuOpen((open) => !open)} aria-label="Toggle navigation">☰</button>
+          <div><span>CONTROL CENTRE</span><b>/</b><strong>Vehicle inventory</strong></div>
+          <a href="/" target="_blank" rel="noreferrer">Open website <span>↗</span></a>
+        </header>
+
+        <div className="admin-content">
+          <div className="admin-page-heading">
+            <div>
+              <span className="admin-kicker">INVENTORY OVERVIEW · RWANDA</span>
+              <h1>Vehicle <em>management.</em></h1>
+              <p>Keep your collection accurate, attractive and ready for customers.</p>
+            </div>
+            <button type="button" className="admin-button admin-button-primary" onClick={() => { setEditingVehicle(null); setEditorOpen(true); }}>＋ Add vehicle</button>
+          </div>
+
+          <div className="admin-stats-grid">
+            <div className="admin-stat-card"><span className="admin-stat-icon">▦</span><div><small>TOTAL LISTINGS</small><strong>{stats.total}</strong><span>Vehicles in this view</span></div></div>
+            <div className="admin-stat-card"><span className="admin-stat-icon is-green">●</span><div><small>AVAILABLE</small><strong>{stats.available}</strong><span>Visible to customers</span></div></div>
+            <div className="admin-stat-card"><span className="admin-stat-icon is-amber">◷</span><div><small>RESERVED</small><strong>{stats.reserved}</strong><span>Temporarily held</span></div></div>
+            <div className="admin-stat-card"><span className="admin-stat-icon is-blue">✓</span><div><small>SOLD</small><strong>{stats.sold}</strong><span>Completed listings</span></div></div>
+          </div>
+
+          <section className="admin-inventory-panel">
+            <div className="admin-panel-heading">
+              <div><span className="admin-kicker">YOUR COLLECTION</span><h2>Manage vehicles <span>{vehicles.length}</span></h2></div>
+              <button type="button" className="admin-refresh-button" onClick={() => void loadVehicles()} disabled={loading}>↻ Refresh</button>
+            </div>
+
+            <div className="admin-list-toolbar">
+              <label className="admin-list-search"><span>⌕</span><input value={search} onChange={(event) => { setSearch(event.target.value); }} onKeyDown={(event) => { if (event.key === "Enter") void loadVehicles(search, statusFilter); }} placeholder="Search make, model or reference"/></label>
+              <select value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); void loadVehicles(search, event.target.value); }} aria-label="Filter by vehicle status">
+                <option value="all">All statuses</option><option value="available">Available</option><option value="reserved">Reserved</option><option value="sold">Sold</option><option value="hidden">Hidden</option>
+              </select>
+              <button type="button" className="admin-button admin-button-secondary" onClick={() => void loadVehicles(search, statusFilter)}>Search</button>
+            </div>
+
+            {error && <div className="admin-form-error admin-list-error" role="alert">{error}</div>}
+
+            {loading ? (
+              <div className="admin-list-loading">Refreshing your vehicle collection…</div>
+            ) : vehicles.length === 0 ? (
+              <div className="admin-empty-state"><span>▦</span><h3>No vehicles found.</h3><p>Add your first vehicle or adjust your search and status filters.</p><button type="button" className="admin-button admin-button-primary" onClick={() => { setEditingVehicle(null); setEditorOpen(true); }}>Add your first vehicle</button></div>
+            ) : (
+              <div className="admin-vehicle-list">
+                {vehicles.map((vehicle) => (
+                  <article className="admin-vehicle-row" key={vehicle.id}>
+                    <div className="admin-vehicle-photo">
+                      {vehicle.image_url ? <img src={mediaUrl(vehicle.image_url)} alt={vehicle.make + " " + vehicle.model}/> : <span>AN.</span>}
+                      {vehicle.is_demo && <small>SAMPLE</small>}
+                    </div>
+                    <div className="admin-vehicle-primary">
+                      <span>{vehicle.model_year} · {vehicle.body_type || "Vehicle"} · {vehicle.condition || "Used"}</span>
+                      <h3>{vehicle.make} {vehicle.model}</h3>
+                      <p>{vehicle.trim || "Standard specification"}</p>
+                      <div className="admin-vehicle-tags"><span>{vehicle.transmission || "Transmission n/a"}</span><span>{vehicle.fuel_type || "Fuel n/a"}</span><span>{vehicle.images?.length || 1} photo{(vehicle.images?.length || 1) === 1 ? "" : "s"}</span></div>
+                    </div>
+                    <div className="admin-vehicle-price"><small>LISTING PRICE</small><strong>{formatPrice(vehicle)}</strong><span className={"admin-status status-" + vehicle.status}>{vehicle.status}</span></div>
+                    <div className="admin-vehicle-actions">
+                      <button type="button" onClick={() => { setEditingVehicle(vehicle); setEditorOpen(true); }}>Edit listing</button>
+                      <button type="button" className="is-danger" onClick={() => void removeVehicle(vehicle)}>Delete</button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <div className="admin-footer-note"><span>SECURE ADMIN WORKSPACE</span><span>Changes are saved to the AutoNation Rwanda inventory database.</span></div>
+        </div>
+      </section>
+
+      {editorOpen && <VehicleEditor vehicle={editingVehicle} onClose={() => setEditorOpen(false)} onSaved={() => loadVehicles()}/>}
+    </main>
+  );
+}
