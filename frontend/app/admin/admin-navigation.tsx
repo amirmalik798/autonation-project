@@ -43,7 +43,7 @@ export function AdminNavigation({ active, adminEmail, onSignOut }: AdminNavigati
     const returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    sidebarRef.current?.querySelector<HTMLAnchorElement>("a[href]")?.focus();
+    sidebarRef.current?.querySelector<HTMLAnchorElement>('.admin-navigation-link[aria-current="page"]')?.focus();
 
     const handleKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key === "Escape") {
