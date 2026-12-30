@@ -935,3 +935,69 @@ body { background:#070c15; color:var(--text); }
  .footer-main { grid-template-columns:1.7fr 1fr 1fr 1.2fr; gap:34px; padding-top:58px; padding-bottom:48px; }
  .footer-brand-block { grid-column:auto; }
 }
+
+
+/* App-wide public typography and contrast accessibility pass. */
+:root {
+  --muted: #c2ccd8;
+  --dim: #a9b6c6;
+}
+body {
+  color: #f4f7fb;
+  font-size: 16px;
+  line-height: 1.6;
+}
+::selection { background: rgba(255, 102, 112, .32); color: #fff; }
+.topbar { color: #d0d9e4; font-size: 10px; line-height: 1.5; letter-spacing: .1em; }
+.desktop-nav a { color: #cbd5e0; font-size: 14px; }
+.eyebrow { color: #d5dee8; font-size: 11px; line-height: 1.6; letter-spacing: .14em; }
+.button { font-size: 13px; line-height: 1.35; }
+.hero-description { color: #e0e7ef; font-size: 16px; line-height: 1.75; }
+.hero-caption { color: #d0d9e4; font-size: 10px; line-height: 1.55; letter-spacing: .08em; }
+.intro-strip p { color: #e1e7ee; font-size: 11px; line-height: 1.5; letter-spacing: .1em; }
+.intro-strip-inner > div { color: #bdc8d5; font-size: 10px; line-height: 1.6; letter-spacing: .1em; }
+.section-lead { color: #c5d0dc; font-size: 15px; line-height: 1.75; }
+.text-link { font-size: 14px; }
+.vehicle-tag { font-size: 11px; line-height: 1.4; }
+.vehicle-year { color: #bfccd9; font-size: 12px; line-height: 1.5; }
+.vehicle-info h3 { font-size: 18px; line-height: 1.35; }
+.vehicle-specs { color: #c4cfdb; font-size: 13px; line-height: 1.55; }
+.price-on-request, .vehicle-card-bottom a { font-size: 13px; line-height: 1.5; }
+.vehicle-note { color: #b4c0ce; font-size: 12px; line-height: 1.6; }
+.service-card-top { color: #bac6d4; font-size: 12px; line-height: 1.5; }
+.service-card h3 { font-size: 18px; line-height: 1.4; }
+.service-card p { color: #c2ceda; font-size: 14px; line-height: 1.7; }
+.service-card a { color: #f4f6f9; font-size: 14px; line-height: 1.5; }
+.feature-content > p, .finance-copy p, .contact-copy > p {
+  color: #c7d2de;
+  font-size: 15px;
+  line-height: 1.75;
+}
+.benefit-item b { font-size: 14px; line-height: 1.45; }
+.benefit-item p { color: #c0ccd8; font-size: 13px; line-height: 1.6; }
+.benefit-number { color: #aab7c7; font-size: 11px; }
+.contact-detail small { color: #b7c4d2; font-size: 11px; line-height: 1.5; }
+.contact-detail b { color: #f0f3f7; font-size: 14px; line-height: 1.5; }
+.contact-disclaimer { color: #aebccc; font-size: 12px; line-height: 1.65; }
+.form-panel-heading { color: #eef2f7; font-size: 12px; line-height: 1.5; }
+.inquiry-form label > span { color: #d5dee8; font-size: 13px; line-height: 1.5; }
+.inquiry-form input, .inquiry-form select, .inquiry-form textarea {
+  color: #f5f7fa;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.inquiry-form input::placeholder, .inquiry-form textarea::placeholder { color: #a8b7c8; opacity: 1; }
+.consent-label, .consent-label span { color: #c0ccd9; font-size: 12px; line-height: 1.6; }
+.form-submit-row p { color: #b4c1d0; font-size: 12px; line-height: 1.6; }
+.form-status { font-size: 13px; line-height: 1.6; }
+.footer-brand-block p { color: #b2bfce; font-size: 12px; line-height: 1.7; }
+.footer-column > b { color: #d0d9e4; font-size: 11px; line-height: 1.5; }
+.footer-column a, .footer-column span { color: #b7c3d1; font-size: 12px; line-height: 1.6; }
+.footer-bottom { color: #aab7c6; font-size: 10px; line-height: 1.5; letter-spacing: .03em; }
+@media (max-width: 720px) {
+  .hero-description { font-size: 15px; }
+  .section-lead { font-size: 14px; }
+  .vehicle-specs { font-size: 12px; }
+  .service-card p { font-size: 13px; }
+  .footer-column a, .footer-column span { font-size: 12px; }
+}
