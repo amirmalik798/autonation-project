@@ -142,11 +142,16 @@ function AdminConfirmDialog({
 
   useEffect(() => {
     const returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     const initialFocus = requiresPassword
       ? dialogRef.current?.querySelector<HTMLInputElement>("[data-admin-password]")
       : dialogRef.current?.querySelector<HTMLButtonElement>("[data-dialog-cancel]");
     initialFocus?.focus();
+
     return () => {
+      document.body.style.overflow = previousBodyOverflow;
       if (returnFocus?.isConnected) returnFocus.focus();
     };
   }, [requiresPassword]);
