@@ -21,7 +21,6 @@ type VehicleRow = QueryResultRow & {
   body_type: string | null;
   image_url: string;
   is_demo: boolean;
-  total_count: number;
 };
 
 function readInteger(value: string | null, minimum: number, maximum: number): number | null {
@@ -96,26 +95,31 @@ export async function GET(request: NextRequest) {
     const pageSize = readInteger(params.get("limit"), 1, 48) || 12;
     const offset = (page - 1) * pageSize;
 
+    const countResult = await query<{ count: string }>(
+      "SELECT COUNT(*)::text AS count FROM vehicles WHERE " + conditions.join(" AND "),
+      values,
+    );
+    const count = Number(countResult.rows[0]?.count || 0);
+    const totalPages = Math.max(1, Math.ceil(count / pageSize));
+    const currentPage = Math.min(page, totalPages);
     const limitPlaceholder = values.length + 1;
     const offsetPlaceholder = values.length + 2;
 
     const result = await query<VehicleRow>(
       "SELECT id, slug, make, model, trim, model_year, price_amount::text, price_currency, " +
-        "transmission, fuel_type, mileage_km, body_type, image_url, is_demo, " +
-        "COUNT(*) OVER()::int AS total_count " +
+        "transmission, fuel_type, mileage_km, body_type, image_url, is_demo " +
         "FROM vehicles WHERE " + conditions.join(" AND ") +
         " ORDER BY " + orderBy +
         " LIMIT $" + limitPlaceholder + " OFFSET $" + offsetPlaceholder,
-      [...values, pageSize, offset],
+      [...values, pageSize, (currentPage - 1) * pageSize],
     );
 
-    const count = result.rows.length ? Number(result.rows[0].total_count) : 0;
     return jsonResponse(request, {
-      vehicles: result.rows.map(({ total_count: _totalCount, ...vehicle }) => vehicle),
+      vehicles: result.rows,
       count,
-      page,
+      page: currentPage,
       pageSize,
-      totalPages: Math.ceil(count / pageSize),
+      totalPages,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown database error";
