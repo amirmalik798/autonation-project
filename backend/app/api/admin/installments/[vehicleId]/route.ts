@@ -82,8 +82,11 @@ async function readPlan(vehicleId: string) {
     (sum, installment) => sum + requireMoneyToCents(installment.amount, "Scheduled installment"),
     0,
   );
+  const installmentBalanceCents = (installment: QueryResultRow) =>
+    requireMoneyToCents(installment.amount, "Scheduled installment") -
+    requireMoneyToCents(installment.amount_paid, "Allocated installment payments");
   const scheduledBalanceCents = installmentsResult.rows.reduce(
-    (sum, installment) => sum + requireMoneyToCents(installment.balance, "Installment balance"),
+    (sum, installment) => sum + installmentBalanceCents(installment),
     0,
   );
   const installmentPaymentsCents = paymentsResult.rows
@@ -120,9 +123,9 @@ async function readPlan(vehicleId: string) {
 
   const totalByStatus = (status: string) => installmentsResult.rows
     .filter((row) => row.status === status)
-    .reduce((sum, row) => sum + requireMoneyToCents(row.balance, "Installment balance"), 0);
+    .reduce((sum, row) => sum + installmentBalanceCents(row), 0);
   const nextDue = installmentsResult.rows.find(
-    (row) => requireMoneyToCents(row.balance, "Installment balance") > 0,
+    (row) => installmentBalanceCents(row) > 0,
   );
 
   return {
