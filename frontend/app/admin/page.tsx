@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import "./admin.css";
+import { AdminNavigation } from "./admin-navigation";
 
 type VehicleImage = {
   id: string;
@@ -459,7 +460,6 @@ export default function AdminPage() {
   const [pendingDeleteVehicle, setPendingDeleteVehicle] = useState<AdminVehicle | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState("");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const inventoryRequestRef = useRef(0);
   const appliedInventoryFiltersRef = useRef({ search: "", status: "all" });
 
@@ -635,22 +635,13 @@ export default function AdminPage() {
   }
 
   return (
+    <>
+    <a className="skip-link" href="#main-content">Skip to main content</a>
     <main className="admin-shell">
-      <aside className={"admin-sidebar" + (mobileMenuOpen ? " is-open" : "")}>
-        <a className="admin-sidebar-brand" href="/"><span>AN<span>.</span></span><small>AUTONATION RWANDA</small></a>
-        <a className="admin-side-link active" href="/admin"><span>▦</span> Vehicle inventory</a>
-        <a className="admin-side-link" href="/admin/inquiries"><span>✉</span> Customer enquiries</a>
-        <a className="admin-side-link" href="/admin/sales"><span>▤</span> Sales records</a>
-        <a className="admin-side-link" href="/vehicles"><span>↗</span> View public inventory</a>
-        <div className="admin-sidebar-bottom">
-          <div className="admin-user-chip"><span>{(adminEmail[0] || "A").toUpperCase()}</span><div><strong>Administrator</strong><small>{adminEmail}</small></div></div>
-          <button type="button" onClick={handleLogout}>Sign out <span>↗</span></button>
-        </div>
-      </aside>
+      <AdminNavigation active="inventory" adminEmail={adminEmail} onSignOut={handleLogout}/>
 
       <section className="admin-main">
         <header className="admin-topbar">
-          <button type="button" className="admin-mobile-menu" onClick={() => setMobileMenuOpen((open) => !open)} aria-label="Toggle navigation">☰</button>
           <a href="/" target="_blank" rel="noreferrer">Open website <span>↗</span></a>
         </header>
 
@@ -739,5 +730,6 @@ export default function AdminPage() {
         onConfirm={(password) => confirmRemoveVehicle(password || "")}
       />}
     </main>
+    </>
   );
 }
