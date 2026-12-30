@@ -123,7 +123,11 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     );
     const removedRows = imageRows.rows.filter((row) => removeIds.includes(String(row.id)));
     const remainingRows = imageRows.rows.filter((row) => !removeIds.includes(String(row.id)));
-    if (remainingRows.length + saved.length === 0) throw new Error("A vehicle must keep at least one photo.");
+    const finalPhotoCount = remainingRows.length + saved.length;
+    if (finalPhotoCount === 0) throw new Error("A vehicle must keep at least one photo.");
+    if (finalPhotoCount > 10) {
+      throw new Error("Photo limit exceeded: a vehicle can have no more than 10 photos. Remove existing photos before adding more.");
+    }
 
     if (sale) {
       const agreementFilename = oldAgreementFilename || "generated-" + randomUUID() + ".pdf";
@@ -188,7 +192,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       ? "This chassis number is already assigned to another vehicle."
       : error instanceof Error ? error.message : "Unable to update vehicle.";
     const statusCode = chassisConflict || message.includes("completed sale") ? 409
-      : message.includes("required") || message.includes("valid") || message.includes("keep") || message.includes("smaller") || message.includes("Upload") ? 400
+      : message.includes("required") || message.includes("valid") || message.includes("keep") || message.includes("smaller") || message.includes("Upload") || message.includes("Photo limit exceeded") ? 400
       : message === "Vehicle not found." ? 404
       : 503;
     return jsonResponse(request, { message }, statusCode);
