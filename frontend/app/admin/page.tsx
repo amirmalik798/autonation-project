@@ -54,6 +54,7 @@ type AdminVehicle = {
   installment_count?: number | null;
   first_installment_date?: string | null;
   has_installment_payments?: boolean;
+  deletion_protected?: boolean;
   down_payment_method?: string | null;
   down_payment_reference?: string | null;
 };
@@ -781,7 +782,16 @@ export default function AdminPage() {
                     <div className="admin-vehicle-price"><small>LISTING PRICE</small><strong>{formatPrice(vehicle)}</strong><span className={"admin-status status-" + vehicle.status}>{vehicle.status}</span></div>
                     <div className="admin-vehicle-actions">
                       <button type="button" onClick={() => { setEditingVehicle(vehicle); setEditorOpen(true); }}>Edit listing</button>
-                      <button type="button" className="is-danger" onClick={() => void removeVehicle(vehicle)}>Delete</button>
+                      <button
+                        type="button"
+                        className="is-danger"
+                        onClick={() => void removeVehicle(vehicle)}
+                        disabled={Boolean(vehicle.deletion_protected)}
+                        title={vehicle.deletion_protected ? "Sold vehicles and vehicles with installment records cannot be deleted." : "Delete vehicle"}
+                      >
+                        {vehicle.deletion_protected ? "Protected" : "Delete"}
+                      </button>
+                      {vehicle.deletion_protected && <small className="admin-vehicle-protected-note">Sold or installment record — deletion disabled</small>}
                     </div>
                   </article>
                 ))}
