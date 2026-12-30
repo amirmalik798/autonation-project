@@ -38,6 +38,8 @@ type InstallmentSummary = {
   due: number;
   upcoming: number;
   paid: number;
+  dueThisMonth: number;
+  dueThisMonthByCurrency: CurrencyBalance[];
   outstandingByCurrency: CurrencyBalance[];
   overdueByCurrency: CurrencyBalance[];
   dueByCurrency: CurrencyBalance[];
@@ -135,6 +137,8 @@ const EMPTY_SUMMARY: InstallmentSummary = {
   due: 0,
   upcoming: 0,
   paid: 0,
+  dueThisMonth: 0,
+  dueThisMonthByCurrency: [],
   outstandingByCurrency: [],
   overdueByCurrency: [],
   dueByCurrency: [],
@@ -400,26 +404,26 @@ export default function AdminInstallmentsPage() {
             <span className="installments-as-of">STATUS AS OF {dateLabel(asOfDate || todayInKigali())}</span>
           </div>
 
-          <section className="crm-stats-grid installments-stats" aria-label="Installment overview">
+          <section className="crm-stats-grid installments-stats" aria-label="Payment overview">
             <article className="crm-stat-card crm-stat-urgent">
               <div className="crm-stat-top"><span>OVERDUE</span><i>!</i></div>
-              <strong>{summary.overdue.toLocaleString("en-RW")}</strong>
-              <small>{formatCurrencyTotals(summary.overdueByCurrency)} past due</small>
+              <strong>{formatCurrencyTotals(summary.overdueByCurrency)}</strong>
+              <small>{summary.overdue.toLocaleString("en-RW")} unpaid payments past due</small>
             </article>
             <article className="crm-stat-card">
               <div className="crm-stat-top"><span>DUE TODAY</span><i>◷</i></div>
-              <strong>{summary.due.toLocaleString("en-RW")}</strong>
-              <small>{formatCurrencyTotals(summary.dueByCurrency)} due today</small>
+              <strong>{formatCurrencyTotals(summary.dueByCurrency)}</strong>
+              <small>{summary.due.toLocaleString("en-RW")} payments due today</small>
             </article>
             <article className="crm-stat-card">
-              <div className="crm-stat-top"><span>UPCOMING</span><i>↗</i></div>
-              <strong>{summary.upcoming.toLocaleString("en-RW")}</strong>
-              <small>{formatCurrencyTotals(summary.upcomingByCurrency)} scheduled</small>
+              <div className="crm-stat-top"><span>DUE THIS MONTH</span><i>▦</i></div>
+              <strong>{formatCurrencyTotals(summary.dueThisMonthByCurrency)}</strong>
+              <small>{summary.dueThisMonth.toLocaleString("en-RW")} unpaid payments this month</small>
             </article>
             <article className="crm-stat-card installments-outstanding-card">
-              <div className="crm-stat-top"><span>OUTSTANDING BALANCE</span><i>RWF</i></div>
-              <strong>{summary.outstandingByCurrency.length === 1 ? outstandingLabels : summary.outstandingByCurrency.length ? summary.outstandingByCurrency.length + " currencies" : "—"}</strong>
-              <small>{outstandingLabels}</small>
+              <div className="crm-stat-top"><span>REMAINING TO COLLECT</span><i>RWF</i></div>
+              <strong>{outstandingLabels}</strong>
+              <small>Outstanding across all financed sales</small>
             </article>
           </section>
 
@@ -441,6 +445,7 @@ export default function AdminInstallmentsPage() {
                   ["all", "All", summary.overdue + summary.due + summary.upcoming + summary.paid],
                   ["overdue", "Overdue", summary.overdue],
                   ["due", "Due today", summary.due],
+                  ["due_this_month", "Due this month", summary.dueThisMonth],
                   ["upcoming", "Upcoming", summary.upcoming],
                   ["paid", "Paid", summary.paid],
                 ].map(([value, label, count]) => (
@@ -460,11 +465,11 @@ export default function AdminInstallmentsPage() {
                 ) : rows.map((row) => (
                   <button key={row.id} type="button" className={"installment-record-row" + (selected?.id === row.id ? " is-selected" : "")} onClick={() => void openPlan(row)}>
                     <span className="installment-record-main">
-                      <span className="installment-record-title">{row.buyer_name}<small>#{row.installment_number} · {dateLabel(row.due_date)}</small></span>
+                      <span className="installment-record-title">{row.buyer_name}<small>Payment #{row.installment_number} · {dateLabel(row.due_date)}</small></span>
                       <span className="installment-record-vehicle">{vehicleName(row)}</span>
                       <span className="installment-record-contact">{row.buyer_phone}{row.vehicle_identifier ? " · " + row.vehicle_identifier : ""}</span>
                     </span>
-                    <span className="installment-record-money"><strong>{formatMoney(row.balance, row.currency)}</strong><small>of {formatMoney(row.installment_amount, row.currency)}</small><i className={"installment-status status-" + row.status}>{statusLabel(row.status)}</i></span>
+                    <span className="installment-record-money"><strong>{formatMoney(row.balance, row.currency)}</strong><small>Still to pay</small><i className={"installment-status status-" + row.status}>{statusLabel(row.status)}</i></span>
                     <span className="installment-record-arrow">↗</span>
                   </button>
                 ))}
@@ -501,56 +506,78 @@ export default function AdminInstallmentsPage() {
                   </div>
 
                   <div className="installment-plan-summary">
-                    <div><small>AGREED SALE PRICE</small><strong>{formatMoney(detail.plan.sale_price_amount, detail.plan.sale_price_currency)}</strong></div>
-                    <div><small>AMOUNT RECEIVED</small><strong className="is-paid">{formatMoney(detail.summary.totalPaid, detail.plan.sale_price_currency)}</strong></div>
-                    <div><small>REMAINING BALANCE</small><strong className="is-balance">{formatMoney(detail.summary.outstanding, detail.plan.sale_price_currency)}</strong></div>
-                    <div><small>OVERDUE BALANCE</small><strong className="is-overdue">{formatMoney(detail.summary.overdueAmount, detail.plan.sale_price_currency)}</strong></div>
-                  </div>
-
-                  <div className="crm-detail-section installment-schedule-section">
-                    <div className="crm-detail-section-title">REPAYMENT SCHEDULE · {detail.summary.paidInstallments}/{detail.summary.totalInstallments} PAID</div>
-                    <div className="installment-schedule-list">
-                      {detail.installments.map((item) => (
-                        <div key={item.id} className="installment-schedule-item">
-                          <div><strong>Installment {item.installment_number}</strong><small>Due {dateLabel(item.due_date)}</small></div>
-                          <div><strong>{formatMoney(item.balance, detail.plan.sale_price_currency)}</strong><small>Paid {formatMoney(item.amount_paid, detail.plan.sale_price_currency)} / {formatMoney(item.amount, detail.plan.sale_price_currency)}</small></div>
-                          <i className={"installment-status status-" + item.status}>{statusLabel(item.status)}</i>
-                        </div>
-                      ))}
+                    <div>
+                      <small>REMAINING TO PAY</small>
+                      <strong className="is-balance">{formatMoney(detail.summary.outstanding, detail.plan.sale_price_currency)}</strong>
+                    </div>
+                    <div>
+                      <small>NEXT PAYMENT</small>
+                      <strong>{detail.summary.nextDueDate ? formatMoney(detail.summary.nextDueAmount, detail.plan.sale_price_currency) : "No payments due"}</strong>
+                      <span>{detail.summary.nextDueDate ? dateLabel(detail.summary.nextDueDate) : "Plan complete"}</span>
                     </div>
                   </div>
 
-                  <div className="crm-detail-section installment-payment-history">
-                    <div className="crm-detail-section-title">PAYMENT HISTORY · {detail.payments.length}</div>
-                    {detail.payments.length === 0 ? <p className="installment-empty-history">No payments have been recorded yet.</p> : detail.payments.map((payment) => (
-                      <article key={payment.id} className="installment-payment-entry">
-                        <div><strong>{formatMoney(payment.amount, payment.currency)}</strong><small>{dateLabel(payment.paid_on)} · {methodLabel(payment.method)}</small></div>
-                        <span className={payment.payment_type === "down_payment" ? "is-down-payment" : ""}>{payment.payment_type === "down_payment" ? "DOWN PAYMENT" : "PAYMENT"}</span>
-                        {payment.reference && <small>Reference: {payment.reference}</small>}
-                        {payment.allocations.length > 0 && <small>Applied to installments: {payment.allocations.map((item) => "#" + item.installment_number).join(", ")}</small>}
-                        {payment.notes && <p>{payment.notes}</p>}
-                        <small>Recorded by {payment.recorded_by}</small>
-                      </article>
-                    ))}
+                  <div className="installment-plan-context">
+                    <span>Agreed price <strong>{formatMoney(detail.plan.sale_price_amount, detail.plan.sale_price_currency)}</strong></span>
+                    <span>Paid so far <strong>{formatMoney(detail.summary.totalPaid, detail.plan.sale_price_currency)}</strong></span>
                   </div>
+                  {Number(detail.summary.overdueAmount) > 0 ? (
+                    <p className="installment-attention-note">Overdue: {formatMoney(detail.summary.overdueAmount, detail.plan.sale_price_currency)}. Record a payment to reduce the overdue balance.</p>
+                  ) : (
+                    <p className="installment-on-track-note">No overdue balance on this plan.</p>
+                  )}
 
                   {Number(detail.summary.outstanding) > 0 && (
                     <div className="crm-detail-section installment-record-payment">
                       <div className="crm-detail-section-title">RECORD A PAYMENT</div>
-                      <p className="installment-payment-help">Payments are allocated automatically to the oldest unpaid installment first. Partial payments are supported.</p>
+                      <p className="installment-payment-help">Enter the amount received. The system applies it to the oldest unpaid payment first.</p>
                       <form onSubmit={recordPayment}>
                         <label><span>Amount received *</span><input type="number" min="0.01" max={detail.summary.outstanding} step="0.01" required value={paymentAmount} onChange={(event) => setPaymentAmount(event.target.value)} placeholder={"Maximum " + detail.summary.outstanding}/></label>
                         <div className="installment-payment-fields">
                           <label><span>Payment date *</span><input type="date" max={todayInKigali()} required value={paidOn} onChange={(event) => setPaidOn(event.target.value)}/></label>
                           <label><span>Payment method *</span><select value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value as PaymentMethod)}><option value="mobile_money">Mobile Money</option><option value="bank_transfer">Bank transfer</option><option value="cash">Cash</option><option value="card">Card</option><option value="cheque">Cheque</option><option value="other">Other</option></select></label>
                         </div>
-                        <label><span>Transaction reference <small>Optional</small></span><input maxLength={120} value={paymentReference} onChange={(event) => setPaymentReference(event.target.value)} placeholder="MoMo / bank transaction ID"/></label>
-                        <label><span>Internal note <small>Optional</small></span><textarea rows={2} maxLength={1000} value={paymentNotes} onChange={(event) => setPaymentNotes(event.target.value)} placeholder="Add a receipt note or payment context…"/></label>
+                        <details className="installment-extra-fields">
+                          <summary>Optional details</summary>
+                          <div className="installment-extra-fields-content">
+                            <label><span>Transaction reference</span><input maxLength={120} value={paymentReference} onChange={(event) => setPaymentReference(event.target.value)} placeholder="MoMo / bank transaction ID"/></label>
+                            <label><span>Internal note</span><textarea rows={2} maxLength={1000} value={paymentNotes} onChange={(event) => setPaymentNotes(event.target.value)} placeholder="Optional payment note"/></label>
+                          </div>
+                        </details>
                         {paymentError && <div className="crm-error" role="alert">{paymentError}</div>}
                         <button type="submit" disabled={savingPayment || !paymentAmount || Number(paymentAmount) <= 0}>{savingPayment ? "Recording payment…" : "Record payment"} <b>↗</b></button>
                       </form>
                     </div>
                   )}
+
+                  <details className="installment-expandable installment-schedule-details">
+                    <summary>Full repayment schedule <span>{detail.summary.paidInstallments}/{detail.summary.totalInstallments} paid</span></summary>
+                    <div className="installment-schedule-list">
+                      {detail.installments.map((item) => (
+                        <div key={item.id} className="installment-schedule-item">
+                          <div><strong>Payment #{item.installment_number}</strong><small>{dateLabel(item.due_date)}</small></div>
+                          <div><strong>{formatMoney(item.balance, detail.plan.sale_price_currency)}</strong><small>{item.status === "paid" ? "Paid in full" : "Remaining"}</small></div>
+                          <i className={"installment-status status-" + item.status}>{statusLabel(item.status)}</i>
+                        </div>
+                      ))}
+                    </div>
+                  </details>
+
+                  <details className="installment-expandable installment-history-details">
+                    <summary>Payment history <span>{detail.payments.length} records</span></summary>
+                    <div className="installment-payment-history">
+                      {detail.payments.length === 0 ? <p className="installment-empty-history">No payments recorded yet.</p> : detail.payments.map((payment) => (
+                        <article key={payment.id} className="installment-payment-entry">
+                          <div><strong>{formatMoney(payment.amount, payment.currency)}</strong><small>{dateLabel(payment.paid_on)} · {methodLabel(payment.method)}</small></div>
+                          <span className={payment.payment_type === "down_payment" ? "is-down-payment" : ""}>{payment.payment_type === "down_payment" ? "DOWN PAYMENT" : "PAYMENT"}</span>
+                          {payment.reference && <small>Reference: {payment.reference}</small>}
+                          {payment.allocations.length > 0 && <small>Applied to payments: {payment.allocations.map((item) => "#" + item.installment_number).join(", ")}</small>}
+                          {payment.notes && <p>{payment.notes}</p>}
+                          <small>Recorded by {payment.recorded_by}</small>
+                        </article>
+                      ))}
+                    </div>
+                  </details>
                 </>
               )}
               {paymentError && !detail && <div className="crm-error" role="alert">{paymentError}</div>}
