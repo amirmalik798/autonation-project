@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { getPool } from "../../../../lib/db";
-import { isTrustedAdminOrigin, readAdminSession } from "../../../../lib/admin-auth";
+import { isTrustedAdminOrigin, readAdminSession, verifyAdminCredentials } from "../../../../lib/admin-auth";
 import { jsonResponse, optionsResponse } from "../../../../lib/http";
 import { deleteVehicleImage, saveVehicleImages } from "../../../../lib/vehicle-uploads";
 import { deleteSaleAgreement, saveSaleAgreement } from "../../../../lib/vehicle-sale-uploads";
@@ -8,6 +8,15 @@ import { parseVehicleSale } from "../../../../lib/vehicle-sales";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+const deletePasswordAttempts = new Map<string, { count: number; resetAt: number }>();
+const DELETE_PASSWORD_WINDOW_MS = 15 * 60 * 1000;
+const MAX_DELETE_PASSWORD_ATTEMPTS = 8;
+
+function deleteAttemptKey(request: NextRequest) {
+  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip") || "unknown";
+}
 
 type RouteContext = {
   params: Promise<{ id: string }>;
@@ -182,7 +191,32 @@ export async function PUT(request: NextRequest, context: RouteContext) {
 
 export async function DELETE(request: NextRequest, context: RouteContext) {
   if (!isTrustedAdminOrigin(request)) return jsonResponse(request, { message: "Request origin is not allowed." }, 403);
-  if (!readAdminSession(request)) return jsonResponse(request, { message: "Admin authentication required." }, 401);
+  const session = readAdminSession(request);
+  if (!session) return jsonResponse(request, { message: "Admin authentication required." }, 401);
+
+  const attemptKey = deleteAttemptKey(request);
+  const now = Date.now();
+  const previousAttempt = deletePasswordAttempts.get(attemptKey);
+  if (previousAttempt && previousAttempt.resetAt > now && previousAttempt.count >= MAX_DELETE_PASSWORD_ATTEMPTS) {
+    return jsonResponse(request, { message: "Too many password attempts. Try again in 15 minutes." }, 429);
+  }
+
+  let body: { password?: unknown };
+  try {
+    body = await request.json();
+  } catch {
+    return jsonResponse(request, { message: "Enter your administrator password to confirm deletion." }, 400);
+  }
+  const password = typeof body.password === "string" ? body.password.slice(0, 512) : "";
+  if (!verifyAdminCredentials(session.email, password)) {
+    const nextAttempt = previousAttempt && previousAttempt.resetAt > now
+      ? { count: previousAttempt.count + 1, resetAt: previousAttempt.resetAt }
+      : { count: 1, resetAt: now + DELETE_PASSWORD_WINDOW_MS };
+    deletePasswordAttempts.set(attemptKey, nextAttempt);
+    return jsonResponse(request, { message: "Administrator password is incorrect. The vehicle was not deleted." }, 401);
+  }
+  deletePasswordAttempts.delete(attemptKey);
+
   const { id } = await context.params;
   if (!isUuid(id)) return jsonResponse(request, { message: "Invalid vehicle ID." }, 400);
 
