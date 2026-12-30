@@ -66,7 +66,7 @@ export async function GET(request: NextRequest) {
     const params = request.nextUrl.searchParams;
     const search = (params.get("q") || "").trim().slice(0, 100);
     const status = (params.get("status") || "all").trim();
-    const allowedStatuses = ["all", "overdue", "due", "upcoming", "paid"];
+    const allowedStatuses = ["all", "overdue", "due", "due_this_month", "upcoming", "paid"];
     const filterStatus = allowedStatuses.includes(status) ? status : "all";
     const requestedPage = Number(params.get("page") || 1);
     const page = Number.isInteger(requestedPage) ? Math.max(1, Math.min(10000, requestedPage)) : 1;
@@ -75,7 +75,12 @@ export async function GET(request: NextRequest) {
 
     const values: unknown[] = [asOfDate];
     const where: string[] = [];
-    if (filterStatus !== "all") {
+    if (filterStatus === "due_this_month") {
+      where.push(
+        "due_date >= date_trunc('month', $1::date)::date AND " +
+        "due_date < (date_trunc('month', $1::date) + interval '1 month')::date AND balance > 0"
+      );
+    } else if (filterStatus !== "all") {
       values.push(filterStatus);
       where.push("status = $" + values.length);
     }
@@ -91,7 +96,7 @@ export async function GET(request: NextRequest) {
     }
     const filter = where.length ? "WHERE " + where.join(" AND ") : "";
 
-    const [countResult, summaryResult] = await Promise.all([
+    const [countResult, summaryResult, dueThisMonthResult] = await Promise.all([
       query<{ count: string }>(
         installmentCte + " SELECT COUNT(*)::text AS count FROM installment_rows " + filter,
         values,
@@ -101,6 +106,14 @@ export async function GET(request: NextRequest) {
         " SELECT status, COUNT(*)::text AS record_count, COUNT(DISTINCT vehicle_id)::text AS plan_count, " +
         "SUM(balance) FILTER (WHERE balance > 0)::text AS balance, currency " +
         "FROM installment_rows GROUP BY status, currency ORDER BY status, currency",
+        [asOfDate],
+      ),
+      query<QueryResultRow & { currency: string; record_count: string; balance: string }>(
+        installmentCte +
+        " SELECT currency, COUNT(*)::text AS record_count, SUM(balance)::text AS balance " +
+        "FROM installment_rows WHERE due_date >= date_trunc('month', $1::date)::date " +
+        "AND due_date < (date_trunc('month', $1::date) + interval '1 month')::date " +
+        "AND balance > 0 GROUP BY currency ORDER BY currency",
         [asOfDate],
       ),
     ]);
@@ -137,6 +150,12 @@ export async function GET(request: NextRequest) {
         : null;
       if (destination) destination.set(row.currency, (destination.get(row.currency) || 0) + balance);
     }
+    const dueThisMonthByCurrency = new Map<string, number>();
+    let dueThisMonth = 0;
+    for (const row of dueThisMonthResult.rows) {
+      dueThisMonth += Number(row.record_count || 0);
+      dueThisMonthByCurrency.set(row.currency, Number(row.balance || 0));
+    }
     const serializeBalances = (source: Map<string, number>) =>
       Array.from(source, ([currency, amount]) => ({ currency, amount: amount.toFixed(2) }));
 
@@ -149,6 +168,8 @@ export async function GET(request: NextRequest) {
       asOfDate,
       summary: {
         ...statusCounts,
+        dueThisMonth,
+        dueThisMonthByCurrency: serializeBalances(dueThisMonthByCurrency),
         outstandingByCurrency: serializeBalances(balancesByCurrency),
         overdueByCurrency: serializeBalances(overdueByCurrency),
         dueByCurrency: serializeBalances(dueByCurrency),
