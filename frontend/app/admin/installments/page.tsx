@@ -91,6 +91,7 @@ type InstallmentPlan = {
     trim: string | null;
     model_year: number;
     vehicle_identifier: string | null;
+    chassis_number: string | null;
     slug: string;
     image_url: string;
   };
