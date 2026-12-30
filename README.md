@@ -136,7 +136,7 @@ Sale agreements and instalment receipts are generated on demand as PDF documents
 
 The installment payment history provides a **Download payment receipt PDF** link for each down payment and recorded instalment. The sale agreement can be downloaded from the vehicle editor or private sales record. For financed sales, the PDF contains every saved due date and scheduled amount; agreement generation is blocked if the persisted plan count or total does not reconcile with the contract balance.
 
-Set optional `DEALER_LEGAL_NAME`, `DEALER_ADDRESS`, `DEALER_PHONE`, `DEALER_EMAIL`, `DEALER_REGISTRATION_NUMBER` and `DEALER_TAX_ID` values in the backend environment to print the seller's verified legal and contact details. Do not leave placeholder or unverified registration information in a signed agreement. The default brand is AutoNation Rwanda; the address defaults to Kigali, Rwanda until the actual business address is configured.
+Set optional `DEALER_LEGAL_NAME`, `DEALER_ADDRESS`, `DEALER_PHONE`, `DEALER_EMAIL`, `DEALER_REGISTRATION_NUMBER` and `DEALER_TAX_ID` values in the backend environment to print the seller's verified legal and contact details. Do not leave placeholder or unverified registration information in a signed agreement. The default brand is AutoNation Rwanda. If `DEALER_ADDRESS` is blank, generated agreements and receipts display "Not configured" rather than inventing a business address. Enter the company’s verified full business address before signing or issuing documents.
 
 ## Admin workspace
 
