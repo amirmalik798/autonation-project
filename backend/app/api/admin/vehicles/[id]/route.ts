@@ -193,6 +193,8 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
     try {
       await client.query("BEGIN");
       const images = await client.query("SELECT image_url FROM vehicle_images WHERE vehicle_id=$1", [id]);
+      const sale = await client.query("SELECT agreement_file_name FROM vehicle_sales WHERE vehicle_id=$1", [id]);
+      const agreementFilename = sale.rows[0]?.agreement_file_name ? String(sale.rows[0].agreement_file_name) : null;
       const result = await client.query("DELETE FROM vehicles WHERE id=$1 RETURNING id", [id]);
       await client.query("COMMIT");
       if (!result.rowCount) return jsonResponse(request, { message: "Vehicle not found." }, 404);
