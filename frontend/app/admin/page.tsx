@@ -5,6 +5,7 @@ import "./admin.css";
 import { AdminNavigation } from "./admin-navigation";
 import { RecordPagination } from "../components/record-pagination";
 import { amountToWords } from "../lib/money-words";
+import { vehicleMediaUrl } from "../lib/media";
 
 type SelectedVehiclePhoto = {
   id: number;
@@ -99,10 +100,6 @@ function todayInKigali() {
   }).formatToParts(new Date());
   const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
   return values.year + "-" + values.month + "-" + values.day;
-}
-
-function mediaUrl(path: string) {
-  return path.startsWith("http://") || path.startsWith("https://") ? path : API_BASE + path;
 }
 
 function formatPrice(vehicle: AdminVehicle) {
@@ -606,7 +603,7 @@ function VehicleEditor({
               <div className="admin-existing-gallery">
                 {existingImages.map((image, index) => (
                   <label className="admin-existing-photo" key={image.id}>
-                    <img src={mediaUrl(image.image_url)} alt={image.alt_text || "Vehicle photo " + (index + 1)}/>
+                    <img src={vehicleMediaUrl(image.image_url)} alt={image.alt_text || "Vehicle photo " + (index + 1)}/>
                     <span><input
                       type="checkbox"
                       name="removeImageIds"
@@ -984,7 +981,7 @@ export default function AdminPage() {
                 {vehicles.map((vehicle) => (
                   <article className="admin-vehicle-row" key={vehicle.id}>
                     <div className="admin-vehicle-photo">
-                      {vehicle.image_url ? <img src={mediaUrl(vehicle.image_url)} alt={vehicle.make + " " + vehicle.model}/> : <span>AN.</span>}
+                      {vehicle.image_url ? <img src={vehicleMediaUrl(vehicle.image_url)} alt={vehicle.make + " " + vehicle.model}/> : <span>AN.</span>}
                       {vehicle.is_demo && <small>SAMPLE</small>}
                     </div>
                     <div className="admin-vehicle-primary">
