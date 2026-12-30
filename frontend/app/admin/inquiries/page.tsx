@@ -302,6 +302,7 @@ export default function AdminInquiriesPage() {
         <a className="crm-brand" href="/"><span>AN<span>.</span></span><small>AUTONATION RWANDA</small></a>
                 <a className="crm-side-link" href="/admin"><span>▦</span> Vehicle inventory</a>
         <a className="crm-side-link is-active" href="/admin/inquiries" aria-current="page"><span>✉</span> Customer enquiries</a>
+        <a className="crm-side-link" href="/admin/sales"><span>▤</span> Sales records</a>
         <div className="crm-sidebar-footer">
           <div className="crm-user-chip"><span>{initials(adminEmail)}</span><div><strong>Administrator</strong><small>{adminEmail}</small></div></div>
           <a href="/admin">Back to control centre <span>↗</span></a>
