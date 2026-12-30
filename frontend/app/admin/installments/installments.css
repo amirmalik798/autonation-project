@@ -435,3 +435,126 @@
   .installment-record-row,
   .installments-status-tabs button { transition: none; }
 }
+
+
+/* Simplified installment overview and progressive detail disclosure */
+.installments-stats .crm-stat-card > strong {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: clamp(15px, 1.5vw, 21px);
+  line-height: 1.35;
+  letter-spacing: -.025em;
+}
+.installments-stats .crm-stat-card > small {
+  min-height: 28px;
+  font-size: 10px;
+  line-height: 1.45;
+}
+.installments-outstanding-card > strong {
+  font-size: clamp(15px, 1.5vw, 21px);
+}
+.installment-plan-summary {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+}
+.installment-plan-summary > div > span {
+  color: #aebdcd;
+  font-size: 10px;
+}
+.installment-plan-context {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin: -6px 19px 14px;
+  color: #9eafc1;
+  font-size: 10px;
+}
+.installment-plan-context strong {
+  margin-left: 4px;
+  color: #e8edf4;
+  font-weight: 800;
+}
+.installment-attention-note,
+.installment-on-track-note {
+  margin: 0 19px 16px;
+  padding: 10px 12px;
+  border-radius: 7px;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.installment-attention-note {
+  border: 1px solid rgba(255,107,116,.25);
+  background: rgba(183,38,51,.1);
+  color: #ffabb1;
+}
+.installment-on-track-note {
+  border: 1px solid rgba(91,202,148,.18);
+  background: rgba(55,150,105,.07);
+  color: #a7d9bc;
+}
+.installment-expandable {
+  margin: 0 19px 12px;
+  border: 1px solid rgba(203,218,236,.12);
+  border-radius: 8px;
+  background: rgba(255,255,255,.018);
+}
+.installment-expandable > summary,
+.installment-extra-fields > summary {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  color: #e5ebf3;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+.installment-expandable > summary::-webkit-details-marker,
+.installment-extra-fields > summary::-webkit-details-marker { display: none; }
+.installment-expandable > summary::after,
+.installment-extra-fields > summary::after {
+  content: "+";
+  color: #ff9ba2;
+  font-size: 16px;
+}
+.installment-expandable[open] > summary::after,
+.installment-extra-fields[open] > summary::after { content: "−"; }
+.installment-expandable > summary span {
+  margin-left: auto;
+  color: #9eafc1;
+  font-size: 9px;
+  font-weight: 600;
+}
+.installment-expandable .installment-schedule-list,
+.installment-expandable .installment-payment-history {
+  margin: 0 10px 10px;
+}
+.installment-expandable .installment-payment-history { padding: 0 6px 4px; }
+.installment-record-payment {
+  padding-top: 0;
+}
+.installment-extra-fields {
+  border: 1px solid rgba(203,218,236,.1);
+  border-radius: 7px;
+}
+.installment-extra-fields-content {
+  display: grid;
+  gap: 10px;
+  padding: 0 10px 10px;
+}
+.installment-extra-fields > summary {
+  min-height: 36px;
+  font-size: 10px;
+}
+.installment-extra-fields textarea {
+  resize: vertical;
+}
+@media (max-width: 650px) {
+  .installment-plan-context { margin-inline: 12px; }
+  .installment-attention-note,
+  .installment-on-track-note { margin-inline: 12px; }
+  .installment-expandable { margin-inline: 12px; }
+  .installments-stats .crm-stat-card > strong { font-size: 15px; }
+}
