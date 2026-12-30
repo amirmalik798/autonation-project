@@ -11,6 +11,9 @@ type InventoryResponse = {
   message?: string;
 };
 
+const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3002").replace(/\/$/, "");
+const mediaUrl = (path: string) => path.startsWith("http://") || path.startsWith("https://") ? path : API_BASE + path;
+
 type Props = {
   initialVehicles: Vehicle[];
   initialCount: number;
@@ -48,11 +51,12 @@ function VehicleInventoryCard({ vehicle, index }: { vehicle: Vehicle; index: num
         aria-label={"View details for " + name}
       >
         <Image
-          src={vehicle.image_url}
+          src={mediaUrl(vehicle.image_url)}
           alt={name}
           fill
           priority={index < 3}
           sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 31vw"
+          unoptimized
         />
         <span className={"inventory-badge" + (vehicle.is_demo ? " inventory-badge-demo" : "")}>
           {vehicle.is_demo ? "Sample preview" : "Available"}
