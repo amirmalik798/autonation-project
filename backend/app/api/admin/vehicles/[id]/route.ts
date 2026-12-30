@@ -93,7 +93,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       "SELECT agreement_file_name FROM vehicle_sales WHERE vehicle_id = $1 FOR UPDATE",
       [id],
     );
-    if ((currentVehicle.rows[0].status === "sold" || currentSale.rowCount > 0) && status !== "sold") {
+    if ((currentVehicle.rows[0].status === "sold" || currentSale.rows.length > 0) && status !== "sold") {
       throw new Error("A vehicle with a completed sale record cannot be moved out of Sold. A sale reversal must be handled as a separate financial process.");
     }
     oldAgreementFilename = currentSale.rows[0]?.agreement_file_name
