@@ -97,12 +97,23 @@ Get-Content .\database\init\004_vehicle_identifier.sql -Raw | docker compose exe
 ```
 
 This adds one nullable field and preserves all existing vehicle data. The identifier is searchable and visible in the private admin workspace only; it is not returned by public vehicle APIs or shown in public website search.
+### Record completed vehicle sales
+
+When a vehicle status is changed to **Sold**, the admin editor reveals required fields for the buyer name, buyer contact number, actual sale price and currency, sale date, and a sale agreement picture. Buyer email is optional. The agreement accepts JPG, PNG or WebP images up to 10 MB. Buyer and transaction details are stored separately from public vehicle records, and the agreement is served only through an authenticated admin endpoint.
+
+For a database that already exists, apply migration 005 once from the project root:
+
+```powershell
+Get-Content .\database\init\005_vehicle_sales.sql -Raw | docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+```
+
+Fresh databases apply this migration automatically during initial setup. No existing vehicle records are deleted. Changing a vehicle away from **Sold** removes its sale record and private agreement file; deleting a vehicle also removes its sale record and agreement file.
 
 ## Admin workspace
 
 Open http://localhost:3001/admin and sign in with the `ADMIN_EMAIL` and `ADMIN_PASSWORD` configured in the backend environment.
 
-The admin workspace supports vehicle creation, editing, search by make, model, IT number or number plate, deletion, pricing, availability, featured status, vehicle specifications, descriptions, feature highlights, and up to 10 uploaded photos per vehicle. Uploaded photos are stored in the persistent `autonation_vehicle_uploads` Docker volume. The public vehicle detail page displays the saved gallery.
+The admin workspace supports vehicle creation, editing, search by make, model, IT number or number plate, deletion, pricing, availability, featured status, vehicle specifications, descriptions, feature highlights, and up to 10 uploaded photos per vehicle. Sold vehicles also have a private buyer and transaction record with an authenticated sale-agreement picture preview. Uploaded photos are stored in the persistent `autonation_vehicle_uploads` Docker volume. The public vehicle detail page displays the saved gallery.
 
 Admin sessions use signed HTTP-only cookies. Admin write endpoints require a configured allowed origin and an active administrator session. The first version uses one environment-configured administrator account.
 
