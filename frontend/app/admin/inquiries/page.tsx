@@ -357,7 +357,7 @@ export default function AdminInquiriesPage() {
                   ["closed", "Closed", stats.closed],
                   ["spam", "Spam", stats.spam],
                 ].map(([value, label, count]) => (
-                  <button key={String(value)} type="button" className={statusFilter === value ? "is-active" : ""} onClick={() => applyStatus(String(value))}>
+                  <button key={String(value)} type="button" className={statusFilter === value ? "is-active" : ""} aria-pressed={statusFilter === value} onClick={() => applyStatus(String(value))}>
                     {label}<span>{Number(count).toLocaleString("en-RW")}</span>
                   </button>
                 ))}
