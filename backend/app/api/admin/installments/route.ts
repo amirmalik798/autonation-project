@@ -122,12 +122,23 @@ export async function GET(request: NextRequest) {
 
     const statusCounts = { overdue: 0, due: 0, upcoming: 0, paid: 0 };
     const balancesByCurrency = new Map<string, number>();
+    const overdueByCurrency = new Map<string, number>();
+    const dueByCurrency = new Map<string, number>();
+    const upcomingByCurrency = new Map<string, number>();
     for (const row of summaryResult.rows) {
       const key = row.status as keyof typeof statusCounts;
       if (key in statusCounts) statusCounts[key] += Number(row.record_count || 0);
       const balance = Number(row.balance || 0);
-      if (balance > 0) balancesByCurrency.set(row.currency, (balancesByCurrency.get(row.currency) || 0) + balance);
+      if (balance <= 0) continue;
+      balancesByCurrency.set(row.currency, (balancesByCurrency.get(row.currency) || 0) + balance);
+      const destination = row.status === "overdue" ? overdueByCurrency
+        : row.status === "due" ? dueByCurrency
+        : row.status === "upcoming" ? upcomingByCurrency
+        : null;
+      if (destination) destination.set(row.currency, (destination.get(row.currency) || 0) + balance);
     }
+    const serializeBalances = (source: Map<string, number>) =>
+      Array.from(source, ([currency, amount]) => ({ currency, amount: amount.toFixed(2) }));
 
     return jsonResponse(request, {
       installments: listResult.rows,
@@ -138,10 +149,10 @@ export async function GET(request: NextRequest) {
       asOfDate,
       summary: {
         ...statusCounts,
-        outstandingByCurrency: Array.from(balancesByCurrency, ([currency, amount]) => ({
-          currency,
-          amount: amount.toFixed(2),
-        })),
+        outstandingByCurrency: serializeBalances(balancesByCurrency),
+        overdueByCurrency: serializeBalances(overdueByCurrency),
+        dueByCurrency: serializeBalances(dueByCurrency),
+        upcomingByCurrency: serializeBalances(upcomingByCurrency),
       },
     });
   } catch (error) {
