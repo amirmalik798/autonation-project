@@ -121,7 +121,6 @@ export async function GET(request: NextRequest) {
     );
 
     const statusCounts = { overdue: 0, due: 0, upcoming: 0, paid: 0 };
-    const plans = new Set<string>();
     const balancesByCurrency = new Map<string, number>();
     for (const row of summaryResult.rows) {
       const key = row.status as keyof typeof statusCounts;
