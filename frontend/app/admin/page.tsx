@@ -90,6 +90,17 @@ type ApiResult = {
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3002").replace(/\/$/, "");
 
+function todayInKigali() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Kigali",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return values.year + "-" + values.month + "-" + values.day;
+}
+
 function mediaUrl(path: string) {
   return path.startsWith("http://") || path.startsWith("https://") ? path : API_BASE + path;
 }
@@ -481,7 +492,7 @@ function VehicleEditor({
             <div className="admin-form-grid">
               <label><span>Make *</span><input name="make" required maxLength={80} defaultValue={vehicle?.make || ""} placeholder="e.g. Toyota"/></label>
               <label><span>Model *</span><input name="model" required maxLength={100} defaultValue={vehicle?.model || ""} placeholder="e.g. Land Cruiser Prado"/></label>
-              <label><span>Model year *</span><input name="model_year" type="number" min="1950" max="2100" required defaultValue={vehicle?.model_year || new Date().getFullYear()}/></label>
+              <label><span>Model year *</span><input name="model_year" type="number" min="1950" max="2100" required defaultValue={vehicle?.model_year || Number(todayInKigali().slice(0, 4))}/></label>
               <label><span>IT # / Number Plate</span><input name="vehicle_identifier" type="text" maxLength={60} autoCapitalize="characters" spellCheck={false} defaultValue={vehicle?.vehicle_identifier || ""} placeholder="e.g. IT-0042 or RAB 123 A"/></label>
               <label><span>Chassis #</span><input name="chassis_number" type="text" maxLength={80} autoCapitalize="characters" spellCheck={false} defaultValue={vehicle?.chassis_number || ""} placeholder="Enter the vehicle chassis number"/></label>
               <label><span>Trim / variant</span><input name="trim" maxLength={120} defaultValue={vehicle?.trim === "Illustrative listing" ? "" : vehicle?.trim || ""} placeholder="e.g. TX-L, VX, Limited"/></label>
@@ -532,7 +543,7 @@ function VehicleEditor({
                   <label><span>Buyer full name *</span><input name="sale_buyer_name" required maxLength={160} autoComplete="name" defaultValue={vehicle?.sale_buyer_name || ""} placeholder="Enter the buyer’s full name"/></label>
                   <label><span>Buyer contact number *</span><input name="sale_buyer_phone" type="tel" required maxLength={40} autoComplete="tel" defaultValue={vehicle?.sale_buyer_phone || ""} placeholder="+250 7XX XXX XXX"/></label>
                   <label><span>Buyer email address <small>Optional</small></span><input name="sale_buyer_email" type="email" maxLength={254} autoComplete="email" defaultValue={vehicle?.sale_buyer_email || ""} placeholder="buyer@example.com"/></label>
-                  <label><span>Date of sale *</span><input name="sale_date" type="date" required readOnly={saleTermsLocked} defaultValue={vehicle?.sale_date || new Date().toISOString().slice(0, 10)}/></label>
+                  <label><span>Date of sale *</span><input name="sale_date" type="date" required readOnly={saleTermsLocked} defaultValue={vehicle?.sale_date || todayInKigali()}/></label>
                   <label><span>Agreed sale price * <small>Total contract amount payable for this vehicle</small></span><input name="sale_price_amount" type="number" min="0.01" step="0.01" required readOnly={saleTermsLocked} value={salePriceAmount} onChange={(event) => setSalePriceAmount(event.target.value)} placeholder="Enter the agreed total price"/></label>
                   <label><span>Sale price currency *</span><select name={saleTermsLocked ? undefined : "sale_price_currency"} disabled={saleTermsLocked} value={salePriceCurrency} onChange={(event) => setSalePriceCurrency(event.target.value)}><option>RWF</option><option>USD</option><option>EUR</option><option>GBP</option></select>{saleTermsLocked && <input type="hidden" name="sale_price_currency" value={salePriceCurrency}/>}</label>
                   <label className="admin-full-field"><span>Sale price in words</span><input type="text" value={salePriceWords || "Enter the agreed sale price to generate its wording."} readOnly aria-label="Sale price in words"/></label>
@@ -559,7 +570,7 @@ function VehicleEditor({
                         <label><span>Down payment reference <small>Optional</small></span><input name="sale_down_payment_reference" maxLength={120} readOnly={installmentTermsLocked} defaultValue={vehicle?.down_payment_reference || ""} placeholder="Transaction ID / receipt no."/></label>
                         <label><span>Installment frequency *</span><select name={installmentTermsLocked ? undefined : "sale_installment_frequency"} disabled={installmentTermsLocked} defaultValue={vehicle?.installment_frequency || "monthly"}><option value="weekly">Weekly</option><option value="biweekly">Every two weeks</option><option value="monthly">Monthly</option></select>{installmentTermsLocked && <input type="hidden" name="sale_installment_frequency" value={vehicle?.installment_frequency || "monthly"}/>}</label>
                         <label><span>Number of installments *</span><input name="sale_installment_count" type="number" min="1" max="120" step="1" required readOnly={installmentTermsLocked} defaultValue={vehicle?.installment_count ?? 12}/></label>
-                        <label><span>First installment due *</span><input name="sale_first_installment_date" type="date" min={vehicle?.sale_date || undefined} required readOnly={installmentTermsLocked} defaultValue={vehicle?.first_installment_date || vehicle?.sale_date || new Date().toISOString().slice(0, 10)}/></label>
+                        <label><span>First installment due *</span><input name="sale_first_installment_date" type="date" min={vehicle?.sale_date || undefined} required readOnly={installmentTermsLocked} defaultValue={vehicle?.first_installment_date || vehicle?.sale_date || todayInKigali()}/></label>
                       </div>
                       <p className="admin-installment-explainer">The system creates each due date, records the down payment, accepts partial payments and automatically applies later payments to the oldest outstanding installment. Overdue balances are highlighted in the Installment tracking workspace.</p>
                       {installmentTermsLocked && <p className="admin-installment-terms-lock">Payment history exists. The sale date, agreed price, down payment and repayment schedule are read-only to preserve the account ledger. Record all further collections in Installment tracking.</p>}
