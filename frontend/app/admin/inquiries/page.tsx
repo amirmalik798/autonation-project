@@ -126,7 +126,7 @@ export default function AdminInquiriesPage() {
     sort = sortOrder,
   ) {
     const requestId = ++inquiryRequestRef.current;
-    detailRequestRef.current += 1;
+    const detailRequestId = ++detailRequestRef.current;
     setLoading(true);
     setError("");
     const params = new URLSearchParams({ page: String(nextPage), sort });
@@ -148,7 +148,7 @@ export default function AdminInquiriesPage() {
       setPages(result.pages || 1);
       setTotal(result.count || 0);
       setStats(result.stats || EMPTY_STATS);
-      if (selected) {
+      if (selected && detailRequestRef.current === detailRequestId) {
         const updatedSelected = rows.find((item) => item.id === selected.id);
         if (updatedSelected) {
           setSelected(updatedSelected);
@@ -384,6 +384,7 @@ export default function AdminInquiriesPage() {
                     type="button"
                     className={"crm-lead-row" + (selected?.id === inquiry.id ? " is-selected" : "")}
                     aria-pressed={selected?.id === inquiry.id}
+                    disabled={saving}
                     onClick={() => void loadDetail(inquiry.id)}
                   >
                     <span className="crm-avatar">{initials(inquiry.full_name)}</span>
