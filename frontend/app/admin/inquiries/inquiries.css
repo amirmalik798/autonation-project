@@ -260,3 +260,74 @@
   border-color: rgba(255,102,112,.55);
   box-shadow: 0 0 0 3px rgba(255,102,112,.08);
 }
+
+
+/* Shared admin workspace readability: enquiries, sales and installment tracking. */
+.crm-shell {
+  --crm-muted: #c3cfdd;
+  color: #f3f6fa;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.crm-shell p { color: #c6d1de; line-height: 1.65; }
+.crm-shell small { color: #bdcbd9 !important; font-size: 12px !important; line-height: 1.55; }
+.crm-side-label { color: #b6c3d2; font-size: 12px; line-height: 1.5; letter-spacing: .12em; }
+.crm-side-link { color: #d1dbe6; font-size: 14px; }
+.crm-user-chip strong { color: #f4f7fb; font-size: 14px; }
+.crm-user-chip small { color: #c0ccda !important; font-size: 12px !important; }
+.crm-sidebar-footer > a { color: #c7d2de; font-size: 13px; }
+.crm-topbar > div { color: #c2cedb; font-size: 12px; line-height: 1.5; }
+.crm-topbar > div strong { font-size: 14px; }
+.crm-topbar > a { color: #e0e7ef; font-size: 13px; }
+.crm-kicker, .crm-heading-meta { color: #c3cfdd; font-size: 12px; line-height: 1.5; }
+.crm-page-heading p { color: #cbd5e0; font-size: 16px; line-height: 1.7; }
+.crm-stat-top { color: #c3cfdd; font-size: 12px; line-height: 1.5; }
+.crm-stat-card > small { color: #c0ccda !important; font-size: 13px !important; }
+.crm-panel-heading h2 { font-size: 22px; line-height: 1.3; }
+.crm-refresh { color: #e0e7ef; font-size: 13px; min-height: 42px; }
+.crm-search-box input { color: #f7f9fc; font-size: 16px; line-height: 1.5; }
+.crm-search-box input::placeholder { color: #aab9ca; opacity: 1; }
+.crm-search-row select, .crm-control-field select, .crm-control-field input {
+  color: #f5f7fa;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.crm-filter-tabs button { color: #c5d0dc; font-size: 13px; }
+.crm-filter-tabs button span { color: #d4dee8; font-size: 12px; }
+.crm-list-caption { color: #c0ccda; font-size: 12px; line-height: 1.5; }
+.crm-list-caption small { color: #bac8d7 !important; font-size: 12px !important; }
+.crm-lead-name { color: #f3f6fa; font-size: 15px; line-height: 1.45; }
+.crm-lead-interest { color: #d1dbe6; font-size: 13px; line-height: 1.5; }
+.crm-lead-preview { color: #c9d4df; font-size: 14px; line-height: 1.6; }
+.crm-status, .crm-priority { font-size: 12px; line-height: 1.45; }
+.crm-pagination > span { color: #c3cfdd; font-size: 12px; }
+.crm-pagination button { color: #eef2f7; font-size: 13px; min-height: 42px; }
+.crm-customer-identity p { color: #c9d4df; font-size: 14px; line-height: 1.6; }
+.crm-contact-actions a small { color: #e2e9f1 !important; font-size: 12px !important; }
+.crm-detail-section-title { color: #c0ccda; font-size: 12px; line-height: 1.5; }
+.crm-contact-line small { color: #bdc9d7 !important; font-size: 12px !important; }
+.crm-contact-line strong, .crm-contact-line a { color: #f0f4f8; font-size: 14px; line-height: 1.55; }
+.crm-message-card { color: #edf2f7; font-size: 15px; line-height: 1.75; }
+.crm-control-field > span { color: #c6d2df; font-size: 13px; line-height: 1.5; }
+.crm-control-field select, .crm-control-field input, .crm-notes-section textarea {
+  min-height: 46px;
+  color: #f6f8fb;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.crm-control-field input::placeholder, .crm-notes-section textarea::placeholder { color: #aab9ca; opacity: 1; }
+.crm-assign-form > button, .crm-notes-section form button { font-size: 14px; min-height: 44px; }
+.crm-notes-section > small, .crm-timeline-item small { color: #bdc9d7 !important; font-size: 12px !important; }
+.crm-timeline-item p { color: #d0d9e4; font-size: 14px; line-height: 1.65; }
+.crm-no-activity, .crm-detail-empty p { color: #c1cedb; font-size: 14px; line-height: 1.7; }
+.crm-detail-empty strong { font-size: 16px; }
+.crm-footer { color: #b7c4d2; font-size: 12px; line-height: 1.6; }
+.crm-gate-card > p { color: #c4d0dd; font-size: 13px; line-height: 1.6; }
+.crm-gate-card > small { color: #bdc9d7 !important; font-size: 12px !important; line-height: 1.6; }
+@media (max-width: 650px) {
+  .crm-side-link { font-size: 13px; }
+  .crm-page-heading p { font-size: 15px; }
+  .crm-list-caption { font-size: 11px; }
+  .crm-lead-preview { font-size: 13px; }
+  .crm-footer { font-size: 11px; }
+}
