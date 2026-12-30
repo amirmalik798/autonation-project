@@ -1996,3 +1996,15 @@
 @media (prefers-reduced-motion: reduce) {
   .admin-editor-modal, .admin-modal-backdrop, .admin-agreement-drop { animation: none; transition: none; }
 }
+
+
+.admin-sale-archive-note {
+  margin: 14px 0 0;
+  padding: 11px 13px;
+  border: 1px solid rgba(104,163,234,.25);
+  border-radius: 10px;
+  background: rgba(57,112,179,.1);
+  color: #bdd8f7;
+  font-size: 11px;
+  line-height: 1.55;
+}
