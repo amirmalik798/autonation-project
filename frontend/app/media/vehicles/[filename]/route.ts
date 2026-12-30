@@ -32,13 +32,16 @@ export async function GET(_request: NextRequest, context: RouteContext) {
   try {
     const upstream = await fetch(
       backendBaseUrl() + "/api/uploads/vehicles/" + filename,
-      { cache: "force-cache" },
+      { cache: "no-store" },
     );
 
     if (!upstream.ok) {
       return new Response(
         upstream.status === 404 ? "Vehicle image not found" : "Vehicle image service unavailable",
-        { status: upstream.status === 404 ? 404 : 502 },
+        {
+          status: upstream.status === 404 ? 404 : 502,
+          headers: { "Cache-Control": "no-store" },
+        },
       );
     }
 
@@ -61,6 +64,9 @@ export async function GET(_request: NextRequest, context: RouteContext) {
       },
     });
   } catch {
-    return new Response("Vehicle image service unavailable", { status: 502 });
+    return new Response("Vehicle image service unavailable", {
+      status: 502,
+      headers: { "Cache-Control": "no-store" },
+    });
   }
 }
