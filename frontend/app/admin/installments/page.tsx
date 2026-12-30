@@ -205,6 +205,27 @@ function statusLabel(status: InstallmentStatus) {
   } as Record<InstallmentStatus, string>)[status];
 }
 
+function moneyToCents(value: string | number | null | undefined): bigint | null {
+  const raw = value == null ? "" : String(value).trim();
+  const match = /^(\\d+)(?:\\.(\\d{1,2}))?$/.exec(raw);
+  if (!match) return null;
+  try {
+    const whole = BigInt(match[1]);
+    const minor = BigInt((match[2] || "").padEnd(2, "0") || "0");
+    return whole * BigInt(100) + minor;
+  } catch {
+    return null;
+  }
+}
+
+function centsToMoneyString(cents: bigint): string {
+  const negative = cents < BigInt(0);
+  const absolute = negative ? -cents : cents;
+  const whole = (absolute / BigInt(100)).toString();
+  const minor = (absolute % BigInt(100)).toString().padStart(2, "0");
+  return (negative ? "-" : "") + whole + "." + minor;
+}
+
 export default function AdminInstallmentsPage() {
   const [authState, setAuthState] = useState<"checking" | "logged-out" | "logged-in" | "unconfigured">("checking");
   const [adminEmail, setAdminEmail] = useState("");
@@ -222,6 +243,7 @@ export default function AdminInstallmentsPage() {
   const [loading, setLoading] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
   const [savingPayment, setSavingPayment] = useState(false);
+  const [paymentConfirmationOpen, setPaymentConfirmationOpen] = useState(false);
   const [error, setError] = useState("");
   const [paymentError, setPaymentError] = useState("");
   const [paymentAmount, setPaymentAmount] = useState("");
@@ -329,9 +351,19 @@ export default function AdminInstallmentsPage() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [mobileDetailOpen]);
 
+  useEffect(() => {
+    if (!paymentConfirmationOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !savingPayment) setPaymentConfirmationOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [paymentConfirmationOpen, savingPayment]);
+
   async function openPlan(row: InstallmentRow) {
     setSelected(row);
     setDetail(null);
+    setPaymentConfirmationOpen(false);
     setMobileDetailOpen(true);
     setPaymentAmount("");
     setPaymentReference("");
@@ -339,9 +371,19 @@ export default function AdminInstallmentsPage() {
     await loadPlan(row.vehicle_id);
   }
 
-  async function recordPayment(event: FormEvent<HTMLFormElement>) {
+  function requestPaymentConfirmation(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!detail || savingPayment) return;
+    if (!paymentPreview) {
+      setPaymentError("Enter a valid payment amount that does not exceed the outstanding balance and can be allocated to the schedule.");
+      return;
+    }
+    setPaymentError("");
+    setPaymentConfirmationOpen(true);
+  }
+
+  async function recordPayment() {
+    if (!detail || savingPayment || !paymentPreview) return;
     setSavingPayment(true);
     setPaymentError("");
     try {
@@ -359,6 +401,7 @@ export default function AdminInstallmentsPage() {
       });
       const result = await response.json() as ApiResult;
       if (!response.ok) throw new Error(result.message || "Could not record this payment.");
+      setPaymentConfirmationOpen(false);
       setPaymentAmount("");
       setPaymentReference("");
       setPaymentNotes("");
@@ -381,11 +424,69 @@ export default function AdminInstallmentsPage() {
     setRows([]);
     setDetail(null);
     setSelected(null);
+    setPaymentConfirmationOpen(false);
   }
 
   const formatCurrencyTotals = (items: CurrencyBalance[]) =>
-    items.length ? items.map((item) => formatMoney(item.amount, item.currency)).join(" · ") : "No balance"; 
+    items.length ? items.map((item) => formatMoney(item.amount, item.currency)).join(" · ") : "No balance";
   const outstandingLabels = formatCurrencyTotals(summary.outstandingByCurrency);
+  const paymentPreview = (() => {
+    if (!detail) return null;
+    const amountCents = moneyToCents(paymentAmount);
+    const outstandingCents = moneyToCents(detail.summary.outstanding);
+    if (
+      amountCents === null ||
+      outstandingCents === null ||
+      amountCents <= BigInt(0) ||
+      amountCents > outstandingCents
+    ) return null;
+
+    let remainingToAllocate = amountCents;
+    const allocations: Array<{
+      installment_number: number;
+      due_date: string;
+      scheduled_amount: string;
+      current_balance: string;
+      applied_amount: string;
+      balance_after: string;
+    }> = [];
+    const orderedInstallments = [...detail.installments].sort((left, right) =>
+      left.due_date.localeCompare(right.due_date) || left.installment_number - right.installment_number
+    );
+
+    for (const installment of orderedInstallments) {
+      if (remainingToAllocate <= BigInt(0)) break;
+      const currentBalanceCents = moneyToCents(installment.balance);
+      const scheduledCents = moneyToCents(installment.amount);
+      if (currentBalanceCents === null || scheduledCents === null) return null;
+      if (currentBalanceCents <= BigInt(0)) continue;
+      const appliedCents = remainingToAllocate < currentBalanceCents
+        ? remainingToAllocate
+        : currentBalanceCents;
+      const balanceAfterCents = currentBalanceCents - appliedCents;
+      allocations.push({
+        installment_number: installment.installment_number,
+        due_date: installment.due_date,
+        scheduled_amount: centsToMoneyString(scheduledCents),
+        current_balance: centsToMoneyString(currentBalanceCents),
+        applied_amount: centsToMoneyString(appliedCents),
+        balance_after: centsToMoneyString(balanceAfterCents),
+      });
+      remainingToAllocate -= appliedCents;
+    }
+
+    if (remainingToAllocate !== BigInt(0) || allocations.length === 0) return null;
+    return {
+      amountCents,
+      outstandingBeforeCents: outstandingCents,
+      outstandingAfterCents: outstandingCents - amountCents,
+      allocations,
+    };
+  })();
+  const totalPaidBeforeCents = detail ? moneyToCents(detail.summary.totalPaid) : null;
+  const totalPaidAfter = paymentPreview && totalPaidBeforeCents !== null
+    ? centsToMoneyString(totalPaidBeforeCents + paymentPreview.amountCents)
+    : null;
 
   if (authState === "checking") {
     return <main id="main-content" className="crm-gate"><div className="crm-gate-card"><span className="crm-wordmark">AN<span>.</span></span><h1>Loading installment tracking…</h1></div></main>;
@@ -544,7 +645,7 @@ export default function AdminInstallmentsPage() {
                     <div className="crm-detail-section installment-record-payment">
                       <div className="crm-detail-section-title">RECORD A PAYMENT</div>
                       <p className="installment-payment-help">Enter the amount received. The system applies it to the oldest unpaid payment first.</p>
-                      <form onSubmit={recordPayment}>
+                      <form onSubmit={requestPaymentConfirmation}>
                         <label><span>Amount received *</span><input type="number" min="0.01" max={detail.summary.outstanding} step="0.01" required value={paymentAmount} onChange={(event) => setPaymentAmount(event.target.value)} placeholder={"Maximum " + detail.summary.outstanding}/></label>
                         <div className="installment-payment-fields">
                           <label><span>Payment date *</span><input type="date" max={todayInKigali()} required value={paidOn} onChange={(event) => setPaidOn(event.target.value)}/></label>
@@ -558,7 +659,7 @@ export default function AdminInstallmentsPage() {
                           </div>
                         </details>
                         {paymentError && <div className="crm-error" role="alert">{paymentError}</div>}
-                        <button type="submit" disabled={savingPayment || !paymentAmount || Number(paymentAmount) <= 0}>{savingPayment ? "Recording payment…" : "Record payment"} <b>↗</b></button>
+                        <button type="submit" disabled={savingPayment || !paymentAmount || Number(paymentAmount) <= 0}>{savingPayment ? "Recording payment…" : "Review payment"} <b>↗</b></button>
                       </form>
                     </div>
                   )}
@@ -597,6 +698,120 @@ export default function AdminInstallmentsPage() {
               {paymentError && !detail && <div className="crm-error" role="alert">{paymentError}</div>}
             </aside>
           </div>
+
+          {paymentConfirmationOpen && detail && paymentPreview && (
+            <div
+              className="installment-confirm-backdrop"
+              onMouseDown={(event) => {
+                if (event.target === event.currentTarget && !savingPayment) setPaymentConfirmationOpen(false);
+              }}
+            >
+              <section
+                className="installment-confirm-dialog"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="installment-confirm-title"
+                aria-describedby="installment-confirm-description"
+              >
+                <header className="installment-confirm-header">
+                  <div>
+                    <span className="installment-confirm-kicker">PAYMENT VERIFICATION</span>
+                    <h2 id="installment-confirm-title">Confirm installment payment</h2>
+                    <p id="installment-confirm-description">Check the payment information and exact schedule allocation before it is permanently recorded.</p>
+                  </div>
+                  <button type="button" className="installment-confirm-close" aria-label="Close confirmation" disabled={savingPayment} onClick={() => setPaymentConfirmationOpen(false)}>×</button>
+                </header>
+
+                <div className="installment-confirm-parties">
+                  <div>
+                    <small>BUYER</small>
+                    <strong>{detail.plan.buyer_name}</strong>
+                    <span>{detail.plan.buyer_phone}{detail.plan.buyer_email ? " · " + detail.plan.buyer_email : ""}</span>
+                  </div>
+                  <div>
+                    <small>VEHICLE</small>
+                    <strong>{vehicleName(detail.plan)}</strong>
+                    <span>{[
+                      detail.plan.vehicle_identifier ? "Plate / IT: " + detail.plan.vehicle_identifier : "",
+                      detail.plan.chassis_number ? "Chassis: " + detail.plan.chassis_number : "",
+                    ].filter(Boolean).join(" · ") || "Vehicle identifiers not provided"}</span>
+                  </div>
+                </div>
+
+                <div className="installment-confirm-totals">
+                  <article className="is-payment">
+                    <small>PAYMENT TO RECORD</small>
+                    <strong>{formatMoney(centsToMoneyString(paymentPreview.amountCents), detail.plan.sale_price_currency)}</strong>
+                  </article>
+                  <article>
+                    <small>OUTSTANDING BEFORE</small>
+                    <strong>{formatMoney(centsToMoneyString(paymentPreview.outstandingBeforeCents), detail.plan.sale_price_currency)}</strong>
+                  </article>
+                  <article>
+                    <small>OUTSTANDING AFTER</small>
+                    <strong>{formatMoney(centsToMoneyString(paymentPreview.outstandingAfterCents), detail.plan.sale_price_currency)}</strong>
+                  </article>
+                </div>
+
+                <div className="installment-confirm-details">
+                  <div><small>PAYMENT DATE</small><strong>{dateLabel(paidOn)}</strong></div>
+                  <div><small>PAYMENT METHOD</small><strong>{methodLabel(paymentMethod)}</strong></div>
+                  <div><small>TRANSACTION REFERENCE</small><strong>{paymentReference.trim() || "Not provided"}</strong></div>
+                  <div><small>RECORDED BY</small><strong>{adminEmail || "Current administrator"}</strong></div>
+                  <div className="is-wide"><small>INTERNAL NOTE</small><strong>{paymentNotes.trim() || "No internal note"}</strong></div>
+                </div>
+
+                <section className="installment-confirm-allocation">
+                  <div className="installment-confirm-section-heading">
+                    <div>
+                      <h3>Payment allocation</h3>
+                      <p>Applied to the oldest unpaid installments first, matching the system's posting order.</p>
+                    </div>
+                    <span>{paymentPreview.allocations.length} installment{paymentPreview.allocations.length === 1 ? "" : "s"}</span>
+                  </div>
+                  <div className="installment-confirm-table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Installment</th>
+                          <th>Due date</th>
+                          <th>Balance before</th>
+                          <th>Applied now</th>
+                          <th>Balance after</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {paymentPreview.allocations.map((allocation) => (
+                          <tr key={allocation.installment_number}>
+                            <td>#{allocation.installment_number}<small>Scheduled {formatMoney(allocation.scheduled_amount, detail.plan.sale_price_currency)}</small></td>
+                            <td>{dateLabel(allocation.due_date)}</td>
+                            <td>{formatMoney(allocation.current_balance, detail.plan.sale_price_currency)}</td>
+                            <td className="is-applied">{formatMoney(allocation.applied_amount, detail.plan.sale_price_currency)}</td>
+                            <td>{formatMoney(allocation.balance_after, detail.plan.sale_price_currency)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+
+                <div className="installment-confirm-ledger">
+                  <div><span>Total collected before this payment</span><strong>{formatMoney(detail.summary.totalPaid, detail.plan.sale_price_currency)}</strong></div>
+                  <div><span>Total collected after this payment</span><strong>{totalPaidAfter ? formatMoney(totalPaidAfter, detail.plan.sale_price_currency) : "—"}</strong></div>
+                </div>
+
+                {paymentError && <div className="crm-error installment-confirm-error" role="alert">{paymentError}</div>}
+
+                <footer className="installment-confirm-actions">
+                  <button type="button" className="installment-confirm-cancel" disabled={savingPayment} onClick={() => setPaymentConfirmationOpen(false)}>Back to edit</button>
+                  <button type="button" className="installment-confirm-submit" disabled={savingPayment} onClick={() => void recordPayment()}>
+                    {savingPayment ? "Recording payment…" : "Confirm & record payment"}
+                    {!savingPayment && <span>↗</span>}
+                  </button>
+                </footer>
+              </section>
+            </div>
+          )}
 
           <footer className="sales-page-footer installments-page-footer"><span>PRIVATE PAYMENT LEDGER</span><span>Payments are append-only records. Agreed prices and schedules are protected after payments have been recorded.</span></footer>
         </div>
