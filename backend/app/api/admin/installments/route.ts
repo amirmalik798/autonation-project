@@ -3,6 +3,7 @@ import type { QueryResultRow } from "pg";
 import { query } from "../../../lib/db";
 import { readAdminSession } from "../../../lib/admin-auth";
 import { jsonResponse, optionsResponse } from "../../../lib/http";
+import { centsToMoneyString, requireMoneyToCents } from "../../../lib/money";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -141,23 +142,23 @@ export async function GET(request: NextRequest) {
     for (const row of summaryResult.rows) {
       const key = row.status as keyof typeof statusCounts;
       if (key in statusCounts) statusCounts[key] += Number(row.record_count || 0);
-      const balance = Number(row.balance || 0);
-      if (balance <= 0) continue;
-      balancesByCurrency.set(row.currency, (balancesByCurrency.get(row.currency) || 0) + balance);
+      const balanceCents = requireMoneyToCents(row.balance || "0", "Installment balance");
+      if (balanceCents <= 0) continue;
+      balancesByCurrency.set(row.currency, (balancesByCurrency.get(row.currency) || 0) + balanceCents);
       const destination = row.status === "overdue" ? overdueByCurrency
         : row.status === "due" ? dueByCurrency
         : row.status === "upcoming" ? upcomingByCurrency
         : null;
-      if (destination) destination.set(row.currency, (destination.get(row.currency) || 0) + balance);
+      if (destination) destination.set(row.currency, (destination.get(row.currency) || 0) + balanceCents);
     }
     const dueThisMonthByCurrency = new Map<string, number>();
     let dueThisMonth = 0;
     for (const row of dueThisMonthResult.rows) {
       dueThisMonth += Number(row.record_count || 0);
-      dueThisMonthByCurrency.set(row.currency, Number(row.balance || 0));
+      dueThisMonthByCurrency.set(row.currency, requireMoneyToCents(row.balance || "0", "This month's installment balance"));
     }
     const serializeBalances = (source: Map<string, number>) =>
-      Array.from(source, ([currency, amount]) => ({ currency, amount: amount.toFixed(2) }));
+      Array.from(source, ([currency, amountCents]) => ({ currency, amount: centsToMoneyString(amountCents) }));
 
     return jsonResponse(request, {
       installments: listResult.rows,
