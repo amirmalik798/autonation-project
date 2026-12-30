@@ -110,7 +110,7 @@ export default async function VehicleDetailsPage({ params }: PageProps) {
         <span aria-current="page">{vehicle.make} {vehicle.model}</span>
       </div>
 
-      <section className="vehicle-detail-main">
+      <section id="main-content" tabIndex={-1} className="vehicle-detail-main">
         <div className="container vehicle-detail-layout">
           <div className="vehicle-detail-visual-column">
             <VehicleGallery

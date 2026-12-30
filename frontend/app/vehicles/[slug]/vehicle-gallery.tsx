@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type KeyboardEvent } from "react";
 import type { VehicleImage } from "../../lib/data";
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3002").replace(/\/$/, "");
@@ -31,10 +31,23 @@ export function VehicleGallery({
   );
   const [activeIndex, setActiveIndex] = useState(0);
   const activeImage = gallery[activeIndex];
+  const showPrevious = () => setActiveIndex((index) => (index - 1 + gallery.length) % gallery.length);
+  const showNext = () => setActiveIndex((index) => (index + 1) % gallery.length);
+
+  function handleGalleryKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (gallery.length < 2) return;
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      showPrevious();
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      showNext();
+    }
+  }
 
   return (
     <>
-      <div className="vehicle-detail-image-stage">
+      <div className="vehicle-detail-image-stage" role="group" aria-label={vehicleName + " photo gallery"} tabIndex={0} onKeyDown={handleGalleryKeyDown}>
         <Image
           src={mediaUrl(activeImage?.image_url || "")}
           alt={activeImage?.alt_text || vehicleName}
@@ -44,6 +57,12 @@ export function VehicleGallery({
           sizes="(max-width: 980px) 100vw, 62vw"
         />
         <div className="vehicle-detail-image-shade" />
+        {gallery.length > 1 && (
+          <div className="vehicle-detail-gallery-controls">
+            <button type="button" onClick={showPrevious} aria-label="Show previous vehicle photo">‹</button>
+            <button type="button" onClick={showNext} aria-label="Show next vehicle photo">›</button>
+          </div>
+        )}
         <div className="vehicle-detail-image-topline">
           <span className="vehicle-detail-gallery-counter"><i /> PHOTO {String(activeIndex + 1).padStart(2, "0")} <b>/</b> {String(Math.max(gallery.length, 1)).padStart(2, "0")}</span>
           <span className="vehicle-detail-image-index">AUTONATION <b>·</b> RWANDA</span>
@@ -54,7 +73,7 @@ export function VehicleGallery({
         </div>
       </div>
       {gallery.length > 1 && (
-        <div className="vehicle-detail-gallery-thumbnails" aria-label="Vehicle photo gallery">
+        <div className="vehicle-detail-gallery-thumbnails" role="group" aria-label="Choose a vehicle photo">
           {gallery.map((image, index) => (
             <button
               type="button"

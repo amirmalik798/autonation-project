@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import "./admin.css";
 
 type VehicleImage = {
@@ -74,6 +74,38 @@ function VehicleEditor({
 }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const modalRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const firstField = modalRef.current?.querySelector<HTMLElement>(
+      'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled])'
+    );
+    firstField?.focus();
+    return () => returnFocus?.focus();
+  }, []);
+
+  function handleModalKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (event.key === "Escape" && !saving) {
+      event.preventDefault();
+      onClose();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const focusable = modalRef.current?.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    );
+    if (!focusable?.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -109,12 +141,12 @@ function VehicleEditor({
     <div className="admin-modal-backdrop" role="presentation" onMouseDown={(event) => {
       if (event.target === event.currentTarget && !saving) onClose();
     }}>
-      <section className="admin-editor-modal" role="dialog" aria-modal="true" aria-labelledby="admin-editor-title">
+      <section ref={modalRef} className="admin-editor-modal" role="dialog" aria-modal="true" aria-labelledby="admin-editor-title" aria-describedby="admin-editor-description" onKeyDown={handleModalKeyDown}>
         <div className="admin-editor-header">
           <div>
             <span className="admin-kicker">INVENTORY MANAGEMENT</span>
             <h2 id="admin-editor-title">{vehicle ? "Edit vehicle" : "Add a vehicle"}</h2>
-            <p>{vehicle ? "Update the listing, specifications, photos and availability." : "Create a new listing with its details and photo gallery."}</p>
+            <p id="admin-editor-description">{vehicle ? "Update the listing, specifications, photos and availability." : "Create a new listing with its details and photo gallery."}</p>
           </div>
           <button className="admin-icon-button" type="button" onClick={onClose} disabled={saving} aria-label="Close editor">×</button>
         </div>
@@ -334,12 +366,12 @@ export default function AdminPage() {
   }), [vehicles]);
 
   if (authState === "checking") {
-    return <main className="admin-gate"><div className="admin-gate-card"><span className="admin-brand-mark">AN<span>.</span></span><p>SECURE ADMINISTRATION</p><h1>Preparing your workspace…</h1></div></main>;
+    return <main id="main-content" className="admin-gate"><div className="admin-gate-card"><span className="admin-brand-mark">AN<span>.</span></span><p>SECURE ADMINISTRATION</p><h1>Preparing your workspace…</h1></div></main>;
   }
 
   if (authState === "unconfigured") {
     return (
-      <main className="admin-gate">
+      <main id="main-content" className="admin-gate">
         <div className="admin-gate-card admin-setup-card">
           <span className="admin-brand-mark">AN<span>.</span></span>
           <p>SECURE ADMINISTRATION</p>
@@ -354,7 +386,7 @@ export default function AdminPage() {
 
   if (authState === "logged-out") {
     return (
-      <main className="admin-gate">
+      <main id="main-content" className="admin-gate">
         <div className="admin-login-layout">
           <div className="admin-login-brand-panel">
             <span className="admin-brand-mark">AN<span>.</span></span>
@@ -400,7 +432,7 @@ export default function AdminPage() {
           <a href="/" target="_blank" rel="noreferrer">Open website <span>↗</span></a>
         </header>
 
-        <div className="admin-content">
+        <div id="main-content" tabIndex={-1} className="admin-content">
           <div className="admin-page-heading">
             <div>
               <span className="admin-kicker">INVENTORY OVERVIEW · RWANDA</span>

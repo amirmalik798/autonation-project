@@ -980,3 +980,38 @@
   .vehicle-detail-image-index, .vehicle-detail-image-bottom { font-size: 10px; }
   .vehicle-detail-spec strong { font-size: 14px; }
 }
+
+/* Gallery controls and keyboard navigation */
+.vehicle-detail-image-stage:focus-visible { outline: 3px solid #ff9097; outline-offset: 3px; }
+.vehicle-detail-gallery-controls {
+  position: absolute;
+  z-index: 2;
+  inset: 50% 12px auto;
+  display: flex;
+  justify-content: space-between;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.vehicle-detail-gallery-controls button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.4);
+  border-radius: 50%;
+  background: rgba(5,10,18,.72);
+  color: #fff;
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+  backdrop-filter: blur(8px);
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.vehicle-detail-gallery-controls button:hover { border-color: #ff8c94; background: rgba(158,30,42,.9); transform: scale(1.05); }
+.vehicle-detail-gallery-thumbnails button { min-width: 88px; min-height: 64px; }
+.vehicle-detail-gallery-thumbnails button:focus-visible { opacity: 1; }
+@media (max-width: 620px) {
+  .vehicle-detail-gallery-controls { inset-inline: 9px; }
+  .vehicle-detail-gallery-controls button { width: 42px; height: 42px; }
+}

@@ -54,7 +54,7 @@ export function InquiryForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const result = (await response.json()) as { message?: string };
+      const result = (await response.json().catch(() => ({}))) as { message?: string };
 
       if (!response.ok) {
         throw new Error(result.message || "We could not send your enquiry. Please try again.");
@@ -73,23 +73,23 @@ export function InquiryForm() {
   }
 
   return (
-    <form ref={formRef} className="inquiry-form" onSubmit={handleSubmit}>
+    <form ref={formRef} className="inquiry-form" onSubmit={handleSubmit} aria-busy={isSubmitting}>
       <div className="form-grid">
         <label>
           <span>Your name</span>
-          <input name="fullName" type="text" autoComplete="name" placeholder="Full name" minLength={2} maxLength={120} required />
+          <input id="inquiry-full-name" name="fullName" type="text" autoComplete="name" placeholder="Full name" minLength={2} maxLength={120} required />
         </label>
         <label>
           <span>Email address</span>
-          <input name="email" type="email" autoComplete="email" placeholder="you@example.com" maxLength={254} required />
+          <input id="inquiry-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" maxLength={254} required />
         </label>
         <label>
           <span>Phone number</span>
-          <input name="phone" type="tel" autoComplete="tel" placeholder="+250 ..." maxLength={40} required />
+          <input id="inquiry-phone" name="phone" type="tel" autoComplete="tel" placeholder="+250 ..." maxLength={40} required />
         </label>
         <label>
           <span>I&apos;m interested in</span>
-          <select name="interest" defaultValue="Vehicle purchase">
+          <select id="inquiry-interest" name="interest" defaultValue="Vehicle purchase">
             <option>Vehicle purchase</option>
             <option>Book a test drive</option>
             <option>Vehicle servicing</option>
@@ -100,11 +100,11 @@ export function InquiryForm() {
         </label>
         <label className="form-message">
           <span>How can we help?</span>
-          <textarea name="message" placeholder="Tell us a little about what you need..." rows={4} maxLength={2000} required />
+          <textarea id="inquiry-message" name="message" placeholder="Tell us a little about what you need..." rows={4} maxLength={2000} required />
         </label>
       </div>
       <label className="consent-label">
-        <input type="checkbox" name="consent" required />
+        <input id="inquiry-consent" type="checkbox" name="consent" required />
         <span>I agree that AutoNation Rwanda may contact me about this enquiry.</span>
       </label>
       <div className="form-submit-row">
@@ -113,7 +113,7 @@ export function InquiryForm() {
           {isSubmitting ? "Sending..." : "Send enquiry"} <span aria-hidden="true">↗</span>
         </button>
       </div>
-      {status && <p className={`form-status ${status.type}`} role="status">{status.message}</p>}
+      {status && <p className={`form-status ${status.type}`} role={status.type === "error" ? "alert" : "status"} aria-live={status.type === "error" ? "assertive" : "polite"}>{status.message}</p>}
     </form>
   );
 }

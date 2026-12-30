@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { BrandMark } from "./brand-mark";
 
 const links = [
@@ -12,7 +13,17 @@ const links = [
 ];
 
 export function SiteHeader() {
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen]);
 
   return (
     <>
@@ -25,16 +36,18 @@ export function SiteHeader() {
       <header className="site-header">
         <div className="container nav-row">
           <BrandMark />
-          <nav className={`desktop-nav${isOpen ? " nav-open" : ""}`} aria-label="Main navigation">
+          <nav id="primary-navigation" className={`desktop-nav${isOpen ? " nav-open" : ""}`} aria-label="Main navigation">
             {links.map((link) => (
-              <a key={link.href} href={link.href} onClick={() => setIsOpen(false)}>{link.label}</a>
+              <a key={link.href} href={link.href} aria-current={pathname === link.href || (link.href === "/vehicles" && pathname.startsWith("/vehicles")) ? "page" : undefined} onClick={() => setIsOpen(false)}>{link.label}</a>
             ))}
             <a className="mobile-contact-link" href="/#contact" onClick={() => setIsOpen(false)}>Contact us</a>
           </nav>
-          <a className="button button-nav" href="/#contact">Let&apos;s talk <span aria-hidden="true">↗</span></a>
+          <a className="button button-nav" href="/#contact" onClick={() => setIsOpen(false)}>Let&apos;s talk <span aria-hidden="true">↗</span></a>
           <button
             className={`menu-toggle${isOpen ? " menu-toggle-open" : ""}`}
+            type="button"
             aria-label={isOpen ? "Close menu" : "Open menu"}
+            aria-controls="primary-navigation"
             aria-expanded={isOpen}
             onClick={() => setIsOpen((value) => !value)}
           >

@@ -873,3 +873,34 @@
   .inventory-card-content h3 { font-size: 20px; }
   .inventory-spec-grid > div { font-size: 12px; }
 }
+
+/* Search and filter interaction polish */
+.inventory-search-wrap { min-width: 0; display: flex; align-items: stretch; gap: 7px; }
+.inventory-search-wrap .inventory-search { flex: 1; }
+.inventory-search:focus-within { border-color: rgba(255,102,112,.72); box-shadow: 0 0 0 3px rgba(255,102,112,.1); }
+.inventory-search-clear {
+  width: 44px;
+  min-width: 44px;
+  min-height: 48px;
+  border: 1px solid rgba(207,218,232,.22);
+  background: #172438;
+  color: #f5f7fa;
+  font-size: 23px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease;
+}
+.inventory-search-clear:hover { border-color: rgba(255,102,112,.6); background: #24344b; }
+.inventory-filter-toggle { min-height: 48px; }
+.inventory-filter-toggle[aria-expanded="true"] { border-color: rgba(255,102,112,.65); background: rgba(198,40,52,.12); }
+.inventory-category-chips button:focus-visible,
+.inventory-filter-panel button:focus-visible { outline-offset: 2px; }
+.inventory-card:focus-within { border-color: rgba(255,102,112,.68); box-shadow: 0 0 0 2px rgba(255,102,112,.12); }
+.inventory-grid[aria-busy="true"] { cursor: progress; }
+.inventory-load-more button:disabled { opacity: .65; cursor: progress; }
+@media (max-width: 619px) {
+  .inventory-search-wrap { grid-column: 1 / -1; }
+  .inventory-search-clear { min-height: 48px; }
+}
+
+.inventory-filter-panel[hidden] { display: none; }

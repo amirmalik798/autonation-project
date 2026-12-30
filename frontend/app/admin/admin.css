@@ -1560,3 +1560,24 @@
   .admin-button { font-size: 14px; }
   .admin-vehicle-form label > span { font-size: 13px; }
 }
+
+/* Dialog, validation and touch feedback */
+.admin-editor-modal:focus { outline: none; }
+.admin-editor-modal :focus-visible { outline: 3px solid #ff9097; outline-offset: 2px; }
+.admin-icon-button { width: 44px; height: 44px; }
+.admin-vehicle-actions button,
+.admin-refresh-button,
+.admin-sidebar-bottom > button { min-height: 40px; }
+.admin-vehicle-row { transition: background .18s ease, border-color .18s ease; }
+.admin-vehicle-row:hover { background: rgba(255,255,255,.025); }
+.admin-login-card input:focus,
+.admin-vehicle-form input:focus,
+.admin-vehicle-form select:focus,
+.admin-vehicle-form textarea:focus { box-shadow: 0 0 0 3px rgba(255,102,112,.1); }
+.admin-button:focus-visible,
+.admin-icon-button:focus-visible { outline: 3px solid #ff9097; outline-offset: 3px; }
+.admin-form-error { line-height: 1.6; }
+.admin-upload-zone { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) {
+  .admin-shell *, .admin-shell *::before, .admin-shell *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

@@ -235,3 +235,15 @@
   .crm-mobile-detail-head span { font-size: 10px; }
   .crm-footer { font-size: 9px; }
 }
+
+/* Consistent focus and touch feedback for the customer workspace */
+.crm-lead-row:focus-visible { position: relative; z-index: 1; outline-offset: -3px; }
+.crm-contact-actions a { min-height: 54px; }
+.crm-mobile-detail-head button { min-height: 44px; }
+.crm-search-submit, .crm-pagination button, .crm-refresh { min-height: 40px; }
+.crm-control-field select, .crm-control-field input, .crm-notes-section textarea { border-radius: 2px; }
+.crm-detail-panel:focus { outline: none; }
+.crm-gate-card a:focus-visible { outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .crm-shell *, .crm-shell *::before, .crm-shell *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

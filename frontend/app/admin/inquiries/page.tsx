@@ -171,6 +171,15 @@ export default function AdminInquiriesPage() {
   }
 
   useEffect(() => {
+    if (!mobileDetailOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileDetailOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mobileDetailOpen]);
+
+  useEffect(() => {
     let active = true;
     fetch(API_BASE + "/api/admin/auth/session", {
       credentials: "include",
@@ -238,12 +247,12 @@ export default function AdminInquiriesPage() {
   }
 
   if (authState === "checking") {
-    return <main className="crm-gate"><div className="crm-gate-card"><span className="crm-wordmark">AN<span>.</span></span><p>SECURE CUSTOMER WORKSPACE</p><h1>Preparing your inbox…</h1></div></main>;
+    return <main id="main-content" className="crm-gate"><div className="crm-gate-card"><span className="crm-wordmark">AN<span>.</span></span><p>SECURE CUSTOMER WORKSPACE</p><h1>Preparing your inbox…</h1></div></main>;
   }
 
   if (authState === "unconfigured") {
     return (
-      <main className="crm-gate">
+      <main id="main-content" className="crm-gate">
         <div className="crm-gate-card">
           <span className="crm-wordmark">AN<span>.</span></span>
           <p>SECURE CUSTOMER WORKSPACE</p>
@@ -257,7 +266,7 @@ export default function AdminInquiriesPage() {
 
   if (authState === "logged-out") {
     return (
-      <main className="crm-gate">
+      <main id="main-content" className="crm-gate">
         <div className="crm-gate-card">
           <span className="crm-wordmark">AN<span>.</span></span>
           <p>PRIVATE SALES WORKSPACE</p>
@@ -276,7 +285,7 @@ export default function AdminInquiriesPage() {
         <a className="crm-brand" href="/"><span>AN<span>.</span></span><small>AUTONATION RWANDA</small></a>
         <div className="crm-side-label">WORKSPACE</div>
         <a className="crm-side-link" href="/admin"><span>▦</span> Vehicle inventory <b>01</b></a>
-        <a className="crm-side-link is-active" href="/admin/inquiries"><span>✉</span> Customer enquiries <b>02</b></a>
+        <a className="crm-side-link is-active" href="/admin/inquiries" aria-current="page"><span>✉</span> Customer enquiries <b>02</b></a>
         <div className="crm-sidebar-footer">
           <div className="crm-user-chip"><span>{initials(adminEmail)}</span><div><strong>Administrator</strong><small>{adminEmail}</small></div></div>
           <a href="/admin">Back to control centre <span>↗</span></a>
@@ -289,7 +298,7 @@ export default function AdminInquiriesPage() {
           <a href="/" target="_blank" rel="noreferrer">Open website <span>↗</span></a>
         </header>
 
-        <div className="crm-content">
+        <div id="main-content" tabIndex={-1} className="crm-content">
           <div className="crm-page-heading">
             <div>
               <span className="crm-kicker">CUSTOMER RELATIONSHIPS · RWANDA</span>
@@ -349,6 +358,7 @@ export default function AdminInquiriesPage() {
                     key={inquiry.id}
                     type="button"
                     className={"crm-lead-row" + (selected?.id === inquiry.id ? " is-selected" : "")}
+                    aria-pressed={selected?.id === inquiry.id}
                     onClick={() => void loadDetail(inquiry.id)}
                   >
                     <span className="crm-avatar">{initials(inquiry.full_name)}</span>

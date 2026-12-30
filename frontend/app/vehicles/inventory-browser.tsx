@@ -218,21 +218,35 @@ export function InventoryBrowser({ initialVehicles, initialCount }: Props) {
         </div>
 
         <div className="inventory-toolbar">
-          <label className="inventory-search">
-            <span aria-hidden="true">⌕</span>
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => updateFilter(setSearch, event.target.value)}
-              placeholder="Search make, model or keyword"
-              aria-label="Search vehicles by make or model"
-            />
-            <kbd>SEARCH</kbd>
-          </label>
+          <div className="inventory-search-wrap">
+            <label className="inventory-search" htmlFor="vehicle-search">
+              <span aria-hidden="true">⌕</span>
+              <input
+                id="vehicle-search"
+                type="search"
+                value={search}
+                onChange={(event) => updateFilter(setSearch, event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape" && search) {
+                    event.preventDefault();
+                    updateFilter(setSearch, "");
+                  }
+                }}
+                placeholder="Search make, model or keyword"
+                aria-label="Search vehicles by make or model"
+                aria-controls="vehicle-results"
+              />
+              <kbd>SEARCH</kbd>
+            </label>
+            {search && (
+              <button type="button" className="inventory-search-clear" onClick={() => updateFilter(setSearch, "")} aria-label="Clear vehicle search">×</button>
+            )}
+          </div>
 
           <button
             type="button"
             className={"inventory-filter-toggle" + (filtersOpen ? " is-open" : "")}
+            aria-controls="inventory-filter-options"
             aria-expanded={filtersOpen}
             onClick={() => setFiltersOpen((open) => !open)}
           >
@@ -272,8 +286,7 @@ export function InventoryBrowser({ initialVehicles, initialCount }: Props) {
           </div>
         </div>
 
-        {filtersOpen && (
-          <div className="inventory-filter-panel">
+        <div id="inventory-filter-options" className="inventory-filter-panel" hidden={!filtersOpen}>
             <label>
               <span>Make</span>
               <select value={make} onChange={(event) => updateFilter(setMake, event.target.value)}>
@@ -304,9 +317,8 @@ export function InventoryBrowser({ initialVehicles, initialCount }: Props) {
             </label>
             <button type="button" className="inventory-clear-button" onClick={clearFilters}>Clear all filters</button>
           </div>
-        )}
 
-        <div className="inventory-results-line" aria-live="polite">
+        <div className="inventory-results-line" aria-live="polite" aria-atomic="true">
           <p>
             {isLoading ? "Updating the collection…" : "Showing " + vehicles.length + " of " + count + " " + (count === 1 ? "vehicle" : "vehicles")}
           </p>
@@ -316,11 +328,11 @@ export function InventoryBrowser({ initialVehicles, initialCount }: Props) {
         {error && <div className="inventory-error" role="status">{error} Your current results are still available.</div>}
 
         {vehicles.length > 0 ? (
-          <div className={"inventory-grid" + (isLoading ? " is-refreshing" : "")}>
+          <div id="vehicle-results" className={"inventory-grid" + (isLoading ? " is-refreshing" : "")} aria-busy={isLoading}>
             {vehicles.map((vehicle, index) => <VehicleInventoryCard key={vehicle.id} vehicle={vehicle} index={index} />)}
           </div>
         ) : (
-          <div className="inventory-empty">
+          <div id="vehicle-results" className="inventory-empty" aria-live="polite">
             <span aria-hidden="true">⌕</span>
             <h3>No vehicles match those filters.</h3>
             <p>Try another search or clear your filters to see the full collection.</p>

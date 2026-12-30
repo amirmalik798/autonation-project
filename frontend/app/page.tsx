@@ -52,7 +52,7 @@ export default async function HomePage() {
     <main id="home">
       <SiteHeader />
 
-      <section className="hero-section">
+      <section id="main-content" tabIndex={-1} className="hero-section">
         <div className="hero-backdrop" />
         <div className="container hero-content">
           <div className="eyebrow hero-eyebrow"><span /> YOUR JOURNEY. OUR DRIVE.</div>
