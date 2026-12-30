@@ -952,3 +952,17 @@
  .inventory-sort { grid-column:1 / -1; } .inventory-card-footer { align-items:center; flex-direction:row; }
  .inventory-card-footer > a { width:auto; }
 }
+
+
+/* Additional catalogue text contrast and small-label readability. */
+.vehicles-breadcrumbs { color: #d3dce7; font-size: 14px; line-height: 1.6; }
+.vehicles-hero-foot, .inventory-hero-foot { color: #e2e9f1; font-size: 12px; line-height: 1.6; }
+.inventory-search input { color: #f7f9fc; font-size: 16px; }
+.inventory-search input::placeholder { color: #aebccc; opacity: 1; }
+.inventory-search kbd { color: #c2cedb; font-size: 12px; }
+.inventory-category-row > span, .inventory-price > span { color: #bdcad8; font-size: 12px; line-height: 1.5; }
+.inventory-filter-panel label > span { color: #d4dee8; font-size: 14px; line-height: 1.5; }
+.inventory-filter-panel select { color: #f5f7fa; font-size: 15px; }
+.inventory-badge { font-size: 12px; line-height: 1.45; }
+.inventory-empty p { color: #c5d0dc; font-size: 15px; line-height: 1.7; }
+.inventory-load-more > span, .inventory-demo-note { color: #c5d0dc; font-size: 13px; line-height: 1.65; }
