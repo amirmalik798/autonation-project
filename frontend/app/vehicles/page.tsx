@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "../components/site-header";
-import { BrandMark } from "../components/brand-mark";
+import { SiteFooter } from "../components/site-footer";
 import { InventoryBrowser } from "./inventory-browser";
 import { getInventoryVehicles } from "../lib/data";
 import "./vehicles.css";
@@ -43,27 +43,16 @@ export default async function VehiclesPage() {
 
       <InventoryBrowser initialVehicles={inventory.vehicles} initialCount={inventory.count} />
 
-      <section className="vehicles-assistance">
+      <section className="vehicles-assistance" aria-labelledby="vehicles-assistance-title">
         <div className="container vehicles-assistance-inner">
           <div>
-            <h2>Need help choosing?</h2>
+            <h2 id="vehicles-assistance-title">Need help choosing?</h2>
           </div>
           <a className="button button-primary" href="/#contact">Talk to our team <span aria-hidden="true">↗</span></a>
         </div>
       </section>
 
-      <footer className="site-footer">
-        <div className="container footer-main">
-          <div className="footer-brand-block">
-            <BrandMark />
-            
-          </div>
-          <div className="footer-column"><b>EXPLORE</b><a href="/">Home</a><a href="/vehicles">Vehicles</a><a href="/#services">Services</a></div>
-          <div className="footer-column"><b>DISCOVER</b><a href="/#financing">Financing</a><a href="/#about">About us</a><a href="/#contact">Contact</a></div>
-          <div className="footer-column footer-location"><b>FIND US</b><span>Kigali, Rwanda</span></div>
-        </div>
-        <div className="container footer-bottom"><span>© {new Date().getFullYear()} AutoNation Rwanda. All rights reserved.</span></div>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }

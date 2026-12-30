@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BrandMark } from "../../components/brand-mark";
 import { SiteHeader } from "../../components/site-header";
+import { SiteFooter } from "../../components/site-footer";
 import { VehicleGallery } from "./vehicle-gallery";
 import { getInventoryVehicles, getVehicleBySlug, type Vehicle } from "../../lib/data";
 import "./vehicle-detail.css";
@@ -154,7 +154,7 @@ export default async function VehicleDetailsPage({ params }: PageProps) {
             </section>
 
             <section className="vehicle-detail-overview">
-              <h2>Vehicle overview</h2>
+              <h2 id="vehicle-overview-title">Vehicle overview</h2>
               <p>
                 {vehicle.description ||
                   "Contact our team to confirm condition, history and availability."}
@@ -230,18 +230,7 @@ export default async function VehicleDetailsPage({ params }: PageProps) {
         </section>
       )}
 
-      <footer className="site-footer">
-        <div className="container footer-main">
-          <div className="footer-brand-block">
-            <BrandMark />
-            
-          </div>
-          <div className="footer-column"><b>EXPLORE</b><a href="/">Home</a><a href="/vehicles">Vehicles</a><a href="/#services">Services</a></div>
-          <div className="footer-column"><b>DISCOVER</b><a href="/#financing">Financing</a><a href="/#about">About us</a><a href="/#contact">Contact</a></div>
-          <div className="footer-column footer-location"><b>FIND US</b><span>Kigali, Rwanda</span></div>
-        </div>
-        <div className="container footer-bottom"><span>© {new Date().getFullYear()} AutoNation Rwanda. All rights reserved.</span></div>
-      </footer>
+      <SiteFooter />
 
       <div className="vehicle-detail-mobile-cta">
         <div><span>PRICE</span><strong>{formatPrice(vehicle)}</strong></div>

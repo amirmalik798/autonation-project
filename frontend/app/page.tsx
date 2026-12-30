@@ -1,5 +1,5 @@
 import { SiteHeader } from "./components/site-header";
-import { BrandMark } from "./components/brand-mark";
+import { SiteFooter } from "./components/site-footer";
 import { VehicleCard } from "./components/vehicle-card";
 import { InquiryForm } from "./components/inquiry-form";
 import { getFeaturedVehicles } from "./lib/data";
@@ -67,21 +67,21 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="section vehicles-section" id="vehicles">
+      <section className="section vehicles-section" id="vehicles" aria-labelledby="featured-vehicles-title">
         <div className="container">
           <div className="section-heading heading-row">
             <div>
               <div className="eyebrow"><span /> FIND YOUR NEXT DRIVE</div>
-              <h2>Made for the road <em>ahead.</em></h2>
+              <h2 id="featured-vehicles-title">Made for the road <em>ahead.</em></h2>
               <p className="section-lead">Browse selected vehicles and enquire with our team.</p>
             </div>
-            <a href="#contact" className="text-link desktop-only">Ask about availability <span>↗</span></a>
+            <a href="/vehicles" className="text-link desktop-only">View all vehicles <span>↗</span></a>
           </div>
           <div className="vehicle-grid">
             {vehicles.slice(0, 3).map((vehicle) => <VehicleCard key={vehicle.id} vehicle={vehicle} />)}
           </div>
           <div className="vehicle-note"><span className="note-dot" /> Sample listings are illustrative; availability is not confirmed.</div>
-          <div className="mobile-link-wrap"><a href="#contact" className="text-link">Ask about availability <span>↗</span></a></div>
+          <div className="mobile-link-wrap"><a href="/vehicles" className="text-link">Browse all vehicles <span>↗</span></a></div>
         </div>
       </section>
 
@@ -157,18 +157,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <footer className="site-footer">
-        <div className="container footer-main">
-          <div className="footer-brand-block">
-            <BrandMark />
-            
-          </div>
-          <div className="footer-column"><b>EXPLORE</b><a href="#home">Home</a><a href="#vehicles">Vehicles</a><a href="#services">Services</a></div>
-          <div className="footer-column"><b>DISCOVER</b><a href="#financing">Financing</a><a href="#about">About us</a><a href="#contact">Contact</a></div>
-          <div className="footer-column footer-location"><b>FIND US</b><span>Kigali, Rwanda</span></div>
-        </div>
-        <div className="container footer-bottom"><span>© {new Date().getFullYear()} AutoNation Rwanda. All rights reserved.</span></div>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }
