@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import "./inquiries.css";
 
 type Inquiry = {
@@ -111,6 +111,8 @@ export default function AdminInquiriesPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
+  const inquiryRequestRef = useRef(0);
+  const appliedInquiryFiltersRef = useRef({ search: "", status: "all", priority: "all" });
 
   async function loadInquiries(
     nextPage = page,
@@ -118,6 +120,7 @@ export default function AdminInquiriesPage() {
     status = statusFilter,
     priority = priorityFilter,
   ) {
+    const requestId = ++inquiryRequestRef.current;
     setLoading(true);
     setError("");
     const params = new URLSearchParams({ page: String(nextPage) });
@@ -131,6 +134,7 @@ export default function AdminInquiriesPage() {
         cache: "no-store",
       });
       const result = (await response.json()) as ApiResult;
+      if (requestId !== inquiryRequestRef.current) return;
       if (!response.ok) throw new Error(result.message || "Unable to load customer enquiries.");
       const rows = result.inquiries || [];
       setInquiries(rows);
@@ -140,14 +144,33 @@ export default function AdminInquiriesPage() {
       setStats(result.stats || EMPTY_STATS);
       if (selected) {
         const updatedSelected = rows.find((item) => item.id === selected.id);
-        if (updatedSelected) setSelected(updatedSelected);
+        if (updatedSelected) {
+          setSelected(updatedSelected);
+        } else {
+          setSelected(null);
+          setActivities([]);
+          setMobileDetailOpen(false);
+        }
       }
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Unable to load customer enquiries.");
+      if (requestId === inquiryRequestRef.current) {
+        setError(caught instanceof Error ? caught.message : "Unable to load customer enquiries.");
+      }
     } finally {
-      setLoading(false);
+      if (requestId === inquiryRequestRef.current) setLoading(false);
     }
   }
+
+  useEffect(() => {
+    if (authState !== "logged-in") return;
+    const previous = appliedInquiryFiltersRef.current;
+    if (previous.search === search && previous.status === statusFilter && previous.priority === priorityFilter) return;
+    appliedInquiryFiltersRef.current = { search, status: statusFilter, priority: priorityFilter };
+    const timeout = window.setTimeout(() => {
+      void loadInquiries(1, search, statusFilter, priorityFilter);
+    }, 350);
+    return () => window.clearTimeout(timeout);
+  }, [search, statusFilter, priorityFilter, authState]);
 
   async function loadDetail(id: string) {
     setDetailLoading(true);
@@ -238,12 +261,10 @@ export default function AdminInquiriesPage() {
 
   function applyStatus(status: string) {
     setStatusFilter(status);
-    void loadInquiries(1, search, status, priorityFilter);
   }
 
   function applyPriority(priority: string) {
     setPriorityFilter(priority);
-    void loadInquiries(1, search, statusFilter, priority);
   }
 
   if (authState === "checking") {
@@ -314,11 +335,11 @@ export default function AdminInquiriesPage() {
               </div>
 
               <form className="crm-search-row" onSubmit={(event) => { event.preventDefault(); void loadInquiries(1, search, statusFilter, priorityFilter); }}>
-                <label className="crm-search-box"><span>⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search name, email, phone or message" aria-label="Search enquiries"/></label>
+                <label className="crm-search-box"><span>⌕</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search name, email, phone or message" aria-label="Search customer enquiries" autoComplete="off"/><small className="crm-live-search-hint">LIVE</small></label>
                 <select value={priorityFilter} onChange={(event) => applyPriority(event.target.value)} aria-label="Filter by priority">
                   <option value="all">All priorities</option><option value="urgent">Urgent</option><option value="high">High</option><option value="normal">Normal</option><option value="low">Low</option>
                 </select>
-                <button className="crm-search-submit" type="submit">Search</button>
+                <button className="crm-search-submit" type="submit">Search now</button>
               </form>
 
               <div className="crm-filter-tabs" role="group" aria-label="Filter by enquiry status">
