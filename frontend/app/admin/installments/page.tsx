@@ -526,6 +526,7 @@ export default function AdminInstallmentsPage() {
                         <div><strong>{formatMoney(payment.amount, payment.currency)}</strong><small>{dateLabel(payment.paid_on)} · {methodLabel(payment.method)}</small></div>
                         <span className={payment.payment_type === "down_payment" ? "is-down-payment" : ""}>{payment.payment_type === "down_payment" ? "DOWN PAYMENT" : "PAYMENT"}</span>
                         {payment.reference && <small>Reference: {payment.reference}</small>}
+                        {payment.allocations.length > 0 && <small>Applied to installments: {payment.allocations.map((item) => "#" + item.installment_number).join(", ")}</small>}
                         {payment.notes && <p>{payment.notes}</p>}
                         <small>Recorded by {payment.recorded_by}</small>
                       </article>
