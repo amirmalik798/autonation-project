@@ -291,3 +291,13 @@
 }
 
 .admin-navigation-toggle:disabled { opacity: .35; cursor: not-allowed; box-shadow: none; }
+
+
+/* Navigation contrast and type scale shared by all admin workspaces. */
+.admin-navigation-sidebar { color: #f4f7fb; }
+.admin-navigation-brand > small { color: #d3dce7; font-size: 11px; line-height: 1.5; }
+.admin-navigation-section-label { color: #b6c3d2; font-size: 12px; }
+.admin-navigation-link { color: #d0dbe6; font-size: 14px; line-height: 1.45; }
+.admin-navigation-link small { color: #c0ccda; font-size: 12px; }
+.admin-navigation-footer { color: #c3cfdd; }
+.admin-navigation-footer small { color: #bac7d5; font-size: 12px; }
