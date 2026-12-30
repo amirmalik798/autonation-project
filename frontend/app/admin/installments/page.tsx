@@ -207,7 +207,7 @@ function statusLabel(status: InstallmentStatus) {
 
 function moneyToCents(value: string | number | null | undefined): bigint | null {
   const raw = value == null ? "" : String(value).trim();
-  const match = /^(\\d+)(?:\\.(\\d{1,2}))?$/.exec(raw);
+  const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(raw);
   if (!match) return null;
   try {
     const whole = BigInt(match[1]);
