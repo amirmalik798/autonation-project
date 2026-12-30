@@ -1,4 +1,4 @@
-# AutoNation Rwanda — Phase 1
+# AutoNation Rwanda — Web Platform
 
 A mobile-first automotive company website with **separate Next.js frontend and backend applications**, PostgreSQL, and Docker Compose.
 
@@ -77,7 +77,7 @@ docker compose down -v
 For an existing database created before vehicle administration was added, apply the migration once. Do not delete the PostgreSQL volume.
 
 ```powershell
-Get-Content .\\database\\init\\002_vehicle_admin_gallery.sql -Raw | docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+Get-Content .\database\init\002_vehicle_admin_gallery.sql -Raw | docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 ```
 
 This adds the vehicle gallery table and richer specifications, then registers each existing cover photo as its first gallery image. Fresh databases run the migration automatically during initial setup.
@@ -112,7 +112,7 @@ INTERNAL_API_URL=http://localhost:3002
 NEXT_PUBLIC_API_BASE_URL=http://localhost:3002
 ```
 
-Initialize the database by executing `database/init/001_schema.sql` against the `autonation` database. Then, in two terminals:
+Initialize the database by executing `database/init/001_schema.sql` and then `database/init/002_vehicle_admin_gallery.sql` against the `autonation` database. Then, in two terminals:
 
 ```powershell
 cd backend
