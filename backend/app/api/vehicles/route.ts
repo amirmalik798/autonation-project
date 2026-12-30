@@ -99,25 +99,28 @@ export async function GET(request: NextRequest) {
     const pageSize = readInteger(params.get("limit"), 1, 48) || 12;
     const offset = (page - 1) * pageSize;
 
+    const includeFacets = params.get("includeFacets") === "true";
     const [countResult, facetsResult] = await Promise.all([
       query<{ count: string }>(
         "SELECT COUNT(*)::text AS count FROM vehicles WHERE " + conditions.join(" AND "),
         values,
       ),
-      query<{
-        makes: string[];
-        body_types: string[];
-        transmissions: string[];
-        fuel_types: string[];
-        years: number[];
-      }>(
-        "SELECT " +
-        "ARRAY(SELECT DISTINCT BTRIM(make) FROM vehicles WHERE status='available' AND NULLIF(BTRIM(make), '') IS NOT NULL ORDER BY 1) AS makes, " +
-        "ARRAY(SELECT DISTINCT BTRIM(body_type) FROM vehicles WHERE status='available' AND NULLIF(BTRIM(body_type), '') IS NOT NULL ORDER BY 1) AS body_types, " +
-        "ARRAY(SELECT DISTINCT BTRIM(transmission) FROM vehicles WHERE status='available' AND NULLIF(BTRIM(transmission), '') IS NOT NULL ORDER BY 1) AS transmissions, " +
-        "ARRAY(SELECT DISTINCT BTRIM(fuel_type) FROM vehicles WHERE status='available' AND NULLIF(BTRIM(fuel_type), '') IS NOT NULL ORDER BY 1) AS fuel_types, " +
-        "ARRAY(SELECT DISTINCT model_year FROM vehicles WHERE status='available' ORDER BY 1 DESC) AS years",
-      ),
+      includeFacets
+        ? query<{
+            makes: string[];
+            body_types: string[];
+            transmissions: string[];
+            fuel_types: string[];
+            years: number[];
+          }>(
+            "SELECT " +
+            "ARRAY(SELECT DISTINCT BTRIM(make) FROM vehicles WHERE status='available' AND NULLIF(BTRIM(make), '') IS NOT NULL ORDER BY 1) AS makes, " +
+            "ARRAY(SELECT DISTINCT BTRIM(body_type) FROM vehicles WHERE status='available' AND NULLIF(BTRIM(body_type), '') IS NOT NULL ORDER BY 1) AS body_types, " +
+            "ARRAY(SELECT DISTINCT BTRIM(transmission) FROM vehicles WHERE status='available' AND NULLIF(BTRIM(transmission), '') IS NOT NULL ORDER BY 1) AS transmissions, " +
+            "ARRAY(SELECT DISTINCT BTRIM(fuel_type) FROM vehicles WHERE status='available' AND NULLIF(BTRIM(fuel_type), '') IS NOT NULL ORDER BY 1) AS fuel_types, " +
+            "ARRAY(SELECT DISTINCT model_year FROM vehicles WHERE status='available' ORDER BY 1 DESC) AS years",
+          )
+        : Promise.resolve(null),
     ]);
     const count = Number(countResult.rows[0]?.count || 0);
     const totalPages = Math.max(1, Math.ceil(count / pageSize));
@@ -140,13 +143,13 @@ export async function GET(request: NextRequest) {
       page: currentPage,
       pageSize,
       totalPages,
-      facets: {
+      facets: facetsResult ? {
         makes: facetsResult.rows[0]?.makes || [],
         bodyTypes: facetsResult.rows[0]?.body_types || [],
         transmissions: facetsResult.rows[0]?.transmissions || [],
         fuelTypes: facetsResult.rows[0]?.fuel_types || [],
         years: facetsResult.rows[0]?.years || [],
-      },
+      } : undefined,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown database error";
