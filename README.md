@@ -133,7 +133,7 @@ INTERNAL_API_URL=http://localhost:3002
 NEXT_PUBLIC_API_BASE_URL=http://localhost:3002
 ```
 
-Initialize the database by executing `database/init/001_schema.sql` and then `database/init/002_vehicle_admin_gallery.sql` against the `autonation` database. Then, in two terminals:
+Initialize the database by executing **all** SQL files in `database/init` against the `autonation` database in filename order: `001_schema.sql`, `002_vehicle_admin_gallery.sql`, `003_inquiry_management.sql`, `004_vehicle_identifier.sql`, and `005_vehicle_sales.sql`. Use `psql -v ON_ERROR_STOP=1` for each file so a failed statement stops the migration instead of being silently skipped. Then, in two terminals:
 
 ```powershell
 cd backend
