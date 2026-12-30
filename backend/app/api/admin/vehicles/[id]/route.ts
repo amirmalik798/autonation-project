@@ -223,6 +223,35 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
     const client = await getPool().connect();
     try {
       await client.query("BEGIN");
+      const protection = await client.query<{
+        status: string;
+        has_sale_record: boolean;
+        has_installments: boolean;
+        has_installment_payments: boolean;
+      }>(
+        "SELECT v.status, (s.vehicle_id IS NOT NULL) AS has_sale_record, " +
+        "EXISTS (SELECT 1 FROM vehicle_sale_installments i WHERE i.vehicle_id = v.id) AS has_installments, " +
+        "EXISTS (SELECT 1 FROM vehicle_sale_payments p WHERE p.vehicle_id = v.id) AS has_installment_payments " +
+        "FROM vehicles v LEFT JOIN vehicle_sales s ON s.vehicle_id = v.id " +
+        "WHERE v.id=$1 FOR UPDATE OF v",
+        [id],
+      );
+      if (!protection.rowCount) {
+        await client.query("ROLLBACK");
+        return jsonResponse(request, { message: "Vehicle not found." }, 404);
+      }
+      const record = protection.rows[0];
+      if (
+        record.status === "sold" ||
+        record.has_sale_record ||
+        record.has_installments ||
+        record.has_installment_payments
+      ) {
+        await client.query("ROLLBACK");
+        return jsonResponse(request, {
+          message: "This vehicle cannot be deleted because it has already been sold or has an installment plan or payment history. Keep the vehicle and its sales records intact.",
+        }, 409);
+      }
       const images = await client.query("SELECT image_url FROM vehicle_images WHERE vehicle_id=$1", [id]);
       const sale = await client.query("SELECT agreement_file_name FROM vehicle_sales WHERE vehicle_id=$1", [id]);
       const agreementFilename = sale.rows[0]?.agreement_file_name ? String(sale.rows[0].agreement_file_name) : null;
