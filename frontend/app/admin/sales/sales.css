@@ -483,3 +483,14 @@
   background: rgba(169,112,42,.11);
   color: #f4c889;
 }
+
+
+/* Sales workspace readability refinements. */
+.sales-page-heading p { color: #cbd5e0; font-size: 15px; line-height: 1.7; }
+.sales-heading-meta { color: #c5d0dd; font-size: 12px; line-height: 1.5; }
+.sales-date-filter-controls > label > span { color: #d0dbe6; font-size: 13px; line-height: 1.5; }
+.sales-date-filter-controls input { color: #f5f7fa; font-size: 15px; line-height: 1.5; }
+.sales-date-filter-controls input::placeholder { color: #a9b8c9; opacity: 1; }
+.sales-date-filter-actions button { font-size: 13px; }
+.sales-date-filter-error, .sales-date-filter-summary { font-size: 12px; line-height: 1.6; }
+.sales-row-tags i { font-size: 11px; }
