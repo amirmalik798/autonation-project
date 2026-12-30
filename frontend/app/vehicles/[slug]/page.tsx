@@ -88,7 +88,10 @@ export default async function VehicleDetailsPage({ params }: PageProps) {
     .slice(0, 3);
 
   const vehicleName = vehicle.model_year + " " + vehicle.make + " " + vehicle.model;
-  const enquiryHref = "/?vehicle=" + encodeURIComponent(vehicleName) + "#contact";
+  const encodedVehicleName = encodeURIComponent(vehicleName);
+  const enquiryHref = "/?vehicle=" + encodedVehicleName + "#contact";
+  const testDriveHref = "/?vehicle=" + encodedVehicleName + "&interest=" +
+    encodeURIComponent("Book a test drive") + "#contact";
   const isSample = Boolean(vehicle.is_demo);
 
   return (
@@ -194,7 +197,7 @@ export default async function VehicleDetailsPage({ params }: PageProps) {
               <a className="button button-primary" href={enquiryHref}>
                 Enquire about this vehicle <span aria-hidden="true">↗</span>
               </a>
-              <a className="vehicle-detail-secondary-action" href={enquiryHref}>
+              <a className="vehicle-detail-secondary-action" href={testDriveHref}>
                 Request a test drive <span aria-hidden="true">↗</span>
               </a>
             </div>

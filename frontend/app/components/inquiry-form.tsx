@@ -10,13 +10,23 @@ export function InquiryForm() {
   const [status, setStatus] = useState<FormStatus>(null);
 
   useEffect(() => {
-    const selectedVehicle = new URLSearchParams(window.location.search).get("vehicle");
-    if (!selectedVehicle) return;
+    const searchParams = new URLSearchParams(window.location.search);
+    const selectedVehicle = searchParams.get("vehicle");
+    const selectedInterest = searchParams.get("interest");
 
-    const messageField = formRef.current?.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
-    if (messageField && !messageField.value.trim()) {
-      messageField.value = "I am interested in the " + selectedVehicle +
-        ". Please share its availability, price and further details.";
+    if (selectedVehicle) {
+      const messageField = formRef.current?.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
+      if (messageField && !messageField.value.trim()) {
+        messageField.value = "I am interested in the " + selectedVehicle +
+          ". Please share its availability, price and further details.";
+      }
+    }
+
+    if (selectedInterest) {
+      const interestField = formRef.current?.querySelector<HTMLSelectElement>('select[name="interest"]');
+      const isAllowed = interestField && Array.from(interestField.options)
+        .some((option) => option.value === selectedInterest || option.text === selectedInterest);
+      if (interestField && isAllowed) interestField.value = selectedInterest;
     }
   }, []);
 
