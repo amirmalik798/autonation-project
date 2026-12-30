@@ -41,6 +41,12 @@ type StatsRow = QueryResultRow & {
   agreements_on_file: string;
 };
 
+function isValidDateOnly(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + "T00:00:00.000Z");
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
 export async function GET(request: NextRequest) {
   if (!readAdminSession(request)) {
     return jsonResponse(request, { message: "Admin authentication required." }, 401);
@@ -48,11 +54,33 @@ export async function GET(request: NextRequest) {
 
   try {
     const search = (request.nextUrl.searchParams.get("q") || "").trim().slice(0, 100);
+    const rawFromDate = (request.nextUrl.searchParams.get("from") || "").trim();
+    const rawToDate = (request.nextUrl.searchParams.get("to") || "").trim();
+    if ((rawFromDate && !isValidDateOnly(rawFromDate)) || (rawToDate && !isValidDateOnly(rawToDate))) {
+      return jsonResponse(request, { message: "Use valid dates in YYYY-MM-DD format." }, 400);
+    }
+    if (rawFromDate && rawToDate && rawFromDate > rawToDate) {
+      return jsonResponse(request, { message: "The start date must be on or before the end date." }, 400);
+    }
+
     const requestedPage = Number(request.nextUrl.searchParams.get("page") || 1);
     const page = Number.isInteger(requestedPage) ? Math.max(1, requestedPage) : 1;
     const pageSize = 25;
     const values: unknown[] = [];
     const where: string[] = [];
+    const dateValues: unknown[] = [];
+    const dateWhere: string[] = [];
+
+    if (rawFromDate) {
+      dateValues.push(rawFromDate);
+      dateWhere.push("s.sale_date >= $" + dateValues.length + "::date");
+    }
+    if (rawToDate) {
+      dateValues.push(rawToDate);
+      dateWhere.push("s.sale_date <= $" + dateValues.length + "::date");
+    }
+    values.push(...dateValues);
+    where.push(...dateWhere);
 
     if (search) {
       values.push("%" + search + "%");
@@ -70,6 +98,7 @@ export async function GET(request: NextRequest) {
 
     const from = "FROM vehicle_sales s INNER JOIN vehicles v ON v.id = s.vehicle_id ";
     const filter = where.length ? "WHERE " + where.join(" AND ") + " " : "";
+    const dateFilter = dateWhere.length ? "WHERE " + dateWhere.join(" AND ") + " " : "";
 
     const [countResult, statsResult, revenueResult] = await Promise.all([
       query<{ count: string }>(
@@ -80,12 +109,13 @@ export async function GET(request: NextRequest) {
         "SELECT COUNT(*)::text AS total, " +
         "COUNT(*) FILTER (WHERE sale_date >= date_trunc('month', CURRENT_DATE)::date)::text AS this_month, " +
         "COUNT(*) FILTER (WHERE sale_date = CURRENT_DATE)::text AS today, " +
-        "COUNT(*) FILTER (WHERE agreement_file_name IS NOT NULL)::text AS agreements_on_file " +
-        "FROM vehicle_sales",
+        "COUNT(*) FILTER (WHERE s.agreement_file_name IS NOT NULL)::text AS agreements_on_file " +
+        "FROM vehicle_sales s " + dateFilter,
       ),
       query<RevenueRow>(
-        "SELECT sale_price_currency AS currency, SUM(sale_price_amount)::text AS amount " +
-        "FROM vehicle_sales GROUP BY sale_price_currency ORDER BY sale_price_currency",
+        "SELECT s.sale_price_currency AS currency, SUM(s.sale_price_amount)::text AS amount " +
+        "FROM vehicle_sales s " + dateFilter +
+        "GROUP BY s.sale_price_currency ORDER BY s.sale_price_currency",
       ),
     ]);
 
