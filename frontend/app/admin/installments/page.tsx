@@ -399,7 +399,7 @@ export default function AdminInstallmentsPage() {
           <div className="crm-page-heading installments-page-heading">
             <div>
               <h1>Installment tracking</h1>
-              <p>Monitor financed vehicle sales, record payments and keep overdue balances visible.</p>
+              <p>See what is due, check remaining balances and record customer payments.</p>
             </div>
             <span className="installments-as-of">STATUS AS OF {dateLabel(asOfDate || todayInKigali())}</span>
           </div>
@@ -432,7 +432,7 @@ export default function AdminInstallmentsPage() {
           <div className="crm-workspace installments-workspace">
             <section className="crm-inbox-panel installments-inbox">
               <div className="crm-panel-heading">
-                <div><h2>Repayment schedule <b>{total.toLocaleString("en-RW")}</b></h2></div>
+                <div><h2>Payments <b>{total.toLocaleString("en-RW")}</b></h2></div>
                 <button className="crm-refresh" type="button" onClick={() => void loadInstallments()} disabled={loading}>↻ <span>Refresh</span></button>
               </div>
 
@@ -496,8 +496,8 @@ export default function AdminInstallmentsPage() {
               ) : (
                 <>
                   <div className="crm-detail-heading">
-                    <div><span className="crm-kicker">FINANCED VEHICLE SALE</span><span className="crm-detail-reference">PLAN · {detail.plan.vehicle_id.slice(0, 8).toUpperCase()}</span></div>
-                    <a className="installment-sales-link" href="/admin/sales">Sales ledger ↗</a>
+                    <div><span className="crm-kicker">PAYMENT PLAN</span></div>
+                    <a className="installment-sales-link" href="/admin/sales">Sale record ↗</a>
                   </div>
 
                   <div className="installment-buyer-card">
