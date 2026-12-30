@@ -197,20 +197,39 @@ function collectPdf(build: (doc: PdfDoc) => void) {
 
 function drawFooters(doc: PdfDoc) {
   const pages = doc.bufferedPageRange();
+
   for (let index = pages.start; index < pages.start + pages.count; index += 1) {
     doc.switchToPage(index);
+
+    // Footer text intentionally sits in the page's bottom margin. Temporarily
+    // remove PDFKit's text-flow margins while drawing it; otherwise its line
+    // wrapper can treat the footer as overflow and automatically append a
+    // blank page to the document.
+    const originalMargins = doc.page.margins;
+    doc.page.margins = { top: 0, right: 0, bottom: 0, left: 0 };
+
     const y = doc.page.height - 34;
     doc.save();
-    doc.moveTo(44, y - 9).lineTo(doc.page.width - 44, y - 9)
-      .lineWidth(0.65).strokeColor(COLORS.line).stroke();
-    doc.font("Helvetica-Bold").fontSize(7).fillColor(COLORS.navy)
-      .text("AUTONATION RWANDA", 44, y, { lineBreak: false });
-    doc.font("Helvetica").fontSize(7).fillColor(COLORS.muted)
-      .text("PRIVATE TRANSACTION DOCUMENT", 142, y, { lineBreak: false });
-    doc.text("Page " + (index + 1) + " of " + pages.count, doc.page.width - 115, y, {
-      width: 71, align: "right", lineBreak: false,
-    });
-    doc.restore();
+    try {
+      doc.moveTo(44, y - 9).lineTo(doc.page.width - 44, y - 9)
+        .lineWidth(0.65).strokeColor(COLORS.line).stroke();
+      doc.font("Helvetica-Bold").fontSize(7).fillColor(COLORS.navy)
+        .text("AUTONATION RWANDA", 44, y, { lineBreak: false });
+      doc.font("Helvetica").fontSize(7).fillColor(COLORS.muted)
+        .text("PRIVATE TRANSACTION DOCUMENT", 142, y, { lineBreak: false });
+      doc.text("Page " + (index + 1) + " of " + pages.count, doc.page.width - 115, y, {
+        width: 71, align: "right", lineBreak: false,
+      });
+    } finally {
+      doc.restore();
+      doc.page.margins = originalMargins;
+    }
+  }
+
+  // Footer rendering must never create pages of its own.
+  const finalPages = doc.bufferedPageRange();
+  if (finalPages.count !== pages.count) {
+    throw new Error("PDF footer rendering unexpectedly changed the page count.");
   }
 }
 
