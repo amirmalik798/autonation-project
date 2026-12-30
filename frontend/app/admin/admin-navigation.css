@@ -289,3 +289,5 @@
   .admin-navigation-toggle > span,
   .admin-navigation-link { transition: none; }
 }
+
+.admin-navigation-toggle:disabled { opacity: .35; cursor: not-allowed; box-shadow: none; }
