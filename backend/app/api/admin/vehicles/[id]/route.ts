@@ -215,7 +215,11 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
 
   let body: { password?: unknown };
   try {
-    body = await request.json();
+    const parsed: unknown = await request.json();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return jsonResponse(request, { message: "Enter your administrator password to confirm deletion." }, 400);
+    }
+    body = parsed as { password?: unknown };
   } catch {
     return jsonResponse(request, { message: "Enter your administrator password to confirm deletion." }, 400);
   }
