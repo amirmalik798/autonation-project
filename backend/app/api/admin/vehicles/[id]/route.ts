@@ -120,8 +120,6 @@ export async function PUT(request: NextRequest, context: RouteContext) {
         [id, sale.buyerName, sale.buyerPhone, sale.buyerEmail, sale.salePriceAmount,
           sale.salePriceCurrency, sale.saleDate, agreementFilename],
       );
-    } else {
-      await client.query("DELETE FROM vehicle_sales WHERE vehicle_id=$1", [id]);
     }
 
     await client.query(
@@ -167,7 +165,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     await client.query("COMMIT");
     committed = true;
     await Promise.all(removedRows.map((row) => deleteVehicleImage(String(row.image_url))));
-    if (oldAgreementFilename && (!sale || (savedAgreement && oldAgreementFilename !== savedAgreement.filename))) {
+    if (oldAgreementFilename && savedAgreement && oldAgreementFilename !== savedAgreement.filename) {
       await deleteSaleAgreement(oldAgreementFilename);
     }
     return jsonResponse(request, { message: "Vehicle updated." });
