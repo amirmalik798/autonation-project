@@ -49,7 +49,7 @@ function formatPrice(vehicle: Vehicle) {
   if (!Number.isFinite(amount)) return "Price on request";
 
   return (vehicle.price_currency || "RWF") + " " + new Intl.NumberFormat("en-RW", {
-    maximumFractionDigits: 0,
+    maximumFractionDigits: 2,
   }).format(amount);
 }
 
