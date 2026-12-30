@@ -91,3 +91,30 @@
   .app-pagination-edge { display: none !important; }
   .app-pagination-page-label { font-size: 9px; }
 }
+
+
+/* Keep pagination comfortably tappable on phones and consistent with admin controls. */
+.app-pagination {
+  padding: 16px 18px;
+}
+.app-pagination-summary { font-size: 12px; }
+.app-pagination-controls > button,
+.app-pagination-pages > button {
+  min-width: 40px;
+  min-height: 40px;
+  height: 40px;
+  border-radius: 8px;
+}
+.app-pagination-controls > button:focus-visible,
+.app-pagination-pages > button:focus-visible {
+  outline: 3px solid rgba(255,145,153,.95);
+  outline-offset: 2px;
+}
+@media (max-width: 420px) {
+  .app-pagination-controls > button,
+  .app-pagination-pages > button {
+    min-width: 38px;
+    min-height: 40px;
+    height: 40px;
+  }
+}
