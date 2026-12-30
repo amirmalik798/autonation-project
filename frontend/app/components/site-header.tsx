@@ -27,12 +27,6 @@ export function SiteHeader() {
 
   return (
     <>
-      <div className="topbar">
-        <div className="container topbar-inner">
-          <span><i className="status-dot" /> YOUR AUTOMOTIVE PARTNER IN RWANDA</span>
-          <span className="topbar-location">KIGALI <b>·</b> RWANDA</span>
-        </div>
-      </div>
       <header className="site-header">
         <div className="container nav-row">
           <BrandMark />

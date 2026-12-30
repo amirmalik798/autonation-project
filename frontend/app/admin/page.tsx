@@ -141,12 +141,11 @@ function VehicleEditor({
     <div className="admin-modal-backdrop" role="presentation" onMouseDown={(event) => {
       if (event.target === event.currentTarget && !saving) onClose();
     }}>
-      <section ref={modalRef} className="admin-editor-modal" role="dialog" aria-modal="true" aria-labelledby="admin-editor-title" aria-describedby="admin-editor-description" onKeyDown={handleModalKeyDown}>
+      <section ref={modalRef} className="admin-editor-modal" role="dialog" aria-modal="true" aria-labelledby="admin-editor-title"  onKeyDown={handleModalKeyDown}>
         <div className="admin-editor-header">
           <div>
             <span className="admin-kicker">INVENTORY MANAGEMENT</span>
             <h2 id="admin-editor-title">{vehicle ? "Edit vehicle" : "Add a vehicle"}</h2>
-            <p id="admin-editor-description">{vehicle ? "Update the listing, specifications, photos and availability." : "Create a new listing with its details and photo gallery."}</p>
           </div>
           <button className="admin-icon-button" type="button" onClick={onClose} disabled={saving} aria-label="Close editor">×</button>
         </div>
@@ -155,7 +154,7 @@ function VehicleEditor({
           <div className="admin-form-section">
             <div className="admin-form-section-heading">
               <span>01</span>
-              <div><strong>Vehicle identity</strong><small>Start with the essentials.</small></div>
+              <div><strong>Vehicle identity</strong></div>
             </div>
             <div className="admin-form-grid">
               <label><span>Make *</span><input name="make" required maxLength={80} defaultValue={vehicle?.make || ""} placeholder="e.g. Toyota"/></label>
@@ -170,7 +169,7 @@ function VehicleEditor({
           <div className="admin-form-section">
             <div className="admin-form-section-heading">
               <span>02</span>
-              <div><strong>Performance & specification</strong><small>Help buyers understand the vehicle.</small></div>
+              <div><strong>Performance & specification</strong></div>
             </div>
             <div className="admin-form-grid">
               <label><span>Transmission</span><select name="transmission" defaultValue={vehicle?.transmission || ""}><option value="">Select transmission</option><option>Automatic</option><option>Manual</option><option>CVT</option><option>Dual-clutch</option></select></label>
@@ -188,7 +187,7 @@ function VehicleEditor({
           <div className="admin-form-section">
             <div className="admin-form-section-heading">
               <span>03</span>
-              <div><strong>Pricing & visibility</strong><small>Set the price and public listing status.</small></div>
+              <div><strong>Pricing & visibility</strong></div>
             </div>
             <div className="admin-form-grid">
               <label><span>Price amount</span><input name="price_amount" type="number" min="0" step="1" defaultValue={vehicle?.price_amount ?? ""} placeholder="Leave empty for price on request"/></label>
@@ -201,16 +200,16 @@ function VehicleEditor({
           <div className="admin-form-section">
             <div className="admin-form-section-heading">
               <span>04</span>
-              <div><strong>Description & highlights</strong><small>Give customers useful, accurate context.</small></div>
+              <div><strong>Description & highlights</strong></div>
             </div>
-            <label className="admin-full-field"><span>Vehicle description</span><textarea name="description" rows={4} maxLength={5000} defaultValue={vehicle?.description || ""} placeholder="Describe the vehicle, its history, condition and notable equipment. Only include details verified by the company."/></label>
-            <label className="admin-full-field"><span>Key features <small>One feature per line, up to 30.</small></span><textarea name="features" rows={5} maxLength={4000} defaultValue={(vehicle?.features || []).join("\n")} placeholder={"Leather interior\nParking sensors\nReverse camera\nCruise control"}/></label>
+            <label className="admin-full-field"><span>Vehicle description</span><textarea name="description" rows={4} maxLength={5000} defaultValue={vehicle?.description || ""} placeholder="Verified description of condition, history and equipment."/></label>
+            <label className="admin-full-field"><span>Key features <small>One per line · max 30.</small></span><textarea name="features" rows={5} maxLength={4000} defaultValue={(vehicle?.features || []).join("\n")} placeholder={"Leather interior\nParking sensors\nReverse camera\nCruise control"}/></label>
           </div>
 
           <div className="admin-form-section">
             <div className="admin-form-section-heading">
               <span>05</span>
-              <div><strong>Vehicle photo gallery</strong><small>Upload up to 10 JPG, PNG, WebP or AVIF photos. Maximum 8 MB each.</small></div>
+              <div><strong>Vehicle photo gallery</strong><small>Up to 10 photos · JPG, PNG, WebP or AVIF · 8 MB max each.</small></div>
             </div>
             {existingImages.length > 0 && (
               <div className="admin-existing-gallery">
@@ -227,7 +226,7 @@ function VehicleEditor({
               <input type="file" name="images" accept="image/jpeg,image/png,image/webp,image/avif" multiple/>
               <span className="admin-upload-icon">＋</span>
               <strong>{vehicle ? "Add more photos" : "Choose vehicle photos"}</strong>
-              <small>Select multiple images. The first image becomes the cover for a new vehicle.</small>
+              <small>Select multiple images. First image is the new cover.</small>
             </label>
           </div>
 
@@ -376,9 +375,9 @@ export default function AdminPage() {
           <span className="admin-brand-mark">AN<span>.</span></span>
           <p>SECURE ADMINISTRATION</p>
           <h1>Admin access needs configuration.</h1>
-          <span className="admin-gate-copy">Add these private environment variables to the backend service, then restart it.</span>
+          <span className="admin-gate-copy">Set these backend environment variables, then restart the service.</span>
           <pre>ADMIN_EMAIL=admin@your-company.rw{"\n"}ADMIN_PASSWORD=use-a-long-unique-password{"\n"}ADMIN_SESSION_SECRET=at-least-32-random-characters</pre>
-          <span className="admin-gate-copy">Do not commit real credentials to GitHub or share them in chat.</span>
+          <span className="admin-gate-copy">Keep real credentials private. Never commit them to GitHub.</span>
         </div>
       </main>
     );
@@ -390,16 +389,10 @@ export default function AdminPage() {
         <div className="admin-login-layout">
           <div className="admin-login-brand-panel">
             <span className="admin-brand-mark">AN<span>.</span></span>
-            <span className="admin-kicker">AUTONATION RWANDA · CONTROL CENTRE</span>
-            <h1>Move your<br/><em>business forward.</em></h1>
-            <p>One focused workspace to manage your vehicle collection, images, pricing and availability.</p>
-            <div className="admin-login-foot">PRIVATE ADMINISTRATION <b>·</b> KIGALI, RWANDA</div>
+            <h1>Manage your<br/><em>inventory.</em></h1>
           </div>
           <form className="admin-login-card" onSubmit={handleLogin}>
-            <span className="admin-login-icon">↗</span>
-            <span className="admin-kicker">WELCOME BACK</span>
-            <h2>Sign in to AutoNation.</h2>
-            <p>Use the administrator credentials configured for this deployment.</p>
+            <h2>Admin sign in</h2>
             <label><span>Email address</span><input type="email" autoComplete="username" value={loginEmail} onChange={(event) => setLoginEmail(event.target.value)} required placeholder="admin@your-company.rw"/></label>
             <label><span>Password</span><input type="password" autoComplete="current-password" value={loginPassword} onChange={(event) => setLoginPassword(event.target.value)} required placeholder="Enter your password"/></label>
             {loginError && <div className="admin-form-error" role="alert">{loginError}</div>}
@@ -415,9 +408,8 @@ export default function AdminPage() {
     <main className="admin-shell">
       <aside className={"admin-sidebar" + (mobileMenuOpen ? " is-open" : "")}>
         <a className="admin-sidebar-brand" href="/"><span>AN<span>.</span></span><small>AUTONATION RWANDA</small></a>
-        <span className="admin-sidebar-label">WORKSPACE</span>
-        <a className="admin-side-link active" href="/admin"><span>▦</span> Vehicle inventory <b>01</b></a>
-        <a className="admin-side-link" href="/admin/inquiries"><span>✉</span> Customer enquiries <b>02</b></a>
+                <a className="admin-side-link active" href="/admin"><span>▦</span> Vehicle inventory</a>
+        <a className="admin-side-link" href="/admin/inquiries"><span>✉</span> Customer enquiries</a>
         <a className="admin-side-link" href="/vehicles"><span>↗</span> View public inventory</a>
         <div className="admin-sidebar-bottom">
           <div className="admin-user-chip"><span>{(adminEmail[0] || "A").toUpperCase()}</span><div><strong>Administrator</strong><small>{adminEmail}</small></div></div>
@@ -428,35 +420,33 @@ export default function AdminPage() {
       <section className="admin-main">
         <header className="admin-topbar">
           <button type="button" className="admin-mobile-menu" onClick={() => setMobileMenuOpen((open) => !open)} aria-label="Toggle navigation">☰</button>
-          <div><span>CONTROL CENTRE</span><b>/</b><strong>Vehicle inventory</strong></div>
+          <div><strong>Vehicle inventory</strong></div>
           <a href="/" target="_blank" rel="noreferrer">Open website <span>↗</span></a>
         </header>
 
         <div id="main-content" tabIndex={-1} className="admin-content">
           <div className="admin-page-heading">
             <div>
-              <span className="admin-kicker">INVENTORY OVERVIEW · RWANDA</span>
-              <h1>Vehicle <em>management.</em></h1>
-              <p>Keep your collection accurate, attractive and ready for customers.</p>
+              <h1>Vehicle inventory</h1>
             </div>
             <button type="button" className="admin-button admin-button-primary" onClick={() => { setEditingVehicle(null); setEditorOpen(true); }}>＋ Add vehicle</button>
           </div>
 
           <div className="admin-stats-grid">
-            <div className="admin-stat-card"><span className="admin-stat-icon">▦</span><div><small>TOTAL LISTINGS</small><strong>{stats.total}</strong><span>Vehicles in this view</span></div></div>
-            <div className="admin-stat-card"><span className="admin-stat-icon is-green">●</span><div><small>AVAILABLE</small><strong>{stats.available}</strong><span>Visible to customers</span></div></div>
-            <div className="admin-stat-card"><span className="admin-stat-icon is-amber">◷</span><div><small>RESERVED</small><strong>{stats.reserved}</strong><span>Temporarily held</span></div></div>
-            <div className="admin-stat-card"><span className="admin-stat-icon is-blue">✓</span><div><small>SOLD</small><strong>{stats.sold}</strong><span>Completed listings</span></div></div>
+            <div className="admin-stat-card"><span className="admin-stat-icon">▦</span><div><small>TOTAL LISTINGS</small><strong>{stats.total}</strong></div></div>
+            <div className="admin-stat-card"><span className="admin-stat-icon is-green">●</span><div><small>AVAILABLE</small><strong>{stats.available}</strong></div></div>
+            <div className="admin-stat-card"><span className="admin-stat-icon is-amber">◷</span><div><small>RESERVED</small><strong>{stats.reserved}</strong></div></div>
+            <div className="admin-stat-card"><span className="admin-stat-icon is-blue">✓</span><div><small>SOLD</small><strong>{stats.sold}</strong></div></div>
           </div>
 
           <section className="admin-inventory-panel">
             <div className="admin-panel-heading">
-              <div><span className="admin-kicker">YOUR COLLECTION</span><h2>Manage vehicles <span>{vehicles.length}</span></h2></div>
+              <div><h2>Vehicles <span>{vehicles.length}</span></h2></div>
               <button type="button" className="admin-refresh-button" onClick={() => void loadVehicles()} disabled={loading}>↻ Refresh</button>
             </div>
 
             <div className="admin-list-toolbar">
-              <label className="admin-list-search"><span>⌕</span><input value={search} onChange={(event) => { setSearch(event.target.value); }} onKeyDown={(event) => { if (event.key === "Enter") void loadVehicles(search, statusFilter); }} placeholder="Search make, model or reference"/></label>
+              <label className="admin-list-search"><span>⌕</span><input value={search} onChange={(event) => { setSearch(event.target.value); }} onKeyDown={(event) => { if (event.key === "Enter") void loadVehicles(search, statusFilter); }} placeholder="Search vehicles"/></label>
               <select value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); void loadVehicles(search, event.target.value); }} aria-label="Filter by vehicle status">
                 <option value="all">All statuses</option><option value="available">Available</option><option value="reserved">Reserved</option><option value="sold">Sold</option><option value="hidden">Hidden</option>
               </select>
@@ -466,9 +456,9 @@ export default function AdminPage() {
             {error && <div className="admin-form-error admin-list-error" role="alert">{error}</div>}
 
             {loading ? (
-              <div className="admin-list-loading">Refreshing your vehicle collection…</div>
+              <div className="admin-list-loading">Loading inventory…</div>
             ) : vehicles.length === 0 ? (
-              <div className="admin-empty-state"><span>▦</span><h3>No vehicles found.</h3><p>Add your first vehicle or adjust your search and status filters.</p><button type="button" className="admin-button admin-button-primary" onClick={() => { setEditingVehicle(null); setEditorOpen(true); }}>Add your first vehicle</button></div>
+              <div className="admin-empty-state"><span>▦</span><h3>No vehicles found.</h3><p>Add a vehicle or adjust your filters.</p><button type="button" className="admin-button admin-button-primary" onClick={() => { setEditingVehicle(null); setEditorOpen(true); }}>Add your first vehicle</button></div>
             ) : (
               <div className="admin-vehicle-list">
                 {vehicles.map((vehicle) => (
@@ -480,8 +470,8 @@ export default function AdminPage() {
                     <div className="admin-vehicle-primary">
                       <span>{vehicle.model_year} · {vehicle.body_type || "Vehicle"} · {vehicle.condition || "Used"}</span>
                       <h3>{vehicle.make} {vehicle.model}</h3>
-                      <p>{vehicle.trim || "Standard specification"}</p>
-                      <div className="admin-vehicle-tags"><span>{vehicle.transmission || "Transmission n/a"}</span><span>{vehicle.fuel_type || "Fuel n/a"}</span><span>{vehicle.images?.length || 1} photo{(vehicle.images?.length || 1) === 1 ? "" : "s"}</span></div>
+                      {vehicle.trim && <p>{vehicle.trim}</p>}
+                      <div className="admin-vehicle-tags">{vehicle.transmission && <span>{vehicle.transmission}</span>}{vehicle.fuel_type && <span>{vehicle.fuel_type}</span>}<span>{vehicle.images?.length || 1} photo{(vehicle.images?.length || 1) === 1 ? "" : "s"}</span></div>
                     </div>
                     <div className="admin-vehicle-price"><small>LISTING PRICE</small><strong>{formatPrice(vehicle)}</strong><span className={"admin-status status-" + vehicle.status}>{vehicle.status}</span></div>
                     <div className="admin-vehicle-actions">
@@ -494,7 +484,6 @@ export default function AdminPage() {
             )}
           </section>
 
-          <div className="admin-footer-note"><span>SECURE ADMIN WORKSPACE</span><span>Changes are saved to the AutoNation Rwanda inventory database.</span></div>
         </div>
       </section>
 

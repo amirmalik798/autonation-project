@@ -209,11 +209,7 @@ export function InventoryBrowser({ initialVehicles, initialCount }: Props) {
           <div>
             <span className="eyebrow"><span /> EXPLORE THE COLLECTION</span>
             <h2>Find your next <em>favourite.</em></h2>
-            <p>Search, filter and compare the details that matter to you.</p>
-          </div>
-          <div className="inventory-count">
-            <strong>{count}</strong>
-            <span>{count === 1 ? "vehicle" : "vehicles"}<br />in the collection</span>
+            
           </div>
         </div>
 
@@ -232,11 +228,11 @@ export function InventoryBrowser({ initialVehicles, initialCount }: Props) {
                     updateFilter(setSearch, "");
                   }
                 }}
-                placeholder="Search make, model or keyword"
+                placeholder="Search vehicles"
                 aria-label="Search vehicles by make or model"
                 aria-controls="vehicle-results"
               />
-              <kbd>SEARCH</kbd>
+              
             </label>
             {search && (
               <button type="button" className="inventory-search-clear" onClick={() => updateFilter(setSearch, "")} aria-label="Clear vehicle search">×</button>
@@ -345,13 +341,13 @@ export function InventoryBrowser({ initialVehicles, initialCount }: Props) {
             <button type="button" className="button button-outline" onClick={() => setPage((current) => current + 1)} disabled={isLoading}>
               {isLoading ? "Loading…" : "Load more vehicles"} <span aria-hidden="true">↓</span>
             </button>
-            <span>{vehicles.length} of {count} loaded</span>
+            <span>{vehicles.length} of {count}</span>
           </div>
         )}
 
         {vehicles.some((vehicle) => vehicle.is_demo) && (
           <p className="inventory-demo-note">
-            Some listings are illustrative sample vehicles. Confirm availability, specifications and pricing with AutoNation Rwanda before making a purchase decision.
+            Sample listings are illustrative; confirm availability and details with our team.
           </p>
         )}
       </div>

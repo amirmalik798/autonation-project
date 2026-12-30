@@ -247,7 +247,7 @@ export default function AdminInquiriesPage() {
   }
 
   if (authState === "checking") {
-    return <main id="main-content" className="crm-gate"><div className="crm-gate-card"><span className="crm-wordmark">AN<span>.</span></span><p>SECURE CUSTOMER WORKSPACE</p><h1>Preparing your inbox…</h1></div></main>;
+    return <main id="main-content" className="crm-gate"><div className="crm-gate-card"><span className="crm-wordmark">AN<span>.</span></span><h1>Loading inbox…</h1></div></main>;
   }
 
   if (authState === "unconfigured") {
@@ -255,9 +255,8 @@ export default function AdminInquiriesPage() {
       <main id="main-content" className="crm-gate">
         <div className="crm-gate-card">
           <span className="crm-wordmark">AN<span>.</span></span>
-          <p>SECURE CUSTOMER WORKSPACE</p>
-          <h1>Administrator access needs configuration.</h1>
-          <span>Add ADMIN_EMAIL, ADMIN_PASSWORD and a private ADMIN_SESSION_SECRET to the backend environment, then restart the service.</span>
+          <h1>Admin access not configured.</h1>
+          <span>Set ADMIN_EMAIL, ADMIN_PASSWORD and ADMIN_SESSION_SECRET in the backend environment.</span>
           <a href="/admin">Return to admin setup <b>↗</b></a>
         </div>
       </main>
@@ -269,12 +268,9 @@ export default function AdminInquiriesPage() {
       <main id="main-content" className="crm-gate">
         <div className="crm-gate-card">
           <span className="crm-wordmark">AN<span>.</span></span>
-          <p>PRIVATE SALES WORKSPACE</p>
-          <h1>Your customer inbox is protected.</h1>
-          <span>Sign in with your AutoNation administrator account to review and manage customer enquiries.</span>
+          <h1>Sign in to view enquiries.</h1>
           <a href="/admin">Go to secure admin sign in <b>↗</b></a>
-          <small>No enquiry information is shown until you are authenticated.</small>
-        </div>
+                  </div>
       </main>
     );
   }
@@ -283,9 +279,8 @@ export default function AdminInquiriesPage() {
     <main className="crm-shell">
       <aside className="crm-sidebar">
         <a className="crm-brand" href="/"><span>AN<span>.</span></span><small>AUTONATION RWANDA</small></a>
-        <div className="crm-side-label">WORKSPACE</div>
-        <a className="crm-side-link" href="/admin"><span>▦</span> Vehicle inventory <b>01</b></a>
-        <a className="crm-side-link is-active" href="/admin/inquiries" aria-current="page"><span>✉</span> Customer enquiries <b>02</b></a>
+                <a className="crm-side-link" href="/admin"><span>▦</span> Vehicle inventory</a>
+        <a className="crm-side-link is-active" href="/admin/inquiries" aria-current="page"><span>✉</span> Customer enquiries</a>
         <div className="crm-sidebar-footer">
           <div className="crm-user-chip"><span>{initials(adminEmail)}</span><div><strong>Administrator</strong><small>{adminEmail}</small></div></div>
           <a href="/admin">Back to control centre <span>↗</span></a>
@@ -294,25 +289,23 @@ export default function AdminInquiriesPage() {
 
       <section className="crm-main">
         <header className="crm-topbar">
-          <div><span>CONTROL CENTRE</span><b>/</b><strong>Customer enquiries</strong></div>
+          <div><strong>Customer enquiries</strong></div>
           <a href="/" target="_blank" rel="noreferrer">Open website <span>↗</span></a>
         </header>
 
         <div id="main-content" tabIndex={-1} className="crm-content">
           <div className="crm-page-heading">
             <div>
-              <span className="crm-kicker">CUSTOMER RELATIONSHIPS · RWANDA</span>
-              <h1>Enquiry <em>workspace.</em></h1>
-              <p>One clear view of every customer conversation, from first contact to resolution.</p>
+              <h1>Customer enquiries</h1>
             </div>
-            <div className="crm-heading-meta"><span className="crm-live-dot" /> PRIVATE INBOX <b>·</b> LIVE DATABASE</div>
+            
           </div>
 
           <section className="crm-stats-grid" aria-label="Enquiry overview">
-            <article className="crm-stat-card crm-stat-new"><div className="crm-stat-top"><span>NEW ENQUIRIES</span><i>✉</i></div><strong>{stats.new.toLocaleString("en-RW")}</strong><small>Awaiting first contact</small></article>
-            <article className="crm-stat-card"><div className="crm-stat-top"><span>CONTACTED</span><i>↗</i></div><strong>{stats.contacted.toLocaleString("en-RW")}</strong><small>Conversation started</small></article>
-            <article className="crm-stat-card"><div className="crm-stat-top"><span>RECEIVED TODAY</span><i>◷</i></div><strong>{stats.today.toLocaleString("en-RW")}</strong><small>New customer activity</small></article>
-            <article className="crm-stat-card crm-stat-urgent"><div className="crm-stat-top"><span>URGENT OPEN</span><i>!</i></div><strong>{stats.urgent.toLocaleString("en-RW")}</strong><small>High-attention leads</small></article>
+            <article className="crm-stat-card crm-stat-new"><div className="crm-stat-top"><span>NEW ENQUIRIES</span><i>✉</i></div><strong>{stats.new.toLocaleString("en-RW")}</strong></article>
+            <article className="crm-stat-card"><div className="crm-stat-top"><span>CONTACTED</span><i>↗</i></div><strong>{stats.contacted.toLocaleString("en-RW")}</strong></article>
+            <article className="crm-stat-card"><div className="crm-stat-top"><span>RECEIVED TODAY</span><i>◷</i></div><strong>{stats.today.toLocaleString("en-RW")}</strong></article>
+            <article className="crm-stat-card crm-stat-urgent"><div className="crm-stat-top"><span>URGENT OPEN</span><i>!</i></div><strong>{stats.urgent.toLocaleString("en-RW")}</strong></article>
           </section>
 
           {error && <div className="crm-error" role="alert">{error}</div>}
@@ -320,7 +313,7 @@ export default function AdminInquiriesPage() {
           <div className="crm-workspace">
             <section className="crm-inbox-panel">
               <div className="crm-panel-heading">
-                <div><span className="crm-kicker">LEAD MANAGEMENT</span><h2>Customer inbox <b>{total}</b></h2></div>
+                <div><h2>Inbox <b>{total}</b></h2></div>
                 <button className="crm-refresh" type="button" onClick={() => void loadInquiries()} disabled={loading}>↻ <span>Refresh</span></button>
               </div>
 
@@ -346,13 +339,13 @@ export default function AdminInquiriesPage() {
                 ))}
               </div>
 
-              <div className="crm-list-caption"><span>RECENT CUSTOMER CONVERSATIONS</span><small>{total === 0 ? "No matching enquiries" : "Showing " + Math.min(total, (page - 1) * 25 + 1) + "–" + Math.min(total, page * 25) + " of " + total}</small></div>
+              <div className="crm-list-caption"><small>{total === 0 ? "No enquiries" : Math.min(total, (page - 1) * 25 + 1) + "–" + Math.min(total, page * 25) + " of " + total}</small></div>
 
               <div className="crm-lead-list">
                 {loading ? (
                   <div className="crm-list-empty"><span className="crm-loader" /> Loading customer enquiries…</div>
                 ) : inquiries.length === 0 ? (
-                  <div className="crm-list-empty"><span>✉</span><strong>No enquiries found.</strong><small>New website submissions will appear here. Adjust your filters or search.</small></div>
+                  <div className="crm-list-empty"><span>✉</span><strong>No enquiries found.</strong></div>
                 ) : inquiries.map((inquiry) => (
                   <button
                     key={inquiry.id}
@@ -384,7 +377,7 @@ export default function AdminInquiriesPage() {
               {detailLoading ? (
                 <div className="crm-detail-empty"><span className="crm-loader" /><p>Opening customer record…</p></div>
               ) : !selected ? (
-                <div className="crm-detail-empty"><span className="crm-detail-empty-icon">↖</span><strong>Select a customer enquiry.</strong><p>Choose a conversation from the inbox to view contact details, update its status and add internal notes.</p></div>
+                <div className="crm-detail-empty"><span className="crm-detail-empty-icon">↖</span><strong>Select an enquiry.</strong><p>View customer details and manage the conversation.</p></div>
               ) : (
                 <>
                   <div className="crm-detail-heading">
@@ -399,12 +392,12 @@ export default function AdminInquiriesPage() {
                   </div>
 
                   <div className="crm-contact-actions">
-                    <a href={"mailto:" + selected.email}><span>✉</span><small>Email customer</small></a>
-                    <a href={"tel:" + selected.phone.replace(/[^+\d]/g, "")}><span>☎</span><small>Call customer</small></a>
+                    <a href={"mailto:" + selected.email}><span>✉</span><small>Email</small></a>
+                    <a href={"tel:" + selected.phone.replace(/[^+\d]/g, "")}><span>☎</span><small>Call</small></a>
                   </div>
 
                   <div className="crm-detail-section">
-                    <div className="crm-detail-section-title">CONTACT INFORMATION <span>01</span></div>
+                    <div className="crm-detail-section-title">CONTACT INFORMATION</div>
                     <div className="crm-contact-line"><small>EMAIL ADDRESS</small><a href={"mailto:" + selected.email}>{selected.email}</a></div>
                     <div className="crm-contact-line"><small>PHONE NUMBER</small><a href={"tel:" + selected.phone.replace(/[^+\d]/g, "")}>{selected.phone}</a></div>
                     <div className="crm-contact-line"><small>ENQUIRY SOURCE</small><strong>{selected.source || "Website"}</strong></div>
@@ -414,12 +407,12 @@ export default function AdminInquiriesPage() {
                   </div>
 
                   <div className="crm-detail-section">
-                    <div className="crm-detail-section-title">CUSTOMER MESSAGE <span>02</span></div>
+                    <div className="crm-detail-section-title">CUSTOMER MESSAGE</div>
                     <div className="crm-message-card">{selected.message}</div>
                   </div>
 
                   <div className="crm-detail-section">
-                    <div className="crm-detail-section-title">WORKFLOW CONTROLS <span>03</span></div>
+                    <div className="crm-detail-section-title">WORKFLOW CONTROLS</div>
                     <label className="crm-control-field"><span>ENQUIRY STATUS</span><select value={selected.status} disabled={saving} onChange={(event) => void updateSelected({ status: event.target.value })}><option value="new">New</option><option value="contacted">Contacted</option><option value="closed">Closed</option><option value="spam">Spam</option></select></label>
                     <label className="crm-control-field"><span>LEAD PRIORITY</span><select value={selected.priority} disabled={saving} onChange={(event) => void updateSelected({ priority: event.target.value })}><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option></select></label>
                     <form className="crm-assign-form" onSubmit={(event) => { event.preventDefault(); void updateSelected({ assignedTo: assignmentDraft }); }}>
@@ -429,7 +422,7 @@ export default function AdminInquiriesPage() {
                   </div>
 
                   <div className="crm-detail-section crm-notes-section">
-                    <div className="crm-detail-section-title">INTERNAL NOTES <span>04</span></div>
+                    <div className="crm-detail-section-title">INTERNAL NOTES</div>
                     <form onSubmit={handleNoteSubmit}>
                       <textarea value={noteDraft} onChange={(event) => setNoteDraft(event.target.value)} rows={3} maxLength={3000} placeholder="Add a follow-up reminder, customer preference or useful context…"/>
                       <button type="submit" disabled={saving || noteDraft.trim().length < 2}>{saving ? "Saving note…" : "Add internal note"} <b>＋</b></button>
@@ -438,8 +431,8 @@ export default function AdminInquiriesPage() {
                   </div>
 
                   <div className="crm-detail-section crm-timeline-section">
-                    <div className="crm-detail-section-title">ACTIVITY TIMELINE <span>05</span></div>
-                    {activities.length === 0 ? <p className="crm-no-activity">No activity recorded yet.</p> : (
+                    <div className="crm-detail-section-title">ACTIVITY TIMELINE</div>
+                    {activities.length === 0 ? <p className="crm-no-activity">No activity yet.</p> : (
                       <div className="crm-timeline">
                         {activities.map((activity) => (
                           <article key={activity.id} className={"crm-timeline-item crm-event-" + activity.event_type}>
@@ -455,8 +448,7 @@ export default function AdminInquiriesPage() {
             </aside>
           </div>
 
-          <div className="crm-footer"><span>SECURE CUSTOMER RELATIONSHIP WORKSPACE</span><span>{stats.total.toLocaleString("en-RW")} enquiries stored in the AutoNation database</span></div>
-        </div>
+                  </div>
       </section>
     </main>
   );

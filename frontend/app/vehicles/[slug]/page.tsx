@@ -125,8 +125,8 @@ export default async function VehicleDetailsPage({ params }: PageProps) {
               <span className="vehicle-detail-note-icon" aria-hidden="true">ⓘ</span>
               <p>
                 {isSample
-                  ? "This is a sample listing for website demonstration. The image and details are illustrative and are not a confirmed vehicle offer."
-                  : "Vehicle images are provided for reference. Confirm the current vehicle condition, specification and availability with our team."}
+                  ? "Illustrative sample listing — not a confirmed vehicle offer."
+                  : "Confirm vehicle condition and availability with our team."}
               </p>
             </div>
 
@@ -134,7 +134,7 @@ export default async function VehicleDetailsPage({ params }: PageProps) {
               <div className="vehicle-detail-section-heading">
                 <span className="eyebrow"><span /> THE DETAILS</span>
                 <h2 id="vehicle-specs-title">Know what <em>moves you.</em></h2>
-                <p>Key information currently recorded for this vehicle.</p>
+                
               </div>
 
               <div className="vehicle-detail-spec-grid">
@@ -155,14 +155,14 @@ export default async function VehicleDetailsPage({ params }: PageProps) {
 
             <section className="vehicle-detail-overview">
               <span className="eyebrow"><span /> VEHICLE OVERVIEW</span>
-              <h2>A closer look at<br /><em>your next journey.</em></h2>
+              <h2>Vehicle overview</h2>
               <p>
                 {vehicle.description ||
-                  "Interested in this " + vehicle.make + " " + vehicle.model + "? Speak with AutoNation Rwanda to confirm the exact specification, vehicle history, condition, documentation, current availability and final price before making a decision."}
+                  "Contact our team to confirm condition, history and availability."}
               </p>
               {vehicle.features && vehicle.features.length > 0 && (
                 <div className="vehicle-detail-feature-list">
-                  <h3>FEATURES & HIGHLIGHTS</h3>
+                  <h3>FEATURES</h3>
                   <ul>
                     {vehicle.features.map((feature) => <li key={feature}><span>✓</span>{feature}</li>)}
                   </ul>
@@ -186,9 +186,9 @@ export default async function VehicleDetailsPage({ params }: PageProps) {
             </div>
 
             <div className="vehicle-detail-price">
-              <span>INDICATIVE LISTING PRICE</span>
+              <span>PRICE</span>
               <strong>{formatPrice(vehicle)}</strong>
-              <p>Confirm the final price and any applicable fees with our team.</p>
+              <p>Final price confirmed by our team.</p>
             </div>
 
             <div className="vehicle-detail-quickfacts">
@@ -206,29 +206,9 @@ export default async function VehicleDetailsPage({ params }: PageProps) {
               </a>
             </div>
 
-            <div className="vehicle-detail-trust">
-              <div><span aria-hidden="true">◈</span><p><strong>Talk to a local team</strong><br />Enquire with AutoNation Rwanda in Kigali.</p></div>
-              <div><span aria-hidden="true">✓</span><p><strong>Confirm before you commit</strong><br />Ask us to verify the details that matter to you.</p></div>
-            </div>
 
             <a className="vehicle-detail-back" href="/vehicles">← Back to all vehicles</a>
           </aside>
-        </div>
-      </section>
-
-      <section className="vehicle-detail-checklist">
-        <div className="container vehicle-detail-checklist-inner">
-          <div>
-            <span className="eyebrow"><span /> BEFORE YOU DECIDE</span>
-            <h2>Make your next move<br /><em>with confidence.</em></h2>
-            <p>We recommend confirming the following details with the team before arranging a viewing or purchase.</p>
-          </div>
-          <div className="vehicle-detail-checklist-items">
-            <div><b>01</b><span>Current availability and final price</span></div>
-            <div><b>02</b><span>Exact trim, equipment and specifications</span></div>
-            <div><b>03</b><span>Vehicle condition and service history</span></div>
-            <div><b>04</b><span>Ownership and registration documents</span></div>
-          </div>
         </div>
       </section>
 
@@ -249,27 +229,17 @@ export default async function VehicleDetailsPage({ params }: PageProps) {
         </section>
       )}
 
-      <section className="vehicle-detail-bottom-cta">
-        <div className="container vehicle-detail-bottom-inner">
-          <div>
-            <span className="eyebrow"><span /> READY TO TAKE THE NEXT STEP?</span>
-            <h2>Let&apos;s talk about<br /><em>this vehicle.</em></h2>
-          </div>
-          <a className="button button-primary" href={enquiryHref}>Send an enquiry <span aria-hidden="true">↗</span></a>
-        </div>
-      </section>
-
       <footer className="site-footer">
         <div className="container footer-main">
           <div className="footer-brand-block">
             <BrandMark />
-            <p>Your automotive journey, with a team ready to help you move forward.</p>
+            
           </div>
           <div className="footer-column"><b>EXPLORE</b><a href="/">Home</a><a href="/vehicles">Vehicles</a><a href="/#services">Services</a></div>
           <div className="footer-column"><b>DISCOVER</b><a href="/#financing">Financing</a><a href="/#about">About us</a><a href="/#contact">Contact</a></div>
-          <div className="footer-column footer-location"><b>FIND US</b><span>Kigali, Rwanda</span><span>Official contact details to be confirmed</span></div>
+          <div className="footer-column footer-location"><b>FIND US</b><span>Kigali, Rwanda</span></div>
         </div>
-        <div className="container footer-bottom"><span>© {new Date().getFullYear()} AutoNation Rwanda. All rights reserved.</span><span>DRIVE INSPIRED <b>·</b> RWANDA</span></div>
+        <div className="container footer-bottom"><span>© {new Date().getFullYear()} AutoNation Rwanda. All rights reserved.</span></div>
       </footer>
 
       <div className="vehicle-detail-mobile-cta">

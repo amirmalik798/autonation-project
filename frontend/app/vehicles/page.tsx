@@ -31,18 +31,13 @@ export default async function VehiclesPage() {
             <div className="eyebrow"><span /> THE AUTONATION COLLECTION</div>
             <h1>Find the drive<br /><em>that moves you.</em></h1>
             <p>
-              Explore vehicle options for every kind of journey. Search the collection,
-              compare key details and speak with our Kigali team about the right next step.
+              Browse current listings and compare the details that matter.
             </p>
             <a className="button button-primary" href="#inventory">
               Explore the collection <span aria-hidden="true">↓</span>
             </a>
           </div>
 
-          <div className="vehicles-hero-foot">
-            <span>YOUR NEXT JOURNEY STARTS HERE</span>
-            <span>KIGALI <b>·</b> RWANDA</span>
-          </div>
         </div>
       </section>
 
@@ -51,9 +46,7 @@ export default async function VehiclesPage() {
       <section className="vehicles-assistance">
         <div className="container vehicles-assistance-inner">
           <div>
-            <span className="eyebrow"><span /> NEED A LITTLE GUIDANCE?</span>
-            <h2>Not sure what fits?<br /><em>Let&apos;s find out.</em></h2>
-            <p>Tell us what matters most — space, comfort, capability or everyday driving — and our team can help you explore your options.</p>
+            <h2>Need help choosing?</h2>
           </div>
           <a className="button button-primary" href="/#contact">Talk to our team <span aria-hidden="true">↗</span></a>
         </div>
@@ -63,13 +56,13 @@ export default async function VehiclesPage() {
         <div className="container footer-main">
           <div className="footer-brand-block">
             <BrandMark />
-            <p>Your automotive journey, with a team ready to help you move forward.</p>
+            
           </div>
           <div className="footer-column"><b>EXPLORE</b><a href="/">Home</a><a href="/vehicles">Vehicles</a><a href="/#services">Services</a></div>
           <div className="footer-column"><b>DISCOVER</b><a href="/#financing">Financing</a><a href="/#about">About us</a><a href="/#contact">Contact</a></div>
-          <div className="footer-column footer-location"><b>FIND US</b><span>Kigali, Rwanda</span><span>Official contact details to be confirmed</span></div>
+          <div className="footer-column footer-location"><b>FIND US</b><span>Kigali, Rwanda</span></div>
         </div>
-        <div className="container footer-bottom"><span>© {new Date().getFullYear()} AutoNation Rwanda. All rights reserved.</span><span>DRIVE INSPIRED <b>·</b> RWANDA</span></div>
+        <div className="container footer-bottom"><span>© {new Date().getFullYear()} AutoNation Rwanda. All rights reserved.</span></div>
       </footer>
     </main>
   );
