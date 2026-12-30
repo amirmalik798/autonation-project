@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent } from "react";
 import "./admin.css";
 import { AdminNavigation } from "./admin-navigation";
 
@@ -274,6 +274,24 @@ function VehicleEditor({
 
   const existingImages = vehicle?.images || [];
 
+  function navigateToSection(event: MouseEvent<HTMLAnchorElement>, sectionId: string) {
+    event.preventDefault();
+    const scrollRegion = modalRef.current?.querySelector<HTMLElement>(".admin-vehicle-form-scroll");
+    const target = modalRef.current?.querySelector<HTMLElement>("#" + sectionId);
+    if (!scrollRegion || !target) return;
+
+    const navigationHeight =
+      scrollRegion.querySelector<HTMLElement>(".admin-form-step-nav")?.offsetHeight || 0;
+    const top =
+      scrollRegion.scrollTop +
+      target.getBoundingClientRect().top -
+      scrollRegion.getBoundingClientRect().top -
+      navigationHeight -
+      12;
+
+    scrollRegion.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  }
+
   return (
     <>
     <div className="admin-modal-backdrop" role="presentation" onMouseDown={(event) => {
@@ -290,13 +308,14 @@ function VehicleEditor({
         </div>
 
         <form className="admin-vehicle-form" onSubmit={handleSubmit} onChange={() => setIsDirty(true)}>
-          <nav className="admin-form-step-nav" aria-label="Vehicle editor sections">
-            <a href="#vehicle-identity"><span>01</span> Identity</a>
-            <a href="#vehicle-specifications"><span>02</span> Specs</a>
-            <a href="#vehicle-pricing"><span>03</span> Listing</a>
-            <a href="#vehicle-description"><span>04</span> Details</a>
-            <a href="#vehicle-gallery"><span>05</span> Photos</a>
-          </nav>
+          <div className="admin-vehicle-form-scroll">
+            <nav className="admin-form-step-nav" aria-label="Vehicle editor sections">
+              <a href="#vehicle-identity" onClick={(event) => navigateToSection(event, "vehicle-identity")}><span>01</span> Identity</a>
+              <a href="#vehicle-specifications" onClick={(event) => navigateToSection(event, "vehicle-specifications")}><span>02</span> Specs</a>
+              <a href="#vehicle-pricing" onClick={(event) => navigateToSection(event, "vehicle-pricing")}><span>03</span> Listing</a>
+              <a href="#vehicle-description" onClick={(event) => navigateToSection(event, "vehicle-description")}><span>04</span> Details</a>
+              <a href="#vehicle-gallery" onClick={(event) => navigateToSection(event, "vehicle-gallery")}><span>05</span> Photos</a>
+            </nav>
           <div className="admin-form-intro">
             <span className="admin-form-intro-mark">AN<span>.</span></span>
             <div><strong>{vehicle ? "Vehicle record" : "New inventory record"}</strong><small>{vehicle ? "Review the existing listing and update only what has changed." : "Build a complete listing. Required fields are marked with an asterisk."}</small></div>
@@ -419,7 +438,8 @@ function VehicleEditor({
             )}
           </div>
 
-          {error && <div className="admin-form-error" role="alert">{error}</div>}
+            {error && <div className="admin-form-error" role="alert">{error}</div>}
+          </div>
           <div className="admin-editor-actions">
             <button className="admin-button admin-button-quiet" type="button" onClick={requestClose} disabled={saving}>Cancel</button>
             <button className="admin-button admin-button-primary" type="submit" disabled={saving}>
