@@ -118,7 +118,7 @@ function AdminConfirmDialog({
       return;
     }
     if (event.key !== "Tab") return;
-    const focusable = dialogRef.current?.querySelectorAll<HTMLButtonElement>("button:not([disabled])");
+    const focusable = dialogRef.current?.querySelectorAll<HTMLElement>("button:not([disabled]), input:not([disabled])");
     if (!focusable?.length) return;
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
