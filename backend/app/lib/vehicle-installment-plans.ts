@@ -9,12 +9,6 @@ function fromCents(value: number) {
   return (value / 100).toFixed(2);
 }
 
-function isDateOnly(value: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const date = new Date(value + "T00:00:00.000Z");
-  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
-}
-
 function dueDateFor(startDate: string, frequency: VehicleSaleInput["installmentFrequency"], index: number) {
   const [year, month, day] = startDate.split("-").map(Number);
   if (frequency === "weekly" || frequency === "biweekly") {
@@ -63,10 +57,11 @@ export async function persistVehicleSale(
     installment_frequency: string | null;
     installment_count: number | null;
     first_installment_date: string | null;
+    sale_date: string;
   }>(
     "SELECT payment_mode, sale_price_amount::text AS sale_price_amount, sale_price_currency, " +
     "down_payment_amount::text AS down_payment_amount, installment_frequency, installment_count, " +
-    "first_installment_date::text AS first_installment_date " +
+    "first_installment_date::text AS first_installment_date, sale_date::text AS sale_date " +
     "FROM vehicle_sales WHERE vehicle_id=$1 FOR UPDATE",
     [vehicleId],
   );
@@ -85,7 +80,8 @@ export async function persistVehicleSale(
       toCents(Number(existing.down_payment_amount)) === toCents(sale.downPaymentAmount) &&
       (existing.installment_frequency || null) === sale.installmentFrequency &&
       (existing.installment_count ?? null) === (sale.paymentMode === "installments" ? sale.installmentCount : null) &&
-      (existing.first_installment_date || null) === sale.firstInstallmentDate;
+      (existing.first_installment_date || null) === sale.firstInstallmentDate &&
+      existing.sale_date === sale.saleDate;
 
     if (!unchanged) {
       throw new Error("This sale already has recorded payments. Its agreed price, down payment and installment schedule are locked to protect the payment history. Use the payment tracking workspace to record further payments.");
