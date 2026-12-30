@@ -6,6 +6,7 @@ import { jsonResponse, optionsResponse } from "../../../lib/http";
 import { deleteVehicleImage, saveVehicleImages } from "../../../lib/vehicle-uploads";
 import { deleteSaleAgreement, saveSaleAgreement } from "../../../lib/vehicle-sale-uploads";
 import { parseVehicleSale } from "../../../lib/vehicle-sales";
+import { persistVehicleSale } from "../../../lib/vehicle-installment-plans";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -45,6 +46,11 @@ type AdminVehicleRow = QueryResultRow & {
   sale_price_currency: string | null;
   sale_date: string | null;
   has_sale_agreement: boolean;
+  payment_mode: "paid_in_full" | "installments";
+  down_payment_amount: string;
+  installment_frequency: string | null;
+  installment_count: number | null;
+  first_installment_date: string | null;
 };
 
 function text(form: FormData, name: string, maximum = 500) {
@@ -183,7 +189,9 @@ export async function GET(request: NextRequest) {
       "COALESCE((SELECT json_agg(json_build_object('id', i.id, 'image_url', i.image_url, 'alt_text', i.alt_text, 'sort_order', i.sort_order, 'is_primary', i.is_primary) ORDER BY i.sort_order, i.created_at) FROM vehicle_images i WHERE i.vehicle_id = v.id), '[]'::json) AS images, " +
       "s.buyer_name AS sale_buyer_name, s.buyer_phone AS sale_buyer_phone, s.buyer_email AS sale_buyer_email, " +
       "s.sale_price_amount::text AS sale_price_amount, s.sale_price_currency AS sale_price_currency, " +
-      "s.sale_date::text AS sale_date, (s.agreement_file_name IS NOT NULL) AS has_sale_agreement " +
+      "s.sale_date::text AS sale_date, (s.agreement_file_name IS NOT NULL) AS has_sale_agreement, " +
+      "s.payment_mode, s.down_payment_amount::text AS down_payment_amount, s.installment_frequency, " +
+      "s.installment_count, s.first_installment_date::text AS first_installment_date " +
       "FROM vehicles v LEFT JOIN vehicle_sales s ON s.vehicle_id = v.id " + filter +
       "ORDER BY v.updated_at DESC LIMIT $" + limitParameter + " OFFSET $" + offsetParameter,
       listValues,
@@ -254,11 +262,11 @@ export async function POST(request: NextRequest) {
       );
     }
     if (vehicle.sale && savedAgreement) {
-      await client.query(
-        "INSERT INTO vehicle_sales (vehicle_id, buyer_name, buyer_phone, buyer_email, sale_price_amount, sale_price_currency, sale_date, agreement_file_name) " +
-        "VALUES ($1,$2,$3,$4,$5,$6,$7,$8)",
-        [vehicleId, vehicle.sale.buyerName, vehicle.sale.buyerPhone, vehicle.sale.buyerEmail,
-          vehicle.sale.salePriceAmount, vehicle.sale.salePriceCurrency, vehicle.sale.saleDate, savedAgreement.filename],
+      await persistVehicleSale(
+        client,
+        vehicleId,
+        { ...vehicle.sale, agreementFilename: savedAgreement.filename },
+        session.email,
       );
     }
     await client.query("COMMIT");
