@@ -461,7 +461,7 @@ export default function AdminSalesPage() {
                     {selected.payment_mode === "installments" && <a className="sales-vehicle-link" href="/admin/installments">Manage installment payments ↗</a>}
                     <div className="crm-contact-line"><small>CURRENT INVENTORY STATUS</small><strong>{vehicleStatusLabel(selected.vehicle_status)}</strong></div>
                     <div className="crm-contact-line"><small>CURRENT LISTING PRICE</small><strong>{selected.listing_price_amount == null ? "Price on request" : formatMoney(selected.listing_price_amount, selected.listing_price_currency)}</strong></div>
-                    <a className="sales-vehicle-link" href={"/vehicles/" + selected.slug} target="_blank" rel="noreferrer">View public vehicle page ↗</a>
+                    {selected.vehicle_status !== "sold" && <a className="sales-vehicle-link" href={"/vehicles/" + selected.slug} target="_blank" rel="noreferrer">View public vehicle page ↗</a>}
                     <small className="sales-status-note">The current inventory status may differ from the status at the time this sale was recorded.</small>
                   </div>
                 </>
