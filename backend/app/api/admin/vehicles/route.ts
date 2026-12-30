@@ -52,6 +52,8 @@ type AdminVehicleRow = QueryResultRow & {
   installment_count: number | null;
   first_installment_date: string | null;
   has_installment_payments: boolean;
+  down_payment_method: string | null;
+  down_payment_reference: string | null;
 };
 
 function text(form: FormData, name: string, maximum = 500) {
@@ -193,7 +195,9 @@ export async function GET(request: NextRequest) {
       "s.sale_date::text AS sale_date, (s.agreement_file_name IS NOT NULL) AS has_sale_agreement, " +
       "s.payment_mode, s.down_payment_amount::text AS down_payment_amount, s.installment_frequency, " +
       "s.installment_count, s.first_installment_date::text AS first_installment_date, " +
-      "EXISTS (SELECT 1 FROM vehicle_sale_payments p WHERE p.vehicle_id = v.id) AS has_installment_payments " +
+      "EXISTS (SELECT 1 FROM vehicle_sale_payments p WHERE p.vehicle_id = v.id) AS has_installment_payments, " +
+      "(SELECT p.method FROM vehicle_sale_payments p WHERE p.vehicle_id = v.id AND p.payment_type = 'down_payment' ORDER BY p.created_at LIMIT 1) AS down_payment_method, " +
+      "(SELECT p.reference FROM vehicle_sale_payments p WHERE p.vehicle_id = v.id AND p.payment_type = 'down_payment' ORDER BY p.created_at LIMIT 1) AS down_payment_reference " +
       "FROM vehicles v LEFT JOIN vehicle_sales s ON s.vehicle_id = v.id " + filter +
       "ORDER BY v.updated_at DESC LIMIT $" + limitParameter + " OFFSET $" + offsetParameter,
       listValues,
