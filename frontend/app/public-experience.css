@@ -953,7 +953,7 @@ body {
   overflow-x: clip;
   -webkit-text-size-adjust: 100%;
 }
-.site-header { z-index: 40; }
+.site-header { z-index: 60; }
 .menu-toggle {
   width: 44px;
   height: 44px;
