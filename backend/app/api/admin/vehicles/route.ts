@@ -14,6 +14,7 @@ type AdminVehicleRow = QueryResultRow & {
   make: string;
   model: string;
   trim: string | null;
+  vehicle_identifier: string | null;
   model_year: number;
   price_amount: string | null;
   price_currency: string;
@@ -78,6 +79,7 @@ function parseVehicle(form: FormData) {
     make,
     model,
     trim: text(form, "trim", 120) || null,
+    vehicleIdentifier: text(form, "vehicle_identifier", 60).toUpperCase() || null,
     modelYear: year,
     priceAmount: price,
     priceCurrency: currency,
@@ -126,7 +128,7 @@ export async function GET(request: NextRequest) {
 
     if (search) {
       values.push("%" + search + "%");
-      where.push("(v.make ILIKE $" + values.length + " OR v.model ILIKE $" + values.length + " OR v.slug ILIKE $" + values.length + ")");
+      where.push("(v.make ILIKE $" + values.length + " OR v.model ILIKE $" + values.length + " OR v.slug ILIKE $" + values.length + " OR COALESCE(v.vehicle_identifier, '') ILIKE $" + values.length + ")");
     }
     if (["available", "reserved", "sold", "hidden"].includes(status)) {
       values.push(status);
@@ -134,7 +136,7 @@ export async function GET(request: NextRequest) {
     }
 
     const result = await query<AdminVehicleRow>(
-      "SELECT v.id, v.slug, v.make, v.model, v.trim, v.model_year, v.price_amount::text, " +
+      "SELECT v.id, v.slug, v.make, v.model, v.trim, v.vehicle_identifier, v.model_year, v.price_amount::text, " +
       "v.price_currency, v.transmission, v.fuel_type, v.mileage_km, v.body_type, v.image_url, " +
       "v.is_featured, v.is_demo, v.status, v.description, v.condition, v.engine, v.drivetrain, " +
       "v.exterior_color, v.interior_color, v.seats, v.doors, v.features, " +
@@ -175,13 +177,13 @@ export async function POST(request: NextRequest) {
     await client.query("BEGIN");
     const slug = makeSlug(vehicle.make, vehicle.model, vehicle.modelYear);
     const inserted = await client.query(
-      "INSERT INTO vehicles (slug, make, model, trim, model_year, price_amount, price_currency, transmission, fuel_type, mileage_km, body_type, image_url, is_featured, is_demo, status, description, condition, engine, drivetrain, exterior_color, interior_color, seats, doors, features) " +
-      "VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,FALSE,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23) RETURNING id",
+      "INSERT INTO vehicles (slug, make, model, trim, model_year, price_amount, price_currency, transmission, fuel_type, mileage_km, body_type, image_url, is_featured, is_demo, status, description, condition, engine, drivetrain, exterior_color, interior_color, seats, doors, features, vehicle_identifier) " +
+      "VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,FALSE,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24) RETURNING id",
       [slug, vehicle.make, vehicle.model, vehicle.trim, vehicle.modelYear, vehicle.priceAmount, vehicle.priceCurrency,
         vehicle.transmission, vehicle.fuelType, vehicle.mileageKm, vehicle.bodyType, saved[0].imageUrl,
         vehicle.isFeatured, vehicle.status, vehicle.description, vehicle.condition, vehicle.engine,
         vehicle.drivetrain, vehicle.exteriorColor, vehicle.interiorColor, vehicle.seats, vehicle.doors,
-        JSON.stringify(vehicle.features)],
+        JSON.stringify(vehicle.features), vehicle.vehicleIdentifier],
     );
     const vehicleId = inserted.rows[0].id as string;
     for (let index = 0; index < saved.length; index += 1) {
