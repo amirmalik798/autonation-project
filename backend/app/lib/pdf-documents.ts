@@ -379,13 +379,14 @@ function scheduleTable(doc: PdfDoc, rows: AgreementScheduleItem[], currency: str
   const totalY = doc.y;
   doc.rect(x, totalY, tableWidth, 27).fill("#EEF2F6");
   doc.font("Helvetica-Bold").fontSize(8).fillColor(COLORS.navy)
-    .text("TOTAL SCHEDULED", x + widths[0] + widths[1] + 7, totalY + 8, {
-      width: widths[2] - 12, lineBreak: false,
+    .text("TOTAL SCHEDULED", x + 7, totalY + 8, {
+      width: widths[0] + widths[1] - 14, lineBreak: false,
     });
-  doc.text(formatMoney((total / BigInt(100)).toString() + "." + (total % BigInt(100)).toString().padStart(2, "0"), currency),
-    x + widths[0] + widths[1] + 7, totalY + 8, {
-      width: widths[2] - 12, align: "right", lineBreak: false,
-    });
+  doc.font("Helvetica-Bold").fontSize(8).fillColor(COLORS.navy)
+    .text(formatMoney((total / BigInt(100)).toString() + "." + (total % BigInt(100)).toString().padStart(2, "0"), currency),
+      x + widths[0] + widths[1] + 7, totalY + 8, {
+        width: widths[2] + widths[3] - 14, align: "right", lineBreak: false,
+      });
   doc.y = totalY + 34;
 }
 
