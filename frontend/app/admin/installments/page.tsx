@@ -243,9 +243,12 @@ export default function AdminInstallmentsPage() {
   const [detail, setDetail] = useState<InstallmentPlan | null>(null);
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
   const detailPanelRef = useRef<HTMLElement | null>(null);
+  const paymentConfirmationDialogRef = useRef<HTMLElement | null>(null);
   const [loading, setLoading] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
   const [savingPayment, setSavingPayment] = useState(false);
+  const savingPaymentRef = useRef(savingPayment);
+  savingPaymentRef.current = savingPayment;
   const [paymentConfirmationOpen, setPaymentConfirmationOpen] = useState(false);
   const [error, setError] = useState("");
   const [paymentError, setPaymentError] = useState("");
@@ -261,6 +264,7 @@ export default function AdminInstallmentsPage() {
     mobileDetailOpen,
     detailPanelRef,
     () => setMobileDetailOpen(false),
+    !paymentConfirmationOpen,
     !paymentConfirmationOpen,
   );
 
@@ -358,12 +362,59 @@ export default function AdminInstallmentsPage() {
 
   useEffect(() => {
     if (!paymentConfirmationOpen) return;
+
+    const dialog = paymentConfirmationDialogRef.current;
+    if (!dialog) return;
+
+    const previousFocus = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const getFocusable = () => Array.from(
+      dialog.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    ).filter((element) => element.getAttribute("aria-hidden") !== "true");
+
+    const initialTarget = getFocusable()[0] || dialog;
+    initialTarget.focus();
+
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !savingPayment) setPaymentConfirmationOpen(false);
+      if (event.key === "Escape" && !savingPaymentRef.current) {
+        event.preventDefault();
+        setPaymentConfirmationOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const focusable = getFocusable();
+      if (focusable.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || !dialog.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || !dialog.contains(active))) {
+        event.preventDefault();
+        first.focus();
+      }
     };
+
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [paymentConfirmationOpen, savingPayment]);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+      if (previousFocus?.isConnected) previousFocus.focus();
+    };
+  }, [paymentConfirmationOpen]);
 
   async function openPlan(row: InstallmentRow) {
     setSelected(row);
@@ -721,11 +772,14 @@ export default function AdminInstallmentsPage() {
               }}
             >
               <section
+                ref={paymentConfirmationDialogRef}
                 className="installment-confirm-dialog"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="installment-confirm-title"
                 aria-describedby="installment-confirm-description"
+                tabIndex={-1}
+                aria-busy={savingPayment}
               >
                 <header className="installment-confirm-header">
                   <div>
