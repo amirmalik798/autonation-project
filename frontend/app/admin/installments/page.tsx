@@ -5,6 +5,7 @@ import "../inquiries/inquiries.css";
 import "./installments.css";
 import { AdminNavigation } from "../admin-navigation";
 import { RecordPagination } from "../../components/record-pagination";
+import { vehicleMediaUrl } from "../../lib/media";
 
 type InstallmentStatus = "overdue" | "due" | "upcoming" | "paid";
 type PaymentMethod = "cash" | "bank_transfer" | "mobile_money" | "card" | "cheque" | "other";
@@ -616,7 +617,7 @@ export default function AdminInstallmentsPage() {
                   </div>
 
                   <div className="installment-buyer-card">
-                    {detail.plan.image_url && <img src={detail.plan.image_url.startsWith("http") ? detail.plan.image_url : API_BASE + detail.plan.image_url} alt={vehicleName(detail.plan)}/>}
+                    {detail.plan.image_url && <img src={vehicleMediaUrl(detail.plan.image_url)} alt={vehicleName(detail.plan)}/>}
                     <div><strong>{detail.plan.buyer_name}</strong><span>{vehicleName(detail.plan)}</span><small>{detail.plan.buyer_phone}{detail.plan.vehicle_identifier ? " · " + detail.plan.vehicle_identifier : ""}{detail.plan.chassis_number ? " · Chassis " + detail.plan.chassis_number : ""}</small></div>
                   </div>
 
