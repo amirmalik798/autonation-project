@@ -1,4 +1,5 @@
 import { centsToMoneyString, MAX_MONEY_CENTS, parseMoneyToCents } from "./money";
+import { amountToWords } from "./money-words";
 
 export type PaymentMethod =
   | "cash"
@@ -13,6 +14,7 @@ export type VehicleSaleInput = {
   buyerPhone: string;
   buyerEmail: string | null;
   salePriceAmount: string;
+  salePriceWords: string;
   salePriceCurrency: string;
   saleDate: string;
   paymentMode: "paid_in_full" | "installments";
@@ -106,6 +108,7 @@ export function parseVehicleSale(form: FormData, status: string): Omit<VehicleSa
     buyerPhone,
     buyerEmail: buyerEmail || null,
     salePriceAmount: centsToMoneyString(salePriceCents),
+    salePriceWords: amountToWords(centsToMoneyString(salePriceCents), salePriceCurrency),
     salePriceCurrency,
     saleDate,
     paymentMode,

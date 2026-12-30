@@ -85,17 +85,17 @@ export async function persistVehicleSale(
   }
 
   await client.query(
-    "INSERT INTO vehicle_sales (vehicle_id, buyer_name, buyer_phone, buyer_email, sale_price_amount, sale_price_currency, sale_date, agreement_file_name, payment_mode, down_payment_amount, installment_frequency, installment_count, first_installment_date) " +
-    "VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) " +
+    "INSERT INTO vehicle_sales (vehicle_id, buyer_name, buyer_phone, buyer_email, sale_price_amount, sale_price_currency, sale_price_words, sale_date, agreement_file_name, payment_mode, down_payment_amount, installment_frequency, installment_count, first_installment_date) " +
+    "VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) " +
     "ON CONFLICT (vehicle_id) DO UPDATE SET buyer_name=EXCLUDED.buyer_name, buyer_phone=EXCLUDED.buyer_phone, " +
     "buyer_email=EXCLUDED.buyer_email, sale_price_amount=EXCLUDED.sale_price_amount, " +
-    "sale_price_currency=EXCLUDED.sale_price_currency, sale_date=EXCLUDED.sale_date, " +
+    "sale_price_currency=EXCLUDED.sale_price_currency, sale_price_words=EXCLUDED.sale_price_words, sale_date=EXCLUDED.sale_date, " +
     "agreement_file_name=EXCLUDED.agreement_file_name, payment_mode=EXCLUDED.payment_mode, " +
     "down_payment_amount=EXCLUDED.down_payment_amount, installment_frequency=EXCLUDED.installment_frequency, " +
     "installment_count=EXCLUDED.installment_count, first_installment_date=EXCLUDED.first_installment_date, updated_at=NOW()",
     [
       vehicleId, sale.buyerName, sale.buyerPhone, sale.buyerEmail, sale.salePriceAmount,
-      sale.salePriceCurrency, sale.saleDate, sale.agreementFilename, sale.paymentMode,
+      sale.salePriceCurrency, sale.salePriceWords, sale.saleDate, sale.agreementFilename, sale.paymentMode,
       sale.downPaymentAmount, sale.installmentFrequency, sale.installmentCount, sale.firstInstallmentDate,
     ],
   );
