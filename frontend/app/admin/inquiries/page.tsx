@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import "./inquiries.css";
+import { AdminNavigation } from "../admin-navigation";
 
 type Inquiry = {
   id: string;
@@ -267,6 +268,14 @@ export default function AdminInquiriesPage() {
     setPriorityFilter(priority);
   }
 
+  async function handleLogout() {
+    await fetch(API_BASE + "/api/admin/auth/logout", { method: "POST", credentials: "include" }).catch(() => undefined);
+    setAuthState("logged-out");
+    setInquiries([]);
+    setSelected(null);
+    setActivities([]);
+  }
+
   if (authState === "checking") {
     return <main id="main-content" className="crm-gate"><div className="crm-gate-card"><span className="crm-wordmark">AN<span>.</span></span><h1>Loading inbox…</h1></div></main>;
   }
@@ -297,17 +306,10 @@ export default function AdminInquiriesPage() {
   }
 
   return (
+    <>
+    <a className="skip-link" href="#main-content">Skip to main content</a>
     <main className="crm-shell">
-      <aside className="crm-sidebar">
-        <a className="crm-brand" href="/"><span>AN<span>.</span></span><small>AUTONATION RWANDA</small></a>
-                <a className="crm-side-link" href="/admin"><span>▦</span> Vehicle inventory</a>
-        <a className="crm-side-link is-active" href="/admin/inquiries" aria-current="page"><span>✉</span> Customer enquiries</a>
-        <a className="crm-side-link" href="/admin/sales"><span>▤</span> Sales records</a>
-        <div className="crm-sidebar-footer">
-          <div className="crm-user-chip"><span>{initials(adminEmail)}</span><div><strong>Administrator</strong><small>{adminEmail}</small></div></div>
-          <a href="/admin">Back to control centre <span>↗</span></a>
-        </div>
-      </aside>
+      <AdminNavigation active="inquiries" adminEmail={adminEmail} onSignOut={handleLogout}/>
 
       <section className="crm-main">
         <header className="crm-topbar">
@@ -468,5 +470,6 @@ export default function AdminInquiriesPage() {
         </div>
       </section>
     </main>
+    </>
   );
 }
