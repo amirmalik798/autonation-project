@@ -102,6 +102,10 @@ Returns application and database health. The database status is checked with a l
 
 Returns available featured vehicles. The homepage labels seeded demo records as illustrative listings.
 
+### `GET /api/vehicles/:slug`
+
+Returns one available vehicle by its URL slug. Unknown, invalid, sold, hidden, or otherwise unavailable slugs return an appropriate 400 or 404 response.
+
 ### `POST /api/inquiries`
 
 Stores a customer enquiry. Example JSON:
@@ -141,6 +145,8 @@ autonation-rwanda/
 │   └── app/
 │       ├── components/
 │       ├── lib/
+│       ├── vehicles/
+│       │   └── [slug]/           # Individual vehicle detail pages
 │       ├── globals.css
 │       └── page.tsx
 ├── database/init/            # PostgreSQL schema and demo seed data
