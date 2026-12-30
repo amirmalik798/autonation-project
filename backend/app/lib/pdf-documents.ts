@@ -262,6 +262,20 @@ function ensureRoom(doc: PdfDoc, height: number, title: string) {
   return true;
 }
 
+function sectionHeading(doc: PdfDoc, title: string, documentTitle: string) {
+  // Keep a section title with at least the first content row on the same page.
+  ensureRoom(doc, 82, documentTitle);
+  const y = doc.y;
+  doc.roundedRect(44, y, doc.page.width - 88, 24, 4).fill("#EEF2F6");
+  doc.rect(44, y, 3, 24).fill(COLORS.gold);
+  doc.font("Helvetica-Bold").fontSize(8).fillColor(COLORS.navy)
+    .text(title.toUpperCase(), 55, y + 8, {
+      characterSpacing: 0.65,
+      lineBreak: false,
+    });
+  doc.y = y + 34;
+}
+
 function keyValueGrid(
   doc: PdfDoc,
   entries: Array<{ label: string; value: string | number | null | undefined }>,
