@@ -37,7 +37,11 @@ export async function POST(request: NextRequest) {
 
   let body: { email?: unknown; password?: unknown };
   try {
-    body = await request.json();
+    const parsed: unknown = await request.json();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return jsonResponse(request, { message: "Submit a valid login request." }, 400);
+    }
+    body = parsed as { email?: unknown; password?: unknown };
   } catch {
     return jsonResponse(request, { message: "Submit a valid login request." }, 400);
   }
