@@ -2928,3 +2928,59 @@
   .admin-list-toolbar { grid-template-columns: minmax(0, 1fr); }
   .admin-list-toolbar > select { min-height: 48px; }
 }
+
+
+/* Reliable photo picker: use a real button to open the visually hidden file input. */
+.admin-upload-zone {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.admin-upload-zone .admin-upload-input {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  min-height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+.admin-upload-trigger {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 5px;
+  padding: 0 18px;
+  border: 1px solid rgba(255,126,134,.48);
+  border-radius: 8px;
+  background: rgba(213,53,64,.15);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, transform .16s ease;
+}
+.admin-upload-trigger:hover {
+  border-color: rgba(255,157,164,.9);
+  background: rgba(213,53,64,.25);
+  transform: translateY(-1px);
+}
+.admin-upload-trigger:focus-visible {
+  outline: 3px solid #ff9097;
+  outline-offset: 3px;
+}
+@media (max-width: 640px) {
+  .admin-upload-trigger {
+    width: min(100%, 260px);
+    min-height: 46px;
+  }
+}
