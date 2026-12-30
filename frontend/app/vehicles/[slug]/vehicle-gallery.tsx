@@ -3,12 +3,7 @@
 import Image from "next/image";
 import { useMemo, useState, type KeyboardEvent } from "react";
 import type { VehicleImage } from "../../lib/data";
-
-const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3002").replace(/\/$/, "");
-
-function mediaUrl(path: string) {
-  return path.startsWith("http://") || path.startsWith("https://") ? path : API_BASE + path;
-}
+import { vehicleMediaUrl } from "../../lib/media";
 
 export function VehicleGallery({
   vehicleName,
@@ -49,7 +44,7 @@ export function VehicleGallery({
     <>
       <div className="vehicle-detail-image-stage" role="group" aria-label={vehicleName + " photo gallery"} tabIndex={0} onKeyDown={handleGalleryKeyDown}>
         <Image
-          src={mediaUrl(activeImage?.image_url || "")}
+          src={vehicleMediaUrl(activeImage?.image_url || "")}
           alt={activeImage?.alt_text || vehicleName}
           fill
           unoptimized
@@ -84,7 +79,7 @@ export function VehicleGallery({
               aria-pressed={index === activeIndex}
             >
               <Image
-                src={mediaUrl(image.image_url)}
+                src={vehicleMediaUrl(image.image_url)}
                 alt={image.alt_text || vehicleName + " photo " + (index + 1)}
                 fill
                 unoptimized
