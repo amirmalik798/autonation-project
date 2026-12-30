@@ -71,6 +71,93 @@ function formatPrice(vehicle: AdminVehicle) {
   }).format(amount);
 }
 
+
+function AdminConfirmDialog({
+  eyebrow,
+  title,
+  description,
+  confirmLabel,
+  cancelLabel,
+  tone = "warning",
+  busy = false,
+  error,
+  onConfirm,
+  onCancel,
+}: {
+  eyebrow: string;
+  title: string;
+  description: string;
+  confirmLabel: string;
+  cancelLabel: string;
+  tone?: "warning" | "danger";
+  busy?: boolean;
+  error?: string;
+  onConfirm: () => void | Promise<void>;
+  onCancel: () => void;
+}) {
+  const dialogRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    dialogRef.current?.querySelector<HTMLButtonElement>("[data-dialog-cancel]")?.focus();
+    return () => {
+      if (returnFocus?.isConnected) returnFocus.focus();
+    };
+  }, []);
+
+  function handleDialogKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      if (!busy) onCancel();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const focusable = dialogRef.current?.querySelectorAll<HTMLButtonElement>("button:not([disabled])");
+    if (!focusable?.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  return (
+    <div
+      className="admin-confirm-backdrop"
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget && !busy) onCancel();
+      }}
+    >
+      <section
+        ref={dialogRef}
+        className={"admin-confirm-dialog is-" + tone}
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="admin-confirm-title"
+        aria-describedby="admin-confirm-description"
+        onKeyDown={handleDialogKeyDown}
+      >
+        <span className={"admin-confirm-mark is-" + tone} aria-hidden="true">{tone === "danger" ? "!" : "?"}</span>
+        <span className="admin-confirm-eyebrow">{eyebrow}</span>
+        <h2 id="admin-confirm-title">{title}</h2>
+        <p id="admin-confirm-description">{description}</p>
+        {error && <div className="admin-confirm-error" role="alert">{error}</div>}
+        <div className="admin-confirm-actions">
+          <button className="admin-confirm-button is-quiet" type="button" onClick={onCancel} disabled={busy} data-dialog-cancel>{cancelLabel}</button>
+          <button className={"admin-confirm-button is-" + tone} type="button" onClick={() => void onConfirm()} disabled={busy}>
+            {busy ? "Please wait…" : confirmLabel}
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 function VehicleEditor({
   vehicle,
   onClose,
@@ -84,6 +171,8 @@ function VehicleEditor({
   const [error, setError] = useState("");
   const [status, setStatus] = useState<AdminVehicle["status"]>(vehicle?.status || "available");
   const [saleAgreementName, setSaleAgreementName] = useState("");
+  const [isDirty, setIsDirty] = useState(false);
+  const [discardDialogOpen, setDiscardDialogOpen] = useState(false);
   const modalRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -100,10 +189,19 @@ function VehicleEditor({
     };
   }, []);
 
+  function requestClose() {
+    if (saving) return;
+    if (isDirty) {
+      setDiscardDialogOpen(true);
+      return;
+    }
+    onClose();
+  }
+
   function handleModalKeyDown(event: KeyboardEvent<HTMLElement>) {
     if (event.key === "Escape" && !saving) {
       event.preventDefault();
-      onClose();
+      requestClose();
       return;
     }
     if (event.key !== "Tab") return;
@@ -153,8 +251,9 @@ function VehicleEditor({
   const existingImages = vehicle?.images || [];
 
   return (
+    <>
     <div className="admin-modal-backdrop" role="presentation" onMouseDown={(event) => {
-      if (event.target === event.currentTarget && !saving) onClose();
+      if (event.target === event.currentTarget && !saving) requestClose();
     }}>
       <section ref={modalRef} className="admin-editor-modal" role="dialog" aria-modal="true" aria-labelledby="admin-editor-title" onKeyDown={handleModalKeyDown}>
         <div className="admin-editor-header">
@@ -163,10 +262,10 @@ function VehicleEditor({
             <h2 id="admin-editor-title">{vehicle ? "Edit vehicle" : "Add a vehicle"}</h2>
             <p>{vehicle ? "Update the listing, specifications and sale record." : "Create a complete, publication-ready vehicle record."}</p>
           </div>
-          <button className="admin-icon-button" type="button" onClick={onClose} disabled={saving} aria-label="Close editor">×</button>
+          <button className="admin-icon-button" type="button" onClick={requestClose} disabled={saving} aria-label="Close editor">×</button>
         </div>
 
-        <form className="admin-vehicle-form" onSubmit={handleSubmit}>
+        <form className="admin-vehicle-form" onSubmit={handleSubmit} onChange={() => setIsDirty(true)}>
           <div className="admin-form-intro">
             <span className="admin-form-intro-mark">AN<span>.</span></span>
             <div><strong>{vehicle ? "Vehicle record" : "New inventory record"}</strong><small>Complete the essentials first. Fields marked * are required.</small></div>
@@ -282,7 +381,7 @@ function VehicleEditor({
 
           {error && <div className="admin-form-error" role="alert">{error}</div>}
           <div className="admin-editor-actions">
-            <button className="admin-button admin-button-quiet" type="button" onClick={onClose} disabled={saving}>Cancel</button>
+            <button className="admin-button admin-button-quiet" type="button" onClick={requestClose} disabled={saving}>Cancel</button>
             <button className="admin-button admin-button-primary" type="submit" disabled={saving}>
               {saving ? "Saving vehicle…" : vehicle ? "Save changes" : "Create vehicle"} <span aria-hidden="true">↗</span>
             </button>
@@ -290,6 +389,17 @@ function VehicleEditor({
         </form>
       </section>
     </div>
+    {discardDialogOpen && <AdminConfirmDialog
+      eyebrow="UNSAVED CHANGES"
+      title="Discard this vehicle record?"
+      description="Your changes have not been saved. Discard them and close the editor, or return to keep working on this listing."
+      confirmLabel="Discard changes"
+      cancelLabel="Keep editing"
+      tone="warning"
+      onCancel={() => setDiscardDialogOpen(false)}
+      onConfirm={() => { setDiscardDialogOpen(false); onClose(); }}
+    />}
+    </>
   );
 }
 
@@ -307,6 +417,9 @@ export default function AdminPage() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingVehicle, setEditingVehicle] = useState<AdminVehicle | null>(null);
+  const [pendingDeleteVehicle, setPendingDeleteVehicle] = useState<AdminVehicle | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const inventoryRequestRef = useRef(0);
   const appliedInventoryFiltersRef = useRef({ search: "", status: "all" });
@@ -407,10 +520,16 @@ export default function AdminPage() {
     setAuthState("logged-out");
   }
 
-  async function removeVehicle(vehicle: AdminVehicle) {
-    const confirmed = window.confirm("Delete " + vehicle.model_year + " " + vehicle.make + " " + vehicle.model + "? This permanently removes the vehicle and its uploaded photos.");
-    if (!confirmed) return;
+  function removeVehicle(vehicle: AdminVehicle) {
+    setDeleteError("");
+    setPendingDeleteVehicle(vehicle);
+  }
 
+  async function confirmRemoveVehicle() {
+    const vehicle = pendingDeleteVehicle;
+    if (!vehicle || deleteBusy) return;
+    setDeleteBusy(true);
+    setDeleteError("");
     try {
       const response = await fetch(API_BASE + "/api/admin/vehicles/" + vehicle.id, {
         method: "DELETE",
@@ -418,9 +537,12 @@ export default function AdminPage() {
       });
       const result = (await response.json()) as ApiResult;
       if (!response.ok) throw new Error(result.message || "Could not delete vehicle.");
+      setPendingDeleteVehicle(null);
       await loadVehicles();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not delete vehicle.");
+      setDeleteError(caught instanceof Error ? caught.message : "Could not delete vehicle.");
+    } finally {
+      setDeleteBusy(false);
     }
   }
 
@@ -561,6 +683,18 @@ export default function AdminPage() {
       </section>
 
       {editorOpen && <VehicleEditor vehicle={editingVehicle} onClose={() => setEditorOpen(false)} onSaved={() => loadVehicles()}/>}
+      {pendingDeleteVehicle && <AdminConfirmDialog
+        eyebrow="PERMANENT ACTION"
+        title="Delete vehicle listing?"
+        description={"Delete " + pendingDeleteVehicle.model_year + " " + pendingDeleteVehicle.make + " " + pendingDeleteVehicle.model + "? This permanently removes the listing and its uploaded vehicle photos. This action cannot be undone."}
+        confirmLabel="Delete vehicle"
+        cancelLabel="Keep vehicle"
+        tone="danger"
+        busy={deleteBusy}
+        error={deleteError}
+        onCancel={() => { if (!deleteBusy) { setPendingDeleteVehicle(null); setDeleteError(""); } }}
+        onConfirm={confirmRemoveVehicle}
+      />}
     </main>
   );
 }
