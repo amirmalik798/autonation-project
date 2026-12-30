@@ -297,6 +297,8 @@ function VehicleEditor({
 
   const existingImages = vehicle?.images || [];
   const installmentTermsLocked = Boolean(vehicle?.has_installment_payments);
+  const paidInFullTermsLocked = Boolean(vehicle?.sale_buyer_name && vehicle?.payment_mode === "paid_in_full");
+  const saleTermsLocked = installmentTermsLocked || paidInFullTermsLocked;
 
   function navigateToSection(event: MouseEvent<HTMLAnchorElement>, sectionId: string) {
     event.preventDefault();
@@ -406,19 +408,20 @@ function VehicleEditor({
                   <label><span>Buyer full name *</span><input name="sale_buyer_name" required maxLength={160} autoComplete="name" defaultValue={vehicle?.sale_buyer_name || ""} placeholder="Enter the buyer’s full name"/></label>
                   <label><span>Buyer contact number *</span><input name="sale_buyer_phone" type="tel" required maxLength={40} autoComplete="tel" defaultValue={vehicle?.sale_buyer_phone || ""} placeholder="+250 7XX XXX XXX"/></label>
                   <label><span>Buyer email address <small>Optional</small></span><input name="sale_buyer_email" type="email" maxLength={254} autoComplete="email" defaultValue={vehicle?.sale_buyer_email || ""} placeholder="buyer@example.com"/></label>
-                  <label><span>Date of sale *</span><input name="sale_date" type="date" required readOnly={installmentTermsLocked} defaultValue={vehicle?.sale_date || new Date().toISOString().slice(0, 10)}/></label>
-                  <label><span>Agreed sale price * <small>Total contract amount payable for this vehicle</small></span><input name="sale_price_amount" type="number" min="0.01" step="0.01" required readOnly={installmentTermsLocked} defaultValue={vehicle?.sale_price_amount ?? ""} placeholder="Enter the agreed total price"/></label>
-                  <label><span>Sale price currency *</span><select name={installmentTermsLocked ? undefined : "sale_price_currency"} disabled={installmentTermsLocked} defaultValue={vehicle?.sale_price_currency || "RWF"}><option>RWF</option><option>USD</option><option>EUR</option><option>GBP</option></select>{installmentTermsLocked && <input type="hidden" name="sale_price_currency" value={vehicle?.sale_price_currency || "RWF"}/>}</label>
+                  <label><span>Date of sale *</span><input name="sale_date" type="date" required readOnly={saleTermsLocked} defaultValue={vehicle?.sale_date || new Date().toISOString().slice(0, 10)}/></label>
+                  <label><span>Agreed sale price * <small>Total contract amount payable for this vehicle</small></span><input name="sale_price_amount" type="number" min="0.01" step="0.01" required readOnly={saleTermsLocked} defaultValue={vehicle?.sale_price_amount ?? ""} placeholder="Enter the agreed total price"/></label>
+                  <label><span>Sale price currency *</span><select name={saleTermsLocked ? undefined : "sale_price_currency"} disabled={saleTermsLocked} defaultValue={vehicle?.sale_price_currency || "RWF"}><option>RWF</option><option>USD</option><option>EUR</option><option>GBP</option></select>{saleTermsLocked && <input type="hidden" name="sale_price_currency" value={vehicle?.sale_price_currency || "RWF"}/>}</label>
                 </div>
                 <div className="admin-sale-financing">
                   <label className="admin-sale-payment-mode">
                     <span>Payment arrangement *</span>
-                    <select name={installmentTermsLocked ? undefined : "sale_payment_mode"} value={salePaymentMode} disabled={installmentTermsLocked} onChange={(event) => setSalePaymentMode(event.target.value as "paid_in_full" | "installments")}>
+                    <select name={saleTermsLocked ? undefined : "sale_payment_mode"} value={salePaymentMode} disabled={saleTermsLocked} onChange={(event) => setSalePaymentMode(event.target.value as "paid_in_full" | "installments")}>
                       <option value="paid_in_full">Paid in full</option>
                       <option value="installments">Pay by installments</option>
                     </select>
-                    {installmentTermsLocked && <input type="hidden" name="sale_payment_mode" value={salePaymentMode}/>} 
+                    {saleTermsLocked && <input type="hidden" name="sale_payment_mode" value={salePaymentMode}/>} 
                   </label>
+                  {paidInFullTermsLocked && <p className="admin-installment-terms-lock">This sale was recorded as paid in full. Its agreed price, currency and sale date are locked to preserve the sales record.</p>}
                   {salePaymentMode === "installments" && (
                     <div className="admin-installment-setup">
                       <div className="admin-installment-setup-heading">
