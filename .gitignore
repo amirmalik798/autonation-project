@@ -11,3 +11,5 @@ coverage/
 dist/
 postgres_data/
 pgdata/
+backend/uploads/
+**/uploads/
