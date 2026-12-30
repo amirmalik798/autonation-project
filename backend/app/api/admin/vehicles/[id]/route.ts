@@ -87,10 +87,19 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     saved = await saveVehicleImages(files);
 
     await client.query("BEGIN");
+    const currentVehicle = await client.query<{ status: string }>(
+      "SELECT status FROM vehicles WHERE id = $1 FOR UPDATE",
+      [id],
+    );
+    if (!currentVehicle.rows[0]) throw new Error("Vehicle not found.");
+
     const currentSale = await client.query(
       "SELECT agreement_file_name FROM vehicle_sales WHERE vehicle_id = $1 FOR UPDATE",
       [id],
     );
+    if ((currentVehicle.rows[0].status === "sold" || currentSale.rowCount > 0) && status !== "sold") {
+      throw new Error("A vehicle with a completed sale record cannot be moved out of Sold. A sale reversal must be handled as a separate financial process.");
+    }
     oldAgreementFilename = currentSale.rows[0]?.agreement_file_name
       ? String(currentSale.rows[0].agreement_file_name)
       : null;
@@ -184,7 +193,11 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     await Promise.all(saved.map((item) => deleteVehicleImage(item.imageUrl)));
     if (savedAgreement) await deleteSaleAgreement(savedAgreement.filename);
     const message = error instanceof Error ? error.message : "Unable to update vehicle.";
-    return jsonResponse(request, { message }, message.includes("required") || message.includes("valid") || message.includes("keep") || message.includes("smaller") || message.includes("Upload") ? 400 : 503);
+    const statusCode = message.includes("completed sale") ? 409
+      : message.includes("required") || message.includes("valid") || message.includes("keep") || message.includes("smaller") || message.includes("Upload") ? 400
+      : message === "Vehicle not found." ? 404
+      : 503;
+    return jsonResponse(request, { message }, statusCode);
   } finally {
     client.release();
   }
