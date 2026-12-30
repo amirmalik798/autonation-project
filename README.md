@@ -107,7 +107,7 @@ For a database that already exists, apply migration 005 once from the project ro
 Get-Content .\database\init\005_vehicle_sales.sql -Raw | docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 ```
 
-Fresh databases apply this migration automatically during initial setup. No existing vehicle records are deleted. Changing a vehicle away from **Sold** removes its sale record and private agreement file; deleting a vehicle also removes its sale record and agreement file.
+Fresh databases apply this migration automatically during initial setup. No existing vehicle records are deleted. Changing a vehicle away from **Sold** hides the sale fields from the editor but safely retains the buyer and transaction record, together with the private agreement file. Select **Sold** again to review or update those details. Deleting the vehicle removes its sale record and associated agreement file.
 
 ## Admin workspace
 
