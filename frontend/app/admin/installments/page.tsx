@@ -26,6 +26,7 @@ type InstallmentRow = {
   trim: string | null;
   model_year: number;
   vehicle_identifier: string | null;
+  chassis_number: string | null;
   slug: string;
   image_url: string;
   status: InstallmentStatus;
@@ -442,7 +443,7 @@ export default function AdminInstallmentsPage() {
               </div>
 
               <div className="crm-search-row installments-search-row">
-                <label className="crm-search-box"><span>⌕</span><input type="search" value={search} onChange={(event) => { setPage(1); setSearch(event.target.value); }} placeholder="Search buyer, phone, vehicle or plate" aria-label="Search installment records" autoComplete="off"/></label>
+                <label className="crm-search-box"><span>⌕</span><input type="search" value={search} onChange={(event) => { setPage(1); setSearch(event.target.value); }} placeholder="Search buyer, phone, vehicle, plate or chassis #" aria-label="Search installment records" autoComplete="off"/></label>
               </div>
 
               <div className="installments-status-tabs" role="group" aria-label="Filter installment status">
@@ -472,7 +473,7 @@ export default function AdminInstallmentsPage() {
                     <span className="installment-record-main">
                       <span className="installment-record-title">{row.buyer_name}<small>Payment #{row.installment_number} · {dateLabel(row.due_date)}</small></span>
                       <span className="installment-record-vehicle">{vehicleName(row)}</span>
-                      <span className="installment-record-contact">{row.buyer_phone}{row.vehicle_identifier ? " · " + row.vehicle_identifier : ""}</span>
+                      <span className="installment-record-contact">{row.buyer_phone}{row.vehicle_identifier ? " · " + row.vehicle_identifier : ""}{row.chassis_number ? " · Chassis " + row.chassis_number : ""}</span>
                     </span>
                     <span className="installment-record-money"><strong>{formatMoney(row.balance, row.currency)}</strong><small>Still to pay</small><i className={"installment-status status-" + row.status}>{statusLabel(row.status)}</i></span>
                     <span className="installment-record-arrow">↗</span>
@@ -507,7 +508,7 @@ export default function AdminInstallmentsPage() {
 
                   <div className="installment-buyer-card">
                     {detail.plan.image_url && <img src={detail.plan.image_url.startsWith("http") ? detail.plan.image_url : API_BASE + detail.plan.image_url} alt={vehicleName(detail.plan)}/>}
-                    <div><strong>{detail.plan.buyer_name}</strong><span>{vehicleName(detail.plan)}</span><small>{detail.plan.buyer_phone}{detail.plan.vehicle_identifier ? " · " + detail.plan.vehicle_identifier : ""}</small></div>
+                    <div><strong>{detail.plan.buyer_name}</strong><span>{vehicleName(detail.plan)}</span><small>{detail.plan.buyer_phone}{detail.plan.vehicle_identifier ? " · " + detail.plan.vehicle_identifier : ""}{detail.plan.chassis_number ? " · Chassis " + detail.plan.chassis_number : ""}</small></div>
                   </div>
 
                   <div className="installment-plan-summary">

@@ -55,7 +55,7 @@ function integerToWords(value: bigint): string {
 
 export function amountToWords(amount: string | number | null | undefined, currencyCode: string): string {
   const raw = amount == null ? "" : String(amount).trim();
-  const match = /^(\\d+)(?:\\.(\\d{1,2}))?$/.exec(raw);
+  const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(raw);
   if (!match) return "";
 
   const whole = BigInt(match[1]);

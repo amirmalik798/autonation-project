@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type M
 import "./admin.css";
 import { AdminNavigation } from "./admin-navigation";
 import { RecordPagination } from "../components/record-pagination";
+import { amountToWords } from "../lib/money-words";
 
 type VehicleImage = {
   id: string;
@@ -20,6 +21,7 @@ type AdminVehicle = {
   model: string;
   trim?: string | null;
   vehicle_identifier?: string | null;
+  chassis_number?: string | null;
   model_year: number;
   price_amount?: string | number | null;
   price_currency?: string;
@@ -45,6 +47,7 @@ type AdminVehicle = {
   sale_buyer_phone?: string | null;
   sale_buyer_email?: string | null;
   sale_price_amount?: string | number | null;
+  sale_price_words?: string | null;
   sale_price_currency?: string | null;
   sale_date?: string | null;
   has_sale_agreement?: boolean;
@@ -216,6 +219,8 @@ function VehicleEditor({
   const [error, setError] = useState("");
   const [status, setStatus] = useState<AdminVehicle["status"]>(vehicle?.status || "available");
   const [salePaymentMode, setSalePaymentMode] = useState<"paid_in_full" | "installments">(vehicle?.payment_mode || "paid_in_full");
+  const [salePriceAmount, setSalePriceAmount] = useState(String(vehicle?.sale_price_amount ?? ""));
+  const [salePriceCurrency, setSalePriceCurrency] = useState(vehicle?.sale_price_currency || "RWF");
   const [saleAgreementName, setSaleAgreementName] = useState("");
   const [selectedPhotoNames, setSelectedPhotoNames] = useState<string[]>([]);
   const [isDirty, setIsDirty] = useState(false);
@@ -299,6 +304,7 @@ function VehicleEditor({
   const installmentTermsLocked = Boolean(vehicle?.has_installment_payments);
   const paidInFullTermsLocked = Boolean(vehicle?.sale_buyer_name && vehicle?.payment_mode === "paid_in_full");
   const saleTermsLocked = installmentTermsLocked || paidInFullTermsLocked;
+  const salePriceWords = amountToWords(salePriceAmount, salePriceCurrency);
 
   function navigateToSection(event: MouseEvent<HTMLAnchorElement>, sectionId: string) {
     event.preventDefault();
@@ -360,6 +366,7 @@ function VehicleEditor({
               <label><span>Model *</span><input name="model" required maxLength={100} defaultValue={vehicle?.model || ""} placeholder="e.g. Land Cruiser Prado"/></label>
               <label><span>Model year *</span><input name="model_year" type="number" min="1950" max="2100" required defaultValue={vehicle?.model_year || new Date().getFullYear()}/></label>
               <label><span>IT # / Number Plate</span><input name="vehicle_identifier" type="text" maxLength={60} autoCapitalize="characters" spellCheck={false} defaultValue={vehicle?.vehicle_identifier || ""} placeholder="e.g. IT-0042 or RAB 123 A"/></label>
+              <label><span>Chassis #</span><input name="chassis_number" type="text" maxLength={80} autoCapitalize="characters" spellCheck={false} defaultValue={vehicle?.chassis_number || ""} placeholder="Enter the vehicle chassis number"/></label>
               <label><span>Trim / variant</span><input name="trim" maxLength={120} defaultValue={vehicle?.trim === "Illustrative listing" ? "" : vehicle?.trim || ""} placeholder="e.g. TX-L, VX, Limited"/></label>
               <label><span>Body style</span><select name="body_type" defaultValue={vehicle?.body_type || "SUV"}><option value="">Select body style</option>{["SUV","Sedan","Hatchback","Pickup","Coupe","Van","Wagon","Convertible","Crossover","Other"].map((value) => <option key={value}>{value}</option>)}</select></label>
               <label><span>Condition</span><select name="condition" defaultValue={vehicle?.condition || "used"}><option value="new">New</option><option value="used">Used</option><option value="certified">Certified pre-owned</option></select></label>
@@ -409,8 +416,9 @@ function VehicleEditor({
                   <label><span>Buyer contact number *</span><input name="sale_buyer_phone" type="tel" required maxLength={40} autoComplete="tel" defaultValue={vehicle?.sale_buyer_phone || ""} placeholder="+250 7XX XXX XXX"/></label>
                   <label><span>Buyer email address <small>Optional</small></span><input name="sale_buyer_email" type="email" maxLength={254} autoComplete="email" defaultValue={vehicle?.sale_buyer_email || ""} placeholder="buyer@example.com"/></label>
                   <label><span>Date of sale *</span><input name="sale_date" type="date" required readOnly={saleTermsLocked} defaultValue={vehicle?.sale_date || new Date().toISOString().slice(0, 10)}/></label>
-                  <label><span>Agreed sale price * <small>Total contract amount payable for this vehicle</small></span><input name="sale_price_amount" type="number" min="0.01" step="0.01" required readOnly={saleTermsLocked} defaultValue={vehicle?.sale_price_amount ?? ""} placeholder="Enter the agreed total price"/></label>
-                  <label><span>Sale price currency *</span><select name={saleTermsLocked ? undefined : "sale_price_currency"} disabled={saleTermsLocked} defaultValue={vehicle?.sale_price_currency || "RWF"}><option>RWF</option><option>USD</option><option>EUR</option><option>GBP</option></select>{saleTermsLocked && <input type="hidden" name="sale_price_currency" value={vehicle?.sale_price_currency || "RWF"}/>}</label>
+                  <label><span>Agreed sale price * <small>Total contract amount payable for this vehicle</small></span><input name="sale_price_amount" type="number" min="0.01" step="0.01" required readOnly={saleTermsLocked} value={salePriceAmount} onChange={(event) => setSalePriceAmount(event.target.value)} placeholder="Enter the agreed total price"/></label>
+                  <label><span>Sale price currency *</span><select name={saleTermsLocked ? undefined : "sale_price_currency"} disabled={saleTermsLocked} value={salePriceCurrency} onChange={(event) => setSalePriceCurrency(event.target.value)}><option>RWF</option><option>USD</option><option>EUR</option><option>GBP</option></select>{saleTermsLocked && <input type="hidden" name="sale_price_currency" value={salePriceCurrency}/>}</label>
+                  <label className="admin-full-field"><span>Sale price in words</span><input type="text" value={salePriceWords || "Enter the agreed sale price to generate its wording."} readOnly aria-label="Sale price in words"/></label>
                 </div>
                 <div className="admin-sale-financing">
                   <label className="admin-sale-payment-mode">
@@ -745,7 +753,7 @@ export default function AdminPage() {
             </div>
 
             <div className="admin-list-toolbar">
-              <label className="admin-list-search"><span>⌕</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search make, model, IT # or number plate" aria-label="Search vehicle inventory" autoComplete="off"/><small className="admin-live-search-hint">LIVE</small></label>
+              <label className="admin-list-search"><span>⌕</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search make, model, plate or chassis #" aria-label="Search vehicle inventory" autoComplete="off"/><small className="admin-live-search-hint">LIVE</small></label>
               <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter by vehicle status">
                 <option value="all">All statuses</option><option value="available">Available</option><option value="reserved">Reserved</option><option value="sold">Sold</option><option value="hidden">Hidden</option>
               </select>
@@ -776,6 +784,7 @@ export default function AdminPage() {
                         <span>IT # / PLATE</span>
                         <strong>{vehicle.vehicle_identifier || "Not recorded"}</strong>
                       </div>
+                      {vehicle.chassis_number && <div className="admin-vehicle-identifier-line has-value"><span>CHASSIS #</span><strong>{vehicle.chassis_number}</strong></div>}
                       <div className="admin-vehicle-tags">
                         {vehicle.transmission && <span>{vehicle.transmission}</span>}
                         {vehicle.fuel_type && <span>{vehicle.fuel_type}</span>}

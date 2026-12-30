@@ -5,6 +5,7 @@ import "../inquiries/inquiries.css";
 import "./sales.css";
 import { AdminNavigation } from "../admin-navigation";
 import { RecordPagination } from "../../components/record-pagination";
+import { amountToWords } from "../../lib/money-words";
 
 type SaleRecord = {
   vehicle_id: string;
@@ -12,6 +13,7 @@ type SaleRecord = {
   buyer_phone: string;
   buyer_email: string | null;
   sale_price_amount: string;
+  sale_price_words: string | null;
   sale_price_currency: string;
   sale_date: string;
   payment_mode: "paid_in_full" | "installments";
@@ -24,6 +26,7 @@ type SaleRecord = {
   trim: string | null;
   model_year: number;
   vehicle_identifier: string | null;
+  chassis_number: string | null;
   vehicle_status: string;
   image_url: string;
   listing_price_amount: string | null;
@@ -337,7 +340,7 @@ export default function AdminSalesPage() {
               </div>
 
               <div className="crm-search-row sales-search-row">
-                <label className="crm-search-box"><span>⌕</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search buyer, contact, vehicle or plate" aria-label="Search sales records" autoComplete="off"/><small className="crm-live-search-hint">LIVE</small></label>
+                <label className="crm-search-box"><span>⌕</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search buyer, contact, vehicle, plate or chassis #" aria-label="Search sales records" autoComplete="off"/><small className="crm-live-search-hint">LIVE</small></label>
                 <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)} aria-label="Sort sales records">
                   <option value="newest_sale">Newest sale date</option><option value="oldest_sale">Oldest sale date</option><option value="recently_recorded">Recently recorded</option><option value="buyer_asc">Buyer: A–Z</option><option value="vehicle_asc">Vehicle: A–Z</option>
                 </select>
@@ -445,6 +448,7 @@ export default function AdminSalesPage() {
                   <div className="crm-detail-section">
                     <div className="crm-detail-section-title">TRANSACTION DETAILS</div>
                     <div className="crm-contact-line"><small>FINAL SALE PRICE</small><strong className="sales-final-price">{formatMoney(selected.sale_price_amount, selected.sale_price_currency)}</strong></div>
+                    <div className="crm-contact-line"><small>SALE PRICE IN WORDS</small><strong>{selected.sale_price_words || amountToWords(selected.sale_price_amount, selected.sale_price_currency) || "Not available"}</strong></div>
                     <div className="crm-contact-line"><small>DATE OF SALE</small><strong>{dateLabel(selected.sale_date)}</strong></div>
                     <div className="crm-contact-line"><small>PAYMENT ARRANGEMENT</small><strong>{selected.payment_mode === "installments" ? "Installment plan" : "Paid in full"}</strong></div>
                     <div className="crm-contact-line"><small>RECORD CREATED</small><strong>{dateLabel(selected.created_at)}</strong></div>
@@ -458,6 +462,7 @@ export default function AdminSalesPage() {
                       <div><strong>{vehicleName(selected)}</strong><small>{selected.trim || "Standard specification"}</small></div>
                     </div>
                     <div className="crm-contact-line"><small>IT # / NUMBER PLATE</small><strong>{selected.vehicle_identifier || "Not recorded"}</strong></div>
+                    <div className="crm-contact-line"><small>CHASSIS #</small><strong>{selected.chassis_number || "Not recorded"}</strong></div>
                     {selected.payment_mode === "installments" && <a className="sales-vehicle-link" href="/admin/installments">Manage installment payments ↗</a>}
                     <div className="crm-contact-line"><small>CURRENT INVENTORY STATUS</small><strong>{vehicleStatusLabel(selected.vehicle_status)}</strong></div>
                     <div className="crm-contact-line"><small>CURRENT LISTING PRICE</small><strong>{selected.listing_price_amount == null ? "Price on request" : formatMoney(selected.listing_price_amount, selected.listing_price_currency)}</strong></div>
