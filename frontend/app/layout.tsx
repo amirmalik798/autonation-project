@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./public-experience.css";
 
 export const metadata: Metadata = {
   title: "AutoNation Rwanda | Your Journey, Our Drive",
