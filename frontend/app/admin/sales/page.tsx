@@ -99,6 +99,11 @@ export default function AdminSalesPage() {
   const [sales, setSales] = useState<SaleRecord[]>([]);
   const [selected, setSelected] = useState<SaleRecord | null>(null);
   const [search, setSearch] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const [appliedDateFrom, setAppliedDateFrom] = useState("");
+  const [appliedDateTo, setAppliedDateTo] = useState("");
+  const [dateFilterError, setDateFilterError] = useState("");
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
   const [total, setTotal] = useState(0);
@@ -108,14 +113,21 @@ export default function AdminSalesPage() {
   const [error, setError] = useState("");
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
   const salesRequestRef = useRef(0);
-  const appliedSearchRef = useRef("");
+  const appliedFiltersRef = useRef({ search: "", dateFrom: "", dateTo: "" });
 
-  async function loadSales(nextPage = page, term = search) {
+  async function loadSales(
+    nextPage = page,
+    term = search,
+    fromDate = appliedDateFrom,
+    toDate = appliedDateTo,
+  ) {
     const requestId = ++salesRequestRef.current;
     setLoading(true);
     setError("");
     const params = new URLSearchParams({ page: String(nextPage) });
     if (term.trim()) params.set("q", term.trim());
+    if (fromDate) params.set("from", fromDate);
+    if (toDate) params.set("to", toDate);
 
     try {
       const response = await fetch(API_BASE + "/api/admin/sales?" + params.toString(), {
@@ -154,13 +166,23 @@ export default function AdminSalesPage() {
 
   useEffect(() => {
     if (authState !== "logged-in") return;
-    if (appliedSearchRef.current === search) return;
-    appliedSearchRef.current = search;
+    const previous = appliedFiltersRef.current;
+    if (
+      previous.search === search &&
+      previous.dateFrom === appliedDateFrom &&
+      previous.dateTo === appliedDateTo
+    ) return;
+
+    appliedFiltersRef.current = {
+      search,
+      dateFrom: appliedDateFrom,
+      dateTo: appliedDateTo,
+    };
     const timeout = window.setTimeout(() => {
-      void loadSales(1, search);
+      void loadSales(1, search, appliedDateFrom, appliedDateTo);
     }, 350);
     return () => window.clearTimeout(timeout);
-  }, [search, authState]);
+  }, [search, appliedDateFrom, appliedDateTo, authState]);
 
   useEffect(() => {
     let active = true;
@@ -175,7 +197,7 @@ export default function AdminSalesPage() {
       } else if (response.ok && result.authenticated) {
         setAdminEmail(result.email || "");
         setAuthState("logged-in");
-        void loadSales(1, "");
+        void loadSales(1, "", "", "");
       } else {
         setAuthState("logged-out");
       }
@@ -197,6 +219,27 @@ export default function AdminSalesPage() {
   function openSale(sale: SaleRecord) {
     setSelected(sale);
     setMobileDetailOpen(true);
+  }
+
+  function applyDateFilter(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (dateFrom && dateTo && dateFrom > dateTo) {
+      setDateFilterError("The start date must be on or before the end date.");
+      return;
+    }
+    setDateFilterError("");
+    setPage(1);
+    setAppliedDateFrom(dateFrom);
+    setAppliedDateTo(dateTo);
+  }
+
+  function clearDateFilter() {
+    setDateFrom("");
+    setDateTo("");
+    setDateFilterError("");
+    setPage(1);
+    setAppliedDateFrom("");
+    setAppliedDateTo("");
   }
 
   async function handleLogout() {
@@ -256,7 +299,7 @@ export default function AdminSalesPage() {
 
           <section className="crm-stats-grid" aria-label="Sales overview">
             <article className="crm-stat-card crm-stat-new">
-              <div className="crm-stat-top"><span>TOTAL SALES</span><i>▤</i></div>
+              <div className="crm-stat-top"><span>{appliedDateFrom || appliedDateTo ? "SALES IN DATE RANGE" : "TOTAL SALES"}</span><i>▤</i></div>
               <strong>{stats.total.toLocaleString("en-RW")}</strong>
               <small>Completed transactions on file</small>
             </article>
@@ -271,7 +314,7 @@ export default function AdminSalesPage() {
               <small>Transactions dated today</small>
             </article>
             <article className="crm-stat-card sales-revenue-stat">
-              <div className="crm-stat-top"><span>RECORDED REVENUE</span><i>RWF</i></div>
+              <div className="crm-stat-top"><span>{appliedDateFrom || appliedDateTo ? "REVENUE IN DATE RANGE" : "RECORDED REVENUE"}</span><i>RWF</i></div>
               <strong>{revenueByCurrency.length === 1 ? formatMoney(revenueByCurrency[0].amount, revenueByCurrency[0].currency) : revenueByCurrency.length > 1 ? revenueByCurrency.length + " currencies" : "—"}</strong>
               <small>{revenueByCurrency.length ? revenueByCurrency.map((item) => formatMoney(item.amount, item.currency)).join(" · ") : "No sales have been recorded"}</small>
             </article>
@@ -289,6 +332,33 @@ export default function AdminSalesPage() {
               <div className="crm-search-row sales-search-row">
                 <label className="crm-search-box"><span>⌕</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search buyer, contact, vehicle or plate" aria-label="Search sales records" autoComplete="off"/><small className="crm-live-search-hint">LIVE</small></label>
               </div>
+
+              <form className="sales-date-filter" onSubmit={applyDateFilter}>
+                <div className="sales-date-filter-heading">
+                  <div><strong>Filter by sale date</strong><small>Choose a custom period. Leave either date blank for an open-ended range.</small></div>
+                  {(appliedDateFrom || appliedDateTo) && <span className="sales-date-active">DATE FILTER ACTIVE</span>}
+                </div>
+                <div className="sales-date-filter-controls">
+                  <label>
+                    <span>From</span>
+                    <input type="date" value={dateFrom} max={dateTo || undefined} onChange={(event) => setDateFrom(event.target.value)} aria-label="Sale date from"/>
+                  </label>
+                  <label>
+                    <span>To</span>
+                    <input type="date" value={dateTo} min={dateFrom || undefined} onChange={(event) => setDateTo(event.target.value)} aria-label="Sale date to"/>
+                  </label>
+                  <div className="sales-date-filter-actions">
+                    <button className="sales-date-apply" type="submit" disabled={loading}>Apply dates</button>
+                    <button className="sales-date-clear" type="button" onClick={clearDateFilter} disabled={loading || (!dateFrom && !dateTo && !appliedDateFrom && !appliedDateTo)}>Clear</button>
+                  </div>
+                </div>
+                {dateFilterError && <p className="sales-date-filter-error" role="alert">{dateFilterError}</p>}
+                {(appliedDateFrom || appliedDateTo) && (
+                  <p className="sales-date-filter-summary">
+                    Applied: {appliedDateFrom ? dateLabel(appliedDateFrom) : "Any date"} – {appliedDateTo ? dateLabel(appliedDateTo) : "Any date"}
+                  </p>
+                )}
+              </form>
 
               <div className="crm-list-caption"><small>{total === 0 ? "No sales records" : "Showing " + Math.min(total, (page - 1) * 25 + 1) + "–" + Math.min(total, page * 25) + " of " + total + " records"}</small><small>{stats.agreements_on_file.toLocaleString("en-RW")} agreements on file</small></div>
 
@@ -323,8 +393,8 @@ export default function AdminSalesPage() {
               <div className="crm-pagination">
                 <span>PAGE {page} OF {pages}</span>
                 <div>
-                  <button type="button" onClick={() => void loadSales(Math.max(1, page - 1))} disabled={page <= 1 || loading}>← Previous</button>
-                  <button type="button" onClick={() => void loadSales(Math.min(pages, page + 1))} disabled={page >= pages || loading}>Next →</button>
+                  <button type="button" onClick={() => void loadSales(Math.max(1, page - 1), search, appliedDateFrom, appliedDateTo)} disabled={page <= 1 || loading}>← Previous</button>
+                  <button type="button" onClick={() => void loadSales(Math.min(pages, page + 1), search, appliedDateFrom, appliedDateTo)} disabled={page >= pages || loading}>Next →</button>
                 </div>
               </div>
             </section>
