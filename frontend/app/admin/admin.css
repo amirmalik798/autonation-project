@@ -2063,3 +2063,151 @@
   font-size: 11px;
   font-weight: 600;
 }
+
+
+/* AutoNation confirmation dialogs for destructive and unsaved actions. */
+.admin-confirm-backdrop {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(2, 6, 13, .84);
+  backdrop-filter: blur(12px) saturate(125%);
+  animation: adminConfirmFadeIn .16s ease-out both;
+}
+.admin-confirm-dialog {
+  position: relative;
+  width: min(100%, 470px);
+  overflow: hidden;
+  padding: 30px;
+  border: 1px solid rgba(186, 205, 229, .2);
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(213, 53, 64, .15), transparent 43%),
+    linear-gradient(155deg, #142338 0%, #0c1726 58%, #09121f 100%);
+  box-shadow: 0 32px 100px rgba(0, 0, 0, .62), 0 0 0 1px rgba(255,255,255,.025) inset;
+  animation: adminConfirmRise .2s cubic-bezier(.2,.8,.2,1) both;
+}
+.admin-confirm-dialog::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  content: "";
+  background: linear-gradient(90deg, transparent, #f05c67 24%, #a92734 76%, transparent);
+}
+.admin-confirm-mark {
+  width: 45px;
+  height: 45px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 20px;
+  border: 1px solid rgba(255, 128, 137, .28);
+  border-radius: 13px;
+  background: rgba(178, 43, 55, .14);
+  color: #ff929a;
+  font-family: "Manrope", Arial, sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+}
+.admin-confirm-mark.is-danger {
+  border-color: rgba(255, 103, 114, .38);
+  background: rgba(178, 43, 55, .2);
+  color: #ff7e88;
+}
+.admin-confirm-eyebrow {
+  display: block;
+  color: #ff929a;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+.admin-confirm-dialog h2 {
+  margin: 8px 0 0;
+  color: #f7f9fc;
+  font-family: "Manrope", Arial, sans-serif;
+  font-size: clamp(21px, 3vw, 25px);
+  font-weight: 800;
+  letter-spacing: -.045em;
+  line-height: 1.2;
+}
+.admin-confirm-dialog > p {
+  margin: 12px 0 0;
+  color: #bac7d7;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.admin-confirm-error {
+  margin-top: 14px;
+  padding: 11px 12px;
+  border: 1px solid rgba(255, 102, 112, .28);
+  border-radius: 9px;
+  background: rgba(155, 35, 48, .16);
+  color: #ffb6bc;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.admin-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 25px;
+}
+.admin-confirm-button {
+  min-height: 43px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+.admin-confirm-button:active:not(:disabled) { transform: translateY(1px); }
+.admin-confirm-button:disabled { opacity: .55; cursor: wait; }
+.admin-confirm-button.is-quiet {
+  border-color: rgba(199, 215, 235, .18);
+  background: rgba(255,255,255,.035);
+  color: #e1e8f1;
+}
+.admin-confirm-button.is-quiet:hover:not(:disabled) {
+  border-color: rgba(210, 225, 243, .34);
+  background: rgba(255,255,255,.07);
+}
+.admin-confirm-button.is-warning,
+.admin-confirm-button.is-danger {
+  border-color: #bf3d49;
+  background: linear-gradient(135deg, #c43b48, #992632);
+  color: #fff;
+  box-shadow: 0 7px 18px rgba(145, 29, 42, .22);
+}
+.admin-confirm-button.is-warning:hover:not(:disabled),
+.admin-confirm-button.is-danger:hover:not(:disabled) {
+  border-color: #ed6a74;
+  background: linear-gradient(135deg, #d84b57, #ad2c39);
+}
+.admin-confirm-dialog :focus-visible {
+  outline: 3px solid #ff929a;
+  outline-offset: 3px;
+}
+@keyframes adminConfirmFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes adminConfirmRise {
+  from { opacity: .65; transform: translateY(12px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (max-width: 520px) {
+  .admin-confirm-backdrop { padding: 14px; }
+  .admin-confirm-dialog { padding: 24px 20px 20px; border-radius: 15px; }
+  .admin-confirm-actions { flex-direction: column-reverse; }
+  .admin-confirm-button { width: 100%; min-height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-confirm-backdrop,
+  .admin-confirm-dialog { animation: none; }
+  .admin-confirm-button { transition: none; }
+}
