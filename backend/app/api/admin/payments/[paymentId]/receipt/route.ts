@@ -42,6 +42,9 @@ export async function GET(request: NextRequest, context: RouteContext) {
       "p.paid_on::text AS paid_on, p.method, p.reference, p.notes, p.recorded_by, p.created_at::text AS created_at, " +
       "s.buyer_name, s.buyer_phone, s.buyer_email, s.sale_price_amount::text AS sale_price_amount, " +
       "s.sale_price_currency, s.payment_mode, s.sale_date::text AS sale_date, s.down_payment_amount::text AS down_payment_amount, " +
+      "s.installment_frequency, s.installment_count, s.first_installment_date::text AS first_installment_date, " +
+      "(SELECT dp.method FROM vehicle_sale_payments dp WHERE dp.vehicle_id=s.vehicle_id AND dp.payment_type='down_payment' ORDER BY dp.created_at, dp.id LIMIT 1) AS down_payment_method, " +
+      "(SELECT dp.reference FROM vehicle_sale_payments dp WHERE dp.vehicle_id=s.vehicle_id AND dp.payment_type='down_payment' ORDER BY dp.created_at, dp.id LIMIT 1) AS down_payment_reference, " +
       "v.make, v.model, v.trim, v.model_year, v.vehicle_identifier, v.chassis_number, " +
       "COALESCE((SELECT SUM(previous.amount)::text FROM vehicle_sale_payments previous " +
       "WHERE previous.vehicle_id=p.vehicle_id AND (previous.created_at < p.created_at OR (previous.created_at = p.created_at AND previous.id < p.id))), '0.00') AS previous_paid_amount, " +
@@ -100,6 +103,11 @@ export async function GET(request: NextRequest, context: RouteContext) {
       payment_mode: row.payment_mode,
       sale_date: String(row.sale_date),
       down_payment_amount: String(row.down_payment_amount),
+      installment_frequency: row.installment_frequency ? String(row.installment_frequency) : null,
+      installment_count: row.installment_count == null ? null : Number(row.installment_count),
+      first_installment_date: row.first_installment_date ? String(row.first_installment_date) : null,
+      down_payment_method: row.down_payment_method ? String(row.down_payment_method) : null,
+      down_payment_reference: row.down_payment_reference ? String(row.down_payment_reference) : null,
       make: String(row.make),
       model: String(row.model),
       trim: row.trim ? String(row.trim) : null,

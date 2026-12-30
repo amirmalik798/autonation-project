@@ -83,6 +83,11 @@ export type PaymentReceiptPdfData = {
   payment_mode: "paid_in_full" | "installments";
   sale_date: string;
   down_payment_amount: string;
+  installment_frequency: string | null;
+  installment_count: number | null;
+  first_installment_date: string | null;
+  down_payment_method: string | null;
+  down_payment_reference: string | null;
   make: string;
   model: string;
   trim: string | null;
@@ -491,20 +496,28 @@ export async function generatePaymentReceiptPdf(data: PaymentReceiptPdfData) {
     const vehicle = [data.model_year, data.make, data.model, data.trim].filter(Boolean).join(" ");
     drawMainHeader(doc, documentTitle, "Official acknowledgement of a payment recorded in the private ledger", data.receipt_number);
 
-    doc.roundedRect(44, doc.y, doc.page.width - 88, 84, 7).fill("#F2F7F5").strokeColor("#D5E5DC").stroke();
-    doc.font("Helvetica-Bold").fontSize(7.5).fillColor(COLORS.green).text("AMOUNT RECEIVED", 58, doc.y + 13, { characterSpacing: 0.8 });
-    doc.font("Helvetica-Bold").fontSize(25).fillColor(COLORS.navy).text(formatMoney(data.amount, data.currency), 58, doc.y + 29);
-    doc.font("Helvetica").fontSize(8.2).fillColor(COLORS.muted).text(amountWords, 58, doc.y + 61, { width: doc.page.width - 120 });
-    doc.y += 98;
+    const amountCardY = doc.y;
+    doc.roundedRect(44, amountCardY, doc.page.width - 88, 84, 7).fillAndStroke("#F2F7F5", "#D5E5DC");
+    doc.font("Helvetica-Bold").fontSize(7.5).fillColor(COLORS.green).text("AMOUNT RECEIVED", 58, amountCardY + 13, { characterSpacing: 0.8 });
+    doc.font("Helvetica-Bold").fontSize(25).fillColor(COLORS.navy).text(formatMoney(data.amount, data.currency), 58, amountCardY + 29);
+    doc.font("Helvetica").fontSize(8.2).fillColor(COLORS.muted).text(amountWords, 58, amountCardY + 61, { width: doc.page.width - 120 });
+    doc.y = amountCardY + 98;
 
     sectionHeading(doc, "01  Receipt and collection details", documentTitle);
+    const seller = sellerProfile();
     keyValueGrid(doc, [
+      { label: "Issued by", value: seller.name },
+      { label: "Business address", value: seller.address },
+      { label: "Seller telephone", value: seller.phone || "Not configured" },
+      { label: "Seller email", value: seller.email || "Not configured" },
       { label: "Receipt number", value: data.receipt_number },
       { label: "Payment classification", value: data.payment_type === "down_payment" ? "Initial down payment" : "Instalment collection" },
       { label: "Payment date", value: formatDate(data.paid_on) },
       { label: "Recorded date and time", value: formatTimestamp(data.created_at) },
       { label: "Payment method", value: paymentMethodLabel(data.method) },
       { label: "Transaction / bank reference", value: data.reference },
+      { label: "Down payment method on sale", value: data.down_payment_method },
+      { label: "Down payment reference", value: data.down_payment_reference },
       { label: "Recorded by", value: data.recorded_by },
       { label: "Payment record ID", value: data.payment_id.toUpperCase() },
     ], documentTitle);
@@ -524,6 +537,10 @@ export async function generatePaymentReceiptPdf(data: PaymentReceiptPdfData) {
       { label: "Original sale date", value: formatDate(data.sale_date) },
       { label: "Agreed sale price", value: formatMoney(data.sale_price_amount, data.sale_price_currency) },
       { label: "Payment arrangement", value: data.payment_mode === "installments" ? "Instalment plan" : "Paid in full arrangement" },
+      { label: "Contract down payment", value: formatMoney(data.down_payment_amount, data.sale_price_currency) },
+      { label: "Repayment frequency", value: data.installment_frequency },
+      { label: "Scheduled instalments", value: data.installment_count },
+      { label: "First instalment date", value: formatDate(data.first_installment_date) },
     ], documentTitle);
 
     sectionHeading(doc, "04  Account reconciliation", documentTitle);
