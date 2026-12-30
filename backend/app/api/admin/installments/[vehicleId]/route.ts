@@ -225,6 +225,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
     if (remaining !== 0) throw new Error("Payment could not be fully allocated against the installment schedule.");
     await client.query("COMMIT");
     const data = await readPlan(vehicleId);
+    if (!data) return jsonResponse(request, { message: "Payment was recorded, but the plan could not be reloaded. Refresh to view the updated balance." }, 200);
     return jsonResponse(request, { message: "Payment recorded and allocated to the oldest outstanding installments.", ...data });
   } catch (error) {
     await client.query("ROLLBACK").catch(() => undefined);
