@@ -3,7 +3,7 @@ import type { PoolClient, QueryResultRow } from "pg";
 import { getPool, query } from "../../../../lib/db";
 import { isTrustedAdminOrigin, readAdminSession } from "../../../../lib/admin-auth";
 import { jsonResponse, optionsResponse } from "../../../../lib/http";
-import { centsToMoneyString, requireMoneyToCents } from "../../../../lib/money";
+import { centsToMoneyString, MAX_MONEY_CENTS, parseMoneyToCents, requireMoneyToCents } from "../../../../lib/money";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -193,7 +193,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
   const reference = typeof body.reference === "string" ? body.reference.trim().slice(0, 120) : "";
   const notes = typeof body.notes === "string" ? body.notes.trim().slice(0, 1000) : "";
 
-  if (amountCents === null || amountCents <= 0) {
+  if (amountCents === null || amountCents <= 0 || amountCents > MAX_MONEY_CENTS) {
     return jsonResponse(request, { message: "Enter a payment amount greater than zero with up to two decimal places." }, 400);
   }
   if (!isDateOnly(paidOn)) return jsonResponse(request, { message: "Choose a valid payment date." }, 400);
