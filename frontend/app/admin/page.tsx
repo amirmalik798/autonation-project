@@ -732,6 +732,7 @@ export default function AdminPage() {
           <div className="admin-page-heading">
             <div>
               <h1>Vehicle inventory</h1>
+              <p>Manage vehicle listings, specifications, images and completed sale details.</p>
             </div>
             <button type="button" className="admin-button admin-button-primary" onClick={() => { setEditingVehicle(null); setEditorOpen(true); }}>＋ Add vehicle</button>
           </div>
