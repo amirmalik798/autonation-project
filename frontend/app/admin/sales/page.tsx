@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import "../inquiries/inquiries.css";
 import "./sales.css";
+import { AdminNavigation } from "../admin-navigation";
 
 type SaleRecord = {
   vehicle_id: string;
@@ -198,6 +199,13 @@ export default function AdminSalesPage() {
     setMobileDetailOpen(true);
   }
 
+  async function handleLogout() {
+    await fetch(API_BASE + "/api/admin/auth/logout", { method: "POST", credentials: "include" }).catch(() => undefined);
+    setAuthState("logged-out");
+    setSales([]);
+    setSelected(null);
+  }
+
   if (authState === "checking") {
     return <main id="main-content" className="crm-gate"><div className="crm-gate-card"><span className="crm-wordmark">AN<span>.</span></span><h1>Loading sales records…</h1></div></main>;
   }
@@ -228,17 +236,10 @@ export default function AdminSalesPage() {
   }
 
   return (
+    <>
+    <a className="skip-link" href="#main-content">Skip to main content</a>
     <main className="crm-shell sales-shell">
-      <aside className="crm-sidebar">
-        <a className="crm-brand" href="/"><span>AN<span>.</span></span><small>AUTONATION RWANDA</small></a>
-        <a className="crm-side-link" href="/admin"><span>▦</span> Vehicle inventory</a>
-        <a className="crm-side-link" href="/admin/inquiries"><span>✉</span> Customer enquiries</a>
-        <a className="crm-side-link is-active" href="/admin/sales" aria-current="page"><span>▤</span> Sales records</a>
-        <div className="crm-sidebar-footer">
-          <div className="crm-user-chip"><span>{initials(adminEmail)}</span><div><strong>Administrator</strong><small>{adminEmail}</small></div></div>
-          <a href="/admin">Back to control centre <span>↗</span></a>
-        </div>
-      </aside>
+      <AdminNavigation active="sales" adminEmail={adminEmail} onSignOut={handleLogout}/>
 
       <section className="crm-main">
         <header className="crm-topbar">
@@ -388,5 +389,6 @@ export default function AdminSalesPage() {
         </div>
       </section>
     </main>
+    </>
   );
 }
