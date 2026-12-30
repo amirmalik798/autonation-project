@@ -231,7 +231,7 @@ function VehicleEditor({
                   <label><span>Buyer contact number *</span><input name="sale_buyer_phone" type="tel" required maxLength={40} autoComplete="tel" defaultValue={vehicle?.sale_buyer_phone || ""} placeholder="+250 7XX XXX XXX"/></label>
                   <label><span>Buyer email address <small>Optional</small></span><input name="sale_buyer_email" type="email" maxLength={254} autoComplete="email" defaultValue={vehicle?.sale_buyer_email || ""} placeholder="buyer@example.com"/></label>
                   <label><span>Date of sale *</span><input name="sale_date" type="date" required defaultValue={vehicle?.sale_date || new Date().toISOString().slice(0, 10)}/></label>
-                  <label><span>Actual sale price *</span><input name="sale_price_amount" type="number" min="0" step="0.01" required defaultValue={vehicle?.sale_price_amount ?? ""} placeholder="Enter the final agreed amount"/></label>
+                  <label><span>Final sale price * <small>Agreed transaction amount, not the listing price</small></span><input name="sale_price_amount" type="number" min="0" step="0.01" required defaultValue={vehicle?.sale_price_amount ?? ""} placeholder="Enter the final agreed amount"/></label>
                   <label><span>Sale price currency *</span><select name="sale_price_currency" defaultValue={vehicle?.sale_price_currency || "RWF"}><option>RWF</option><option>USD</option><option>EUR</option><option>GBP</option></select></label>
                 </div>
                 <label className="admin-full-field admin-agreement-field">
