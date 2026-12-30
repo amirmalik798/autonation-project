@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import "./inquiries.css";
 import { AdminNavigation } from "../admin-navigation";
 import { RecordPagination } from "../../components/record-pagination";
+import { useMobileDetailDialog } from "../../lib/use-mobile-detail-dialog";
 
 type Inquiry = {
   id: string;
@@ -114,9 +115,15 @@ export default function AdminInquiriesPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
+  const detailPanelRef = useRef<HTMLElement | null>(null);
   const inquiryRequestRef = useRef(0);
   const detailRequestRef = useRef(0);
   const appliedInquiryFiltersRef = useRef({ search: "", status: "all", priority: "all", sort: "newest" });
+  const isMobileDetailViewport = useMobileDetailDialog(
+    mobileDetailOpen,
+    detailPanelRef,
+    () => setMobileDetailOpen(false),
+  );
 
   async function loadInquiries(
     nextPage = page,
@@ -202,15 +209,6 @@ export default function AdminInquiriesPage() {
       if (requestId === detailRequestRef.current) setDetailLoading(false);
     }
   }
-
-  useEffect(() => {
-    if (!mobileDetailOpen) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMobileDetailOpen(false);
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [mobileDetailOpen]);
 
   useEffect(() => {
     let active = true;
@@ -411,7 +409,14 @@ export default function AdminInquiriesPage() {
               />
             </section>
 
-            <aside className={"crm-detail-panel" + (mobileDetailOpen ? " is-mobile-open" : "")}>
+            <aside
+              ref={detailPanelRef}
+              className={"crm-detail-panel" + (mobileDetailOpen ? " is-mobile-open" : "")}
+              role={isMobileDetailViewport && mobileDetailOpen ? "dialog" : undefined}
+              aria-modal={isMobileDetailViewport && mobileDetailOpen ? true : undefined}
+              aria-label="Customer enquiry details"
+              tabIndex={isMobileDetailViewport && mobileDetailOpen ? -1 : undefined}
+            >
               <div className="crm-mobile-detail-head"><button type="button" onClick={() => setMobileDetailOpen(false)}>← Back to inbox</button><span>LEAD DETAILS</span></div>
               {detailLoading ? (
                 <div className="crm-detail-empty"><span className="crm-loader" /><p>Opening customer record…</p></div>
