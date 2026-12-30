@@ -99,6 +99,8 @@ export function parseVehicleSale(form: FormData, status: string): Omit<VehicleSa
     }
   }
 
+  const normalizedDownPaymentCents = downPaymentCents ?? 0;
+
   return {
     buyerName,
     buyerPhone,
@@ -107,7 +109,7 @@ export function parseVehicleSale(form: FormData, status: string): Omit<VehicleSa
     salePriceCurrency,
     saleDate,
     paymentMode,
-    downPaymentAmount: centsToMoneyString(downPaymentCents),
+    downPaymentAmount: centsToMoneyString(normalizedDownPaymentCents),
     downPaymentMethod,
     downPaymentReference,
     installmentFrequency,
