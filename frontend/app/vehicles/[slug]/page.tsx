@@ -7,6 +7,7 @@ import { SiteFooter } from "../../components/site-footer";
 import { VehicleGallery } from "./vehicle-gallery";
 import { getInventoryVehicles, getVehicleBySlug, type Vehicle } from "../../lib/data";
 import "./vehicle-detail.css";
+import "../../public-experience.css";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
