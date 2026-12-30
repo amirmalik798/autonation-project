@@ -308,8 +308,11 @@ export default function AdminPage() {
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingVehicle, setEditingVehicle] = useState<AdminVehicle | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const inventoryRequestRef = useRef(0);
+  const appliedInventoryFiltersRef = useRef({ search: "", status: "all" });
 
   async function loadVehicles(searchTerm = search, status = statusFilter) {
+    const requestId = ++inventoryRequestRef.current;
     setLoading(true);
     setError("");
     const params = new URLSearchParams();
@@ -322,14 +325,28 @@ export default function AdminPage() {
         cache: "no-store",
       });
       const result = (await response.json()) as ApiResult;
+      if (requestId !== inventoryRequestRef.current) return;
       if (!response.ok) throw new Error(result.message || "Unable to load inventory.");
       setVehicles(result.vehicles || []);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Unable to load inventory.");
+      if (requestId === inventoryRequestRef.current) {
+        setError(caught instanceof Error ? caught.message : "Unable to load inventory.");
+      }
     } finally {
-      setLoading(false);
+      if (requestId === inventoryRequestRef.current) setLoading(false);
     }
   }
+
+  useEffect(() => {
+    if (authState !== "logged-in") return;
+    const previous = appliedInventoryFiltersRef.current;
+    if (previous.search === search && previous.status === statusFilter) return;
+    appliedInventoryFiltersRef.current = { search, status: statusFilter };
+    const timeout = window.setTimeout(() => {
+      void loadVehicles(search, statusFilter);
+    }, 350);
+    return () => window.clearTimeout(timeout);
+  }, [search, statusFilter, authState]);
 
   useEffect(() => {
     let active = true;
@@ -495,11 +512,11 @@ export default function AdminPage() {
             </div>
 
             <div className="admin-list-toolbar">
-              <label className="admin-list-search"><span>⌕</span><input value={search} onChange={(event) => { setSearch(event.target.value); }} onKeyDown={(event) => { if (event.key === "Enter") void loadVehicles(search, statusFilter); }} placeholder="Search make, model, IT # or number plate"/></label>
-              <select value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); void loadVehicles(search, event.target.value); }} aria-label="Filter by vehicle status">
+              <label className="admin-list-search"><span>⌕</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void loadVehicles(search, statusFilter); }} placeholder="Search make, model, IT # or number plate" aria-label="Search vehicle inventory" autoComplete="off"/><small className="admin-live-search-hint">LIVE</small></label>
+              <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter by vehicle status">
                 <option value="all">All statuses</option><option value="available">Available</option><option value="reserved">Reserved</option><option value="sold">Sold</option><option value="hidden">Hidden</option>
               </select>
-              <button type="button" className="admin-button admin-button-secondary" onClick={() => void loadVehicles(search, statusFilter)}>Search</button>
+              <button type="button" className="admin-button admin-button-secondary" onClick={() => void loadVehicles(search, statusFilter)}>Search now</button>
             </div>
 
             {error && <div className="admin-form-error admin-list-error" role="alert">{error}</div>}
