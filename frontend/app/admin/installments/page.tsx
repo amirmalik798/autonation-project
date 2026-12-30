@@ -252,6 +252,7 @@ export default function AdminInstallmentsPage() {
   const [paymentReference, setPaymentReference] = useState("");
   const [paymentNotes, setPaymentNotes] = useState("");
   const requestRef = useRef(0);
+  const planRequestRef = useRef(0);
   const appliedFiltersRef = useRef({ search: "", status: "all" });
 
   async function loadInstallments(nextPage = page, term = search, status = statusFilter) {
@@ -285,6 +286,7 @@ export default function AdminInstallmentsPage() {
   }
 
   async function loadPlan(vehicleId: string) {
+    const requestId = ++planRequestRef.current;
     setDetailLoading(true);
     setPaymentError("");
     try {
@@ -293,6 +295,7 @@ export default function AdminInstallmentsPage() {
         cache: "no-store",
       });
       const result = await response.json() as DetailApiResult;
+      if (requestId !== planRequestRef.current) return;
       if (!response.ok || !result.plan || !result.summary || !result.installments || !result.payments) {
         throw new Error(result.message || "Unable to open this installment plan.");
       }
@@ -301,10 +304,12 @@ export default function AdminInstallmentsPage() {
         financialWarnings: result.financialWarnings || [],
       });
     } catch (caught) {
-      setPaymentError(caught instanceof Error ? caught.message : "Unable to open this installment plan.");
-      setDetail(null);
+      if (requestId === planRequestRef.current) {
+        setPaymentError(caught instanceof Error ? caught.message : "Unable to open this installment plan.");
+        setDetail(null);
+      }
     } finally {
-      setDetailLoading(false);
+      if (requestId === planRequestRef.current) setDetailLoading(false);
     }
   }
 
@@ -416,6 +421,8 @@ export default function AdminInstallmentsPage() {
   }
 
   async function handleLogout() {
+    requestRef.current += 1;
+    planRequestRef.current += 1;
     await fetch(API_BASE + "/api/admin/auth/logout", {
       method: "POST",
       credentials: "include",
