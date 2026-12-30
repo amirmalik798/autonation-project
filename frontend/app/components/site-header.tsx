@@ -32,7 +32,7 @@ export function SiteHeader() {
 
   useEffect(() => {
     if (!isOpen) return;
-    const returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : menuToggleRef.current;
+    const returnFocus = menuToggleRef.current;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     headerRef.current?.querySelector<HTMLElement>('#primary-navigation a[href]')?.focus();
