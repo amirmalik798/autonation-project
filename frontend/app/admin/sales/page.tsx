@@ -237,7 +237,6 @@ export default function AdminSalesPage() {
 
   return (
     <>
-    <a className="skip-link" href="#main-content">Skip to main content</a>
     <main className="crm-shell sales-shell">
       <AdminNavigation active="sales" adminEmail={adminEmail} onSignOut={handleLogout}/>
 
