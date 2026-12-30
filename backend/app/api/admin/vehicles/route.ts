@@ -1,10 +1,10 @@
 import { NextRequest } from "next/server";
+import { randomUUID } from "node:crypto";
 import type { PoolClient, QueryResultRow } from "pg";
 import { getPool, query } from "../../../lib/db";
 import { isTrustedAdminOrigin, readAdminSession } from "../../../lib/admin-auth";
 import { jsonResponse, optionsResponse } from "../../../lib/http";
 import { deleteVehicleImage, saveVehicleImages } from "../../../lib/vehicle-uploads";
-import { deleteSaleAgreement, saveSaleAgreement } from "../../../lib/vehicle-sale-uploads";
 import { parseVehicleSale } from "../../../lib/vehicle-sales";
 import { persistVehicleSale } from "../../../lib/vehicle-installment-plans";
 import { centsToMoneyString, MAX_MONEY_CENTS, parseMoneyToCents } from "../../../lib/money";
@@ -252,20 +252,12 @@ export async function POST(request: NextRequest) {
   if (!session) return jsonResponse(request, { message: "Admin authentication required." }, 401);
 
   let saved: Awaited<ReturnType<typeof saveVehicleImages>> = [];
-  let savedAgreement: Awaited<ReturnType<typeof saveSaleAgreement>> | null = null;
   let client: PoolClient | null = null;
   try {
     const form = await request.formData();
     const vehicle = parseVehicle(form);
     const files = uploadedFiles(form);
     if (files.length === 0) throw new Error("Upload at least one vehicle photo.");
-    if (vehicle.sale) {
-      const agreementValue = form.get("sale_agreement");
-      if (!agreementValue || typeof agreementValue === "string" || agreementValue.size === 0) {
-        throw new Error("Upload a sale agreement picture before marking this vehicle sold.");
-      }
-      savedAgreement = await saveSaleAgreement(agreementValue);
-    }
     saved = await saveVehicleImages(files);
 
     client = await getPool().connect();
@@ -287,11 +279,11 @@ export async function POST(request: NextRequest) {
         [vehicleId, saved[index].imageUrl, vehicle.make + " " + vehicle.model, index, index === 0],
       );
     }
-    if (vehicle.sale && savedAgreement) {
+    if (vehicle.sale) {
       await persistVehicleSale(
         client,
         vehicleId,
-        { ...vehicle.sale, agreementFilename: savedAgreement.filename },
+        { ...vehicle.sale, agreementFilename: "generated-" + randomUUID() + ".pdf" },
         session.email,
       );
     }
@@ -300,7 +292,6 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     if (client) await client.query("ROLLBACK").catch(() => undefined);
     await Promise.all(saved.map((item) => deleteVehicleImage(item.imageUrl)));
-    if (savedAgreement) await deleteSaleAgreement(savedAgreement.filename);
     const databaseError = error as { code?: string; constraint?: string };
     const chassisConflict = databaseError.code === "23505" && databaseError.constraint === "uq_vehicles_chassis_number_not_blank";
     const message = chassisConflict

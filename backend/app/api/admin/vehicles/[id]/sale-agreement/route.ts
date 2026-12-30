@@ -2,7 +2,8 @@ import { NextRequest } from "next/server";
 import { getPool } from "../../../../../lib/db";
 import { readAdminSession } from "../../../../../lib/admin-auth";
 import { jsonResponse } from "../../../../../lib/http";
-import { readSaleAgreement } from "../../../../../lib/vehicle-sale-uploads";
+import { requireMoneyToCents } from "../../../../../lib/money";
+import { generateSaleAgreementPdf, type SaleAgreementPdfData, type AgreementScheduleItem } from "../../../../../lib/pdf-documents";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,25 +26,59 @@ export async function GET(request: NextRequest, context: RouteContext) {
 
   try {
     const result = await getPool().query(
-      "SELECT agreement_file_name FROM vehicle_sales WHERE vehicle_id = $1 LIMIT 1",
+      "SELECT s.vehicle_id::text AS vehicle_id, s.buyer_name, s.buyer_phone, s.buyer_email, " +
+      "s.sale_price_amount::text AS sale_price_amount, s.sale_price_words, s.sale_price_currency, " +
+      "s.sale_date::text AS sale_date, s.payment_mode, s.down_payment_amount::text AS down_payment_amount, " +
+      "s.installment_frequency, s.installment_count, s.first_installment_date::text AS first_installment_date, " +
+      "v.make, v.model, v.trim, v.model_year, v.vehicle_identifier, v.chassis_number, v.mileage_km, " +
+      "v.transmission, v.fuel_type, v.engine, v.drivetrain, v.body_type, v.exterior_color, v.interior_color, v.seats, v.doors, " +
+      "(SELECT p.method FROM vehicle_sale_payments p WHERE p.vehicle_id=s.vehicle_id AND p.payment_type='down_payment' ORDER BY p.created_at, p.id LIMIT 1) AS down_payment_method, " +
+      "(SELECT p.reference FROM vehicle_sale_payments p WHERE p.vehicle_id=s.vehicle_id AND p.payment_type='down_payment' ORDER BY p.created_at, p.id LIMIT 1) AS down_payment_reference, " +
+      "COALESCE((SELECT json_agg(json_build_object('installment_number', i.installment_number, 'due_date', i.due_date::text, 'amount', i.amount::text) ORDER BY i.installment_number) " +
+      "FROM vehicle_sale_installments i WHERE i.vehicle_id=s.vehicle_id), '[]'::json) AS schedule " +
+      "FROM vehicle_sales s INNER JOIN vehicles v ON v.id=s.vehicle_id WHERE s.vehicle_id=$1 LIMIT 1",
       [id],
     );
     if (!result.rowCount) return jsonResponse(request, { message: "Sale agreement not found." }, 404);
 
-    const agreement = await readSaleAgreement(String(result.rows[0].agreement_file_name));
-    if (!agreement) return jsonResponse(request, { message: "Sale agreement file is missing." }, 404);
+    const row = result.rows[0] as SaleAgreementPdfData & { schedule: AgreementScheduleItem[] | string };
+    const schedule = Array.isArray(row.schedule)
+      ? row.schedule
+      : typeof row.schedule === "string" ? JSON.parse(row.schedule) as AgreementScheduleItem[] : [];
 
-    return new Response(new Uint8Array(agreement.buffer), {
+    if (row.payment_mode === "installments") {
+      const expectedCount = Number(row.installment_count || 0);
+      const expectedBalance = requireMoneyToCents(row.sale_price_amount, "Agreed sale price") -
+        requireMoneyToCents(row.down_payment_amount, "Down payment");
+      const scheduledBalance = schedule.reduce(
+        (total, item) => total + requireMoneyToCents(item.amount, "Scheduled installment"),
+        0,
+      );
+      if (schedule.length !== expectedCount || scheduledBalance !== expectedBalance) {
+        return jsonResponse(request, {
+          message: "The saved installment schedule does not reconcile with the agreed sale price. Reconcile the plan before generating an agreement for signature.",
+        }, 409);
+      }
+    }
+
+    const reference = "AN-SA-" + row.sale_date.replace(/-/g, "") + "-" + row.vehicle_id.slice(0, 8).toUpperCase();
+    const pdf = await generateSaleAgreementPdf({ ...row, schedule }, reference);
+    const filename = "AutoNation-Sale-Agreement-" + row.vehicle_id.slice(0, 8).toUpperCase() + ".pdf";
+    return new Response(new Uint8Array(pdf), {
       status: 200,
       headers: {
-        "Content-Type": agreement.contentType,
-        "Content-Disposition": "inline; filename=\"sale-agreement\"",
+        "Content-Type": "application/pdf",
+        "Content-Disposition": "attachment; filename=\"" + filename + "\"",
         "Cache-Control": "private, no-store, max-age=0",
         "X-Content-Type-Options": "nosniff",
         "Cross-Origin-Resource-Policy": "same-site",
       },
     });
-  } catch {
-    return jsonResponse(request, { message: "Could not load the sale agreement." }, 503);
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : "Unknown document error";
+    return jsonResponse(request, {
+      message: "Could not generate the sale agreement PDF.",
+      detail: process.env.NODE_ENV === "production" ? undefined : detail,
+    }, 503);
   }
 }

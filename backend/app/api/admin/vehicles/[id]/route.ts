@@ -1,9 +1,10 @@
 import { NextRequest } from "next/server";
+import { randomUUID } from "node:crypto";
 import { getPool } from "../../../../lib/db";
 import { isTrustedAdminOrigin, readAdminSession, verifyAdminCredentials } from "../../../../lib/admin-auth";
 import { jsonResponse, optionsResponse } from "../../../../lib/http";
 import { deleteVehicleImage, saveVehicleImages } from "../../../../lib/vehicle-uploads";
-import { deleteSaleAgreement, saveSaleAgreement } from "../../../../lib/vehicle-sale-uploads";
+import { deleteSaleAgreement } from "../../../../lib/vehicle-sale-uploads";
 import { parseVehicleSale } from "../../../../lib/vehicle-sales";
 import { persistVehicleSale } from "../../../../lib/vehicle-installment-plans";
 import { centsToMoneyString, MAX_MONEY_CENTS, parseMoneyToCents } from "../../../../lib/money";
@@ -41,7 +42,6 @@ export async function PUT(request: NextRequest, context: RouteContext) {
   if (!isUuid(id)) return jsonResponse(request, { message: "Invalid vehicle ID." }, 400);
 
   let saved: Awaited<ReturnType<typeof saveVehicleImages>> = [];
-  let savedAgreement: Awaited<ReturnType<typeof saveSaleAgreement>> | null = null;
   let oldAgreementFilename: string | null = null;
   const client = await getPool().connect();
   let committed = false;
@@ -80,11 +80,6 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     const files = form.getAll("images").filter((value): value is File => typeof value !== "string" && value.size > 0);
     const removeIds = form.getAll("removeImageIds").filter((value): value is string => typeof value === "string" && isUuid(value));
     const primaryImageId = text(form, "primaryImageId", 36);
-    const agreementValue = form.get("sale_agreement");
-    if (sale && agreementValue && typeof agreementValue !== "string" && agreementValue.size > 0) {
-      savedAgreement = await saveSaleAgreement(agreementValue);
-    }
-
     saved = await saveVehicleImages(files);
 
     await client.query("BEGIN");
@@ -114,7 +109,6 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       if (vehicleResult.rowCount === 0) {
         await client.query("ROLLBACK");
         await Promise.all(saved.map((item) => deleteVehicleImage(item.imageUrl)));
-        if (savedAgreement) await deleteSaleAgreement(savedAgreement.filename);
         return jsonResponse(request, { message: "Vehicle not found." }, 404);
       }
       await client.query(
@@ -132,8 +126,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     if (remainingRows.length + saved.length === 0) throw new Error("A vehicle must keep at least one photo.");
 
     if (sale) {
-      const agreementFilename = savedAgreement?.filename || oldAgreementFilename;
-      if (!agreementFilename) throw new Error("Upload a sale agreement picture before marking this vehicle sold.");
+      const agreementFilename = oldAgreementFilename || "generated-" + randomUUID() + ".pdf";
       await persistVehicleSale(
         client,
         id,
@@ -185,14 +178,10 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     await client.query("COMMIT");
     committed = true;
     await Promise.all(removedRows.map((row) => deleteVehicleImage(String(row.image_url))));
-    if (oldAgreementFilename && savedAgreement && oldAgreementFilename !== savedAgreement.filename) {
-      await deleteSaleAgreement(oldAgreementFilename);
-    }
     return jsonResponse(request, { message: "Vehicle updated." });
   } catch (error) {
     await client.query("ROLLBACK").catch(() => undefined);
     await Promise.all(saved.map((item) => deleteVehicleImage(item.imageUrl)));
-    if (savedAgreement) await deleteSaleAgreement(savedAgreement.filename);
     const databaseError = error as { code?: string; constraint?: string };
     const chassisConflict = databaseError.code === "23505" && databaseError.constraint === "uq_vehicles_chassis_number_not_blank";
     const message = chassisConflict
