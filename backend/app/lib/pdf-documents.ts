@@ -112,9 +112,9 @@ function safeText(value: unknown, fallback = "Not provided") {
 }
 
 function centsToDecimalString(value: bigint) {
-  const sign = value < 0n ? "-" : "";
-  const absolute = value < 0n ? -value : value;
-  return sign + (absolute / 100n).toString() + "." + (absolute % 100n).toString().padStart(2, "0");
+  const sign = value < BigInt(0) ? "-" : "";
+  const absolute = value < BigInt(0) ? -value : value;
+  return sign + (absolute / BigInt(100)).toString() + "." + (absolute % BigInt(100)).toString().padStart(2, "0");
 }
 
 function formatMoney(amount: string | number, currency: string) {
@@ -122,8 +122,8 @@ function formatMoney(amount: string | number, currency: string) {
   const match = /^(\-?\d+)(?:\.(\d{1,2}))?$/.exec(raw);
   if (!match) return currency + " " + raw;
   const whole = BigInt(match[1]);
-  const sign = whole < 0n ? "-" : "";
-  const grouped = new Intl.NumberFormat("en-US").format(whole < 0n ? -whole : whole);
+  const sign = whole < BigInt(0) ? "-" : "";
+  const grouped = new Intl.NumberFormat("en-US").format(whole < BigInt(0) ? -whole : whole);
   const fractional = (match[2] || "").padEnd(2, "0");
   return currency + " " + sign + grouped + "." + fractional;
 }
@@ -332,12 +332,12 @@ function scheduleTable(doc: PdfDoc, rows: AgreementScheduleItem[], currency: str
   const total = rows.reduce((sum, row) => {
     const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(row.amount);
     if (!match) return sum;
-    return sum + BigInt(match[1]) * 100n + BigInt((match[2] || "").padEnd(2, "0"));
-  }, 0n);
+    return sum + BigInt(match[1]) * BigInt(100) + BigInt((match[2] || "").padEnd(2, "0"));
+  }, BigInt(0));
   ensureRoom(doc, 26, documentTitle);
   doc.font("Helvetica-Bold").fontSize(8.4).fillColor(COLORS.navy)
     .text("TOTAL SCHEDULED", x + widths[0] + widths[1] + 7, doc.y + 7, { width: widths[2] - 12 });
-  doc.text(formatMoney((total / 100n).toString() + "." + (total % 100n).toString().padStart(2, "0"), currency),
+  doc.text(formatMoney((total / BigInt(100)).toString() + "." + (total % BigInt(100)).toString().padStart(2, "0"), currency),
     x + widths[0] + widths[1] + 7, doc.y + 7, { width: widths[2] - 12, align: "right" });
   doc.y += 29;
 }
@@ -430,9 +430,9 @@ export async function generateSaleAgreementPdf(data: SaleAgreementPdfData, refer
         { label: "Down payment reference", value: data.down_payment_reference },
         { label: "Balance scheduled", value: formatMoney(
           centsToDecimalString(
-            (BigInt(data.sale_price_amount.split(".")[0]) * 100n +
+            (BigInt(data.sale_price_amount.split(".")[0]) * BigInt(100) +
             BigInt((data.sale_price_amount.split(".")[1] || "").padEnd(2, "0"))) -
-            (BigInt(data.down_payment_amount.split(".")[0]) * 100n +
+            (BigInt(data.down_payment_amount.split(".")[0]) * BigInt(100) +
             BigInt((data.down_payment_amount.split(".")[1] || "").padEnd(2, "0"))),
           ),
           data.sale_price_currency,
@@ -510,6 +510,8 @@ export async function generatePaymentReceiptPdf(data: PaymentReceiptPdfData) {
       { label: "Business address", value: seller.address },
       { label: "Seller telephone", value: seller.phone || "Not configured" },
       { label: "Seller email", value: seller.email || "Not configured" },
+      { label: "Registration number", value: seller.registration || "Not configured" },
+      { label: "Tax identification number", value: seller.taxId || "Not configured" },
       { label: "Receipt number", value: data.receipt_number },
       { label: "Payment classification", value: data.payment_type === "down_payment" ? "Initial down payment" : "Instalment collection" },
       { label: "Payment date", value: formatDate(data.paid_on) },

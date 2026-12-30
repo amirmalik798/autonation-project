@@ -19,13 +19,13 @@ function isUuid(value: string) {
 function moneyToCents(value: string) {
   const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(String(value).trim());
   if (!match) throw new Error("A saved payment amount is invalid and cannot be printed on a receipt.");
-  return BigInt(match[1]) * 100n + BigInt((match[2] || "").padEnd(2, "0") || "0");
+  return BigInt(match[1]) * BigInt(100) + BigInt((match[2] || "").padEnd(2, "0") || "0");
 }
 
 function centsToMoneyString(value: bigint) {
-  const sign = value < 0n ? "-" : "";
-  const absolute = value < 0n ? -value : value;
-  return sign + (absolute / 100n).toString() + "." + (absolute % 100n).toString().padStart(2, "0");
+  const sign = value < BigInt(0) ? "-" : "";
+  const absolute = value < BigInt(0) ? -value : value;
+  return sign + (absolute / BigInt(100)).toString() + "." + (absolute % BigInt(100)).toString().padStart(2, "0");
 }
 
 export async function GET(request: NextRequest, context: RouteContext) {
