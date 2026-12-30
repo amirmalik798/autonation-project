@@ -96,6 +96,7 @@ type InstallmentPlan = {
   installments: ScheduleRow[];
   payments: PaymentRecord[];
   asOfDate: string;
+  financialWarnings?: string[];
   summary: {
     totalPaid: string;
     outstanding: string;
@@ -128,6 +129,7 @@ type DetailApiResult = {
   installments?: ScheduleRow[];
   payments?: PaymentRecord[];
   asOfDate?: string;
+  financialWarnings?: string[];
   summary?: InstallmentPlan["summary"];
 };
 
@@ -270,7 +272,10 @@ export default function AdminInstallmentsPage() {
       if (!response.ok || !result.plan || !result.summary || !result.installments || !result.payments) {
         throw new Error(result.message || "Unable to open this installment plan.");
       }
-      setDetail(result as InstallmentPlan);
+      setDetail({
+        ...(result as InstallmentPlan),
+        financialWarnings: result.financialWarnings || [],
+      });
     } catch (caught) {
       setPaymentError(caught instanceof Error ? caught.message : "Unable to open this installment plan.");
       setDetail(null);
@@ -521,13 +526,19 @@ export default function AdminInstallmentsPage() {
                     <span>Agreed price <strong>{formatMoney(detail.plan.sale_price_amount, detail.plan.sale_price_currency)}</strong></span>
                     <span>Paid so far <strong>{formatMoney(detail.summary.totalPaid, detail.plan.sale_price_currency)}</strong></span>
                   </div>
-                  {Number(detail.summary.overdueAmount) > 0 ? (
+                  {detail.financialWarnings && detail.financialWarnings.length > 0 ? (
+                    <div className="crm-error" role="alert">
+                      <strong>Financial reconciliation required.</strong>
+                      <ul>{detail.financialWarnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>
+                      <p>New payments are disabled until the sale and repayment records are reconciled.</p>
+                    </div>
+                  ) : Number(detail.summary.overdueAmount) > 0 ? (
                     <p className="installment-attention-note">Overdue: {formatMoney(detail.summary.overdueAmount, detail.plan.sale_price_currency)}. Record a payment to reduce the overdue balance.</p>
                   ) : (
                     <p className="installment-on-track-note">No overdue balance on this plan.</p>
                   )}
 
-                  {Number(detail.summary.outstanding) > 0 && (
+                  {(!detail.financialWarnings || detail.financialWarnings.length === 0) && Number(detail.summary.outstanding) > 0 && (
                     <div className="crm-detail-section installment-record-payment">
                       <div className="crm-detail-section-title">RECORD A PAYMENT</div>
                       <p className="installment-payment-help">Enter the amount received. The system applies it to the oldest unpaid payment first.</p>
