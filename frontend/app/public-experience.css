@@ -943,3 +943,89 @@ p { text-wrap: pretty; }
   .inventory-card-image img,
   .desktop-nav a::after { transition: none !important; }
 }
+
+
+/* Cross-site finishing pass: stronger touch targets, native form ergonomics and safe-area spacing. */
+:root { color-scheme: dark; }
+html { scroll-padding-top: 88px; }
+body {
+  min-width: 320px;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+.site-header { z-index: 40; }
+.menu-toggle {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+}
+.desktop-nav a { min-height: 44px; }
+.button {
+  min-height: 46px;
+  border-radius: 7px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.button-nav { min-height: 42px; }
+.button:disabled,
+.inquiry-form button:disabled {
+  opacity: .56;
+  cursor: not-allowed;
+  transform: none;
+}
+:where(.inventory-search, .inventory-sort, .inventory-filter-panel, .inquiry-form) :where(input, select, textarea) {
+  min-width: 0;
+  color-scheme: dark;
+  accent-color: #ed4650;
+}
+.inventory-sort select,
+.inventory-filter-panel select,
+.inventory-filter-panel input {
+  min-height: 46px;
+  border-radius: 7px;
+}
+.inquiry-form input,
+.inquiry-form select {
+  min-height: 48px;
+  border-radius: 7px;
+}
+.inquiry-form textarea {
+  min-height: 132px;
+  border-radius: 7px;
+}
+.inquiry-form :where(input, select, textarea):focus-visible,
+.inventory-search input:focus-visible,
+.inventory-sort select:focus-visible,
+.inventory-filter-panel :where(input, select):focus-visible {
+  outline: 3px solid rgba(255,132,140,.9);
+  outline-offset: 2px;
+  border-color: rgba(255,132,140,.78);
+}
+.vehicle-detail-mobile-cta {
+  padding-bottom: calc(11px + env(safe-area-inset-bottom));
+}
+.vehicle-detail-mobile-cta .button { min-height: 46px; }
+.inventory-results-line { scroll-margin-top: 92px; }
+.inventory-grid,
+.vehicle-related-grid { align-items: stretch; }
+.inventory-card,
+.vehicle-related-card { height: 100%; }
+@media (max-width: 720px) {
+  html { scroll-padding-top: 72px; }
+  .desktop-nav a { min-height: 48px; }
+  .mobile-menu-backdrop { touch-action: manipulation; }
+  .hero-actions .button { min-height: 48px; }
+  .vehicle-detail-mobile-cta {
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.site-header, main, .site-footer) *,
+  :where(.site-header, main, .site-footer) *::before,
+  :where(.site-header, main, .site-footer) *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
