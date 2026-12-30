@@ -35,13 +35,17 @@ function readText(value: string | null, maximumLength = 80): string {
 }
 
 const sortOptions: Record<string, string> = {
-  newest: "created_at DESC",
-  year_desc: "model_year DESC, created_at DESC",
-  year_asc: "model_year ASC, created_at DESC",
-  mileage_asc: "mileage_km ASC NULLS LAST, created_at DESC",
-  price_asc: "price_amount ASC NULLS LAST, created_at DESC",
-  price_desc: "price_amount DESC NULLS LAST, created_at DESC",
-  make_asc: "make ASC, model ASC",
+  recently_updated: "updated_at DESC, created_at DESC, id DESC",
+  recently_added: "created_at DESC, id DESC",
+  oldest_added: "created_at ASC, id ASC",
+  // Keep the previous query value working for existing links or clients.
+  newest: "created_at DESC, id DESC",
+  year_desc: "model_year DESC, updated_at DESC, id DESC",
+  year_asc: "model_year ASC, updated_at DESC, id DESC",
+  mileage_asc: "mileage_km ASC NULLS LAST, updated_at DESC, id DESC",
+  price_asc: "price_amount ASC NULLS LAST, updated_at DESC, id DESC",
+  price_desc: "price_amount DESC NULLS LAST, updated_at DESC, id DESC",
+  make_asc: "make ASC, model ASC, updated_at DESC, id DESC",
 };
 
 export async function GET(request: NextRequest) {
@@ -90,7 +94,7 @@ export async function GET(request: NextRequest) {
     if (maximumMileage !== null) addFilter("mileage_km <=", maximumMileage);
 
     const requestedSort = readText(params.get("sort"), 24);
-    const orderBy = sortOptions[requestedSort] || sortOptions.newest;
+    const orderBy = sortOptions[requestedSort] || sortOptions.recently_updated;
     const page = readInteger(params.get("page"), 1, 10_000) || 1;
     const pageSize = readInteger(params.get("limit"), 1, 48) || 12;
     const offset = (page - 1) * pageSize;
