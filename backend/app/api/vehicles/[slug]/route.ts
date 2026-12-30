@@ -21,6 +21,15 @@ type VehicleDetailRow = QueryResultRow & {
   body_type: string | null;
   image_url: string;
   is_demo: boolean;
+  description: string | null;
+  condition: string;
+  engine: string | null;
+  drivetrain: string | null;
+  exterior_color: string | null;
+  interior_color: string | null;
+  seats: number | null;
+  doors: number | null;
+  features: string[];
 };
 
 type RouteContext = {
@@ -37,7 +46,8 @@ export async function GET(request: NextRequest, context: RouteContext) {
   try {
     const result = await query<VehicleDetailRow>(
       "SELECT id, slug, make, model, trim, model_year, price_amount::text, price_currency, " +
-        "transmission, fuel_type, mileage_km, body_type, image_url, is_demo " +
+        "transmission, fuel_type, mileage_km, body_type, image_url, is_demo, description, condition, " +
+        "engine, drivetrain, exterior_color, interior_color, seats, doors, features " +
         "FROM vehicles WHERE slug = $1 AND status = 'available' LIMIT 1",
       [slug],
     );
@@ -46,7 +56,24 @@ export async function GET(request: NextRequest, context: RouteContext) {
       return jsonResponse(request, { message: "This vehicle could not be found or is no longer available." }, 404);
     }
 
-    return jsonResponse(request, { vehicle: result.rows[0] });
+    const images = await query(
+      "SELECT id, image_url, alt_text, sort_order, is_primary FROM vehicle_images " +
+        "WHERE vehicle_id = $1 ORDER BY is_primary DESC, sort_order ASC, created_at ASC",
+      [result.rows[0].id],
+    );
+
+    return jsonResponse(request, {
+      vehicle: {
+        ...result.rows[0],
+        images: images.rows.length ? images.rows : [{
+          id: "cover",
+          image_url: result.rows[0].image_url,
+          alt_text: result.rows[0].make + " " + result.rows[0].model,
+          sort_order: 0,
+          is_primary: true,
+        }],
+      },
+    });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown database error";
     return jsonResponse(request, {

@@ -10,7 +10,9 @@ function allowedOrigins() {
 export function corsHeaders(request: NextRequest): HeadersInit {
   const origin = request.headers.get("origin");
   const allowlist = allowedOrigins();
-  const acceptedOrigin = origin && allowlist.includes(origin) ? origin : allowlist[0] || "http://localhost:3001";
+  const acceptedOrigin = origin && allowlist.includes(origin)
+    ? origin
+    : allowlist[0] || "http://localhost:3001";
 
   return {
     "Access-Control-Allow-Origin": acceptedOrigin,

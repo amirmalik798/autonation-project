@@ -73,6 +73,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       const vehicleResult = await client.query("SELECT image_url FROM vehicles WHERE id = $1 FOR UPDATE", [id]);
       if (vehicleResult.rowCount === 0) {
         await client.query("ROLLBACK");
+        await Promise.all(saved.map((item) => deleteVehicleImage(item.imageUrl)));
         return jsonResponse(request, { message: "Vehicle not found." }, 404);
       }
       await client.query(

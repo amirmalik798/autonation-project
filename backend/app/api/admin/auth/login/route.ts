@@ -1,11 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import {
   adminCookieOptions,
   createAdminSessionToken,
   isAdminConfigured,
   verifyAdminCredentials,
 } from "../../../../lib/admin-auth";
-import { jsonResponse } from "../../../../lib/http";
+import { jsonResponse, optionsResponse } from "../../../../lib/http";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -52,16 +52,14 @@ export async function POST(request: NextRequest) {
   }
 
   attempts.delete(key);
-  const response = NextResponse.json(
-    { authenticated: true, email: email.trim().toLowerCase() },
-    { headers: { ...Object.fromEntries(new Headers().entries()), ...{} } },
-  );
+  const response = jsonResponse(request, {
+    authenticated: true,
+    email: email.trim().toLowerCase(),
+  });
   response.cookies.set("autonation_admin_session", createAdminSessionToken(email), adminCookieOptions());
-  const origin = request.headers.get("origin");
-  if (origin) {
-    response.headers.set("Access-Control-Allow-Origin", origin);
-    response.headers.set("Access-Control-Allow-Credentials", "true");
-    response.headers.set("Vary", "Origin");
-  }
   return response;
+}
+
+export function OPTIONS(request: NextRequest) {
+  return optionsResponse(request);
 }

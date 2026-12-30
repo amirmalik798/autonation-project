@@ -1,9 +1,9 @@
 import { NextRequest } from "next/server";
-import type { QueryResultRow } from "pg";
+import type { PoolClient, QueryResultRow } from "pg";
 import { getPool, query } from "../../../lib/db";
 import { readAdminSession } from "../../../lib/admin-auth";
 import { jsonResponse, optionsResponse } from "../../../lib/http";
-import { saveVehicleImages } from "../../../lib/vehicle-uploads";
+import { deleteVehicleImage, saveVehicleImages } from "../../../lib/vehicle-uploads";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -162,7 +162,7 @@ export async function POST(request: NextRequest) {
   if (!session) return jsonResponse(request, { message: "Admin authentication required." }, 401);
 
   let saved: Awaited<ReturnType<typeof saveVehicleImages>> = [];
-  let client: Awaited<ReturnType<ReturnType<typeof getPool>["connect"]>> | null = null;
+  let client: PoolClient | null = null;
   try {
     const form = await request.formData();
     const vehicle = parseVehicle(form);
@@ -193,7 +193,7 @@ export async function POST(request: NextRequest) {
     return jsonResponse(request, { message: "Vehicle created.", id: vehicleId, slug }, 201);
   } catch (error) {
     if (client) await client.query("ROLLBACK").catch(() => undefined);
-    await Promise.all(saved.map((item) => import("../../../lib/vehicle-uploads").then((module) => module.deleteVehicleImage(item.imageUrl))));
+    await Promise.all(saved.map((item) => deleteVehicleImage(item.imageUrl)));
     const message = error instanceof Error ? error.message : "Unable to create vehicle.";
     return jsonResponse(request, { message }, message.includes("required") || message.includes("valid") || message.includes("Upload") ? 400 : 503);
   } finally {

@@ -23,8 +23,9 @@ export function isAdminConfigured() {
 }
 
 function sign(value: string) {
-  const secret = configuredValue("ADMIN_SESSION_SECRET");
-  return createHmac("sha256", secret).update(value).digest("base64url");
+  return createHmac("sha256", configuredValue("ADMIN_SESSION_SECRET"))
+    .update(value)
+    .digest("base64url");
 }
 
 function safeEqual(left: string, right: string) {
@@ -65,8 +66,7 @@ export function readAdminSession(request: NextRequest): SessionPayload | null {
   const [encoded, signature, extra] = token.split(".");
   if (!encoded || !signature || extra) return null;
 
-  const expectedSignature = sign(encoded);
-  if (!safeEqual(signature, expectedSignature)) return null;
+  if (!safeEqual(signature, sign(encoded))) return null;
 
   try {
     const payload = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8")) as SessionPayload;
