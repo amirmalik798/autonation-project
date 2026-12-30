@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import "../inquiries/inquiries.css";
 import "./sales.css";
 import { AdminNavigation } from "../admin-navigation";
+import { RecordPagination } from "../../components/record-pagination";
 
 type SaleRecord = {
   vehicle_id: string;
@@ -390,13 +391,16 @@ export default function AdminSalesPage() {
                 ))}
               </div>
 
-              <div className="crm-pagination">
-                <span>PAGE {page} OF {pages}</span>
-                <div>
-                  <button type="button" onClick={() => void loadSales(Math.max(1, page - 1), search, appliedDateFrom, appliedDateTo)} disabled={page <= 1 || loading}>← Previous</button>
-                  <button type="button" onClick={() => void loadSales(Math.min(pages, page + 1), search, appliedDateFrom, appliedDateTo)} disabled={page >= pages || loading}>Next →</button>
-                </div>
-              </div>
+              <RecordPagination
+                currentPage={page}
+                totalPages={pages}
+                totalRecords={total}
+                pageSize={25}
+                itemLabel="sales"
+                isLoading={loading}
+                ariaLabel="Sales ledger pagination"
+                onPageChange={(nextPage) => void loadSales(nextPage, search, appliedDateFrom, appliedDateTo)}
+              />
             </section>
 
             <aside className={"crm-detail-panel sales-detail-panel" + (mobileDetailOpen ? " is-mobile-open" : "")}>
