@@ -636,7 +636,6 @@ export default function AdminPage() {
 
   return (
     <>
-    <a className="skip-link" href="#main-content">Skip to main content</a>
     <main className="admin-shell">
       <AdminNavigation active="inventory" adminEmail={adminEmail} onSignOut={handleLogout}/>
 
