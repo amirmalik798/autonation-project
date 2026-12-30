@@ -36,18 +36,18 @@ function underOneThousand(value: number): string {
 }
 
 function integerToWords(value: bigint): string {
-  if (value === 0n) return "zero";
+  if (value === BigInt(0)) return "zero";
   const parts: string[] = [];
   let remaining = value;
   let scaleIndex = 0;
-  while (remaining > 0n) {
-    const group = Number(remaining % 1000n);
+  while (remaining > BigInt(0)) {
+    const group = Number(remaining % BigInt(1000));
     if (group > 0) {
       const words = underOneThousand(group);
       const scale = scales[scaleIndex];
       parts.unshift(scale ? words + " " + scale : words);
     }
-    remaining /= 1000n;
+    remaining /= BigInt(1000);
     scaleIndex += 1;
   }
   return parts.join(" ");
@@ -60,11 +60,11 @@ export function amountToWords(amount: string | number | null | undefined, curren
 
   const whole = BigInt(match[1]);
   const minor = BigInt((match[2] || "").padEnd(2, "0") || "0");
-  const cents = whole * 100n + minor;
-  if (cents <= 0n || cents > 99999999999999n) return "";
+  const cents = whole * BigInt(100) + minor;
+  if (cents <= BigInt(0) || cents > BigInt("99999999999999")) return "";
 
-  const majorUnits = cents / 100n;
-  const minorUnits = cents % 100n;
+  const majorUnits = cents / BigInt(100);
+  const minorUnits = cents % BigInt(100);
   const currency = currencyNames[currencyCode] || {
     singular: currencyCode,
     plural: currencyCode,
@@ -72,11 +72,11 @@ export function amountToWords(amount: string | number | null | undefined, curren
     minorPlural: "minor units",
   };
   let wording = integerToWords(majorUnits) + " " +
-    (majorUnits === 1n ? currency.singular : currency.plural);
+    (majorUnits === BigInt(1) ? currency.singular : currency.plural);
 
-  if (minorUnits > 0n) {
+  if (minorUnits > BigInt(0)) {
     wording += " and " + integerToWords(minorUnits) + " " +
-      (minorUnits === 1n ? currency.minorSingular : currency.minorPlural);
+      (minorUnits === BigInt(1) ? currency.minorSingular : currency.minorPlural);
   }
 
   return wording.charAt(0).toUpperCase() + wording.slice(1) + " only.";
