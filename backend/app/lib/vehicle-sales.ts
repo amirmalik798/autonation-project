@@ -1,4 +1,4 @@
-import { centsToMoneyString, parseMoneyToCents } from "./money";
+import { centsToMoneyString, MAX_MONEY_CENTS, parseMoneyToCents } from "./money";
 
 export type PaymentMethod =
   | "cash"
@@ -69,7 +69,7 @@ export function parseVehicleSale(form: FormData, status: string): Omit<VehicleSa
   if (buyerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(buyerEmail)) {
     throw new Error("Enter a valid buyer email address or leave it empty.");
   }
-  if (!priceRaw || salePriceCents === null || salePriceCents <= 0) {
+  if (!priceRaw || salePriceCents === null || salePriceCents <= 0 || salePriceCents > MAX_MONEY_CENTS) {
     throw new Error("Enter a valid agreed sale price with up to two decimal places.");
   }
   if (!/^[A-Z]{3}$/.test(salePriceCurrency)) throw new Error("Choose a valid sale price currency.");
@@ -80,7 +80,7 @@ export function parseVehicleSale(form: FormData, status: string): Omit<VehicleSa
 
   if (paymentMode === "installments") {
     if (downPaymentCents === null || downPaymentCents < 0 ||
-      downPaymentCents >= salePriceCents) {
+      downPaymentCents > MAX_MONEY_CENTS || downPaymentCents >= salePriceCents) {
       throw new Error("The down payment must be at least zero and less than the agreed sale price.");
     }
     const remainingCents = salePriceCents - downPaymentCents;
