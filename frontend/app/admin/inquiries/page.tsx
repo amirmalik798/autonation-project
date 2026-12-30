@@ -307,7 +307,6 @@ export default function AdminInquiriesPage() {
 
   return (
     <>
-    <a className="skip-link" href="#main-content">Skip to main content</a>
     <main className="crm-shell">
       <AdminNavigation active="inquiries" adminEmail={adminEmail} onSignOut={handleLogout}/>
 
