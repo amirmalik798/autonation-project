@@ -42,7 +42,7 @@ export default async function VehiclesPage() {
         </div>
       </section>
 
-      <InventoryBrowser initialVehicles={inventory.vehicles} initialCount={inventory.count} />
+      <InventoryBrowser initialVehicles={inventory.vehicles} initialCount={inventory.count} initialFacets={inventory.facets} />
 
       <section className="vehicles-assistance" aria-labelledby="vehicles-assistance-title">
         <div className="container vehicles-assistance-inner">
