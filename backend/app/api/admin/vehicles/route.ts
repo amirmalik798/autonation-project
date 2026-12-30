@@ -51,6 +51,7 @@ type AdminVehicleRow = QueryResultRow & {
   installment_frequency: string | null;
   installment_count: number | null;
   first_installment_date: string | null;
+  has_installment_payments: boolean;
 };
 
 function text(form: FormData, name: string, maximum = 500) {
@@ -191,7 +192,8 @@ export async function GET(request: NextRequest) {
       "s.sale_price_amount::text AS sale_price_amount, s.sale_price_currency AS sale_price_currency, " +
       "s.sale_date::text AS sale_date, (s.agreement_file_name IS NOT NULL) AS has_sale_agreement, " +
       "s.payment_mode, s.down_payment_amount::text AS down_payment_amount, s.installment_frequency, " +
-      "s.installment_count, s.first_installment_date::text AS first_installment_date " +
+      "s.installment_count, s.first_installment_date::text AS first_installment_date, " +
+      "EXISTS (SELECT 1 FROM vehicle_sale_payments p WHERE p.vehicle_id = v.id) AS has_installment_payments " +
       "FROM vehicles v LEFT JOIN vehicle_sales s ON s.vehicle_id = v.id " + filter +
       "ORDER BY v.updated_at DESC LIMIT $" + limitParameter + " OFFSET $" + offsetParameter,
       listValues,
