@@ -17,6 +17,7 @@ type AdminVehicle = {
   make: string;
   model: string;
   trim?: string | null;
+  vehicle_identifier?: string | null;
   model_year: number;
   price_amount?: string | number | null;
   price_currency?: string;
@@ -78,11 +79,16 @@ function VehicleEditor({
 
   useEffect(() => {
     const returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const firstField = modalRef.current?.querySelector<HTMLElement>(
       'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled])'
     );
     firstField?.focus();
-    return () => returnFocus?.focus();
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      returnFocus?.focus();
+    };
   }, []);
 
   function handleModalKeyDown(event: KeyboardEvent<HTMLElement>) {
@@ -144,7 +150,7 @@ function VehicleEditor({
       <section ref={modalRef} className="admin-editor-modal" role="dialog" aria-modal="true" aria-labelledby="admin-editor-title" onKeyDown={handleModalKeyDown}>
         <div className="admin-editor-header">
           <div>
-            <span className="admin-kicker">INVENTORY MANAGEMENT</span>
+            <span className="admin-kicker">VEHICLE RECORD</span>
             <h2 id="admin-editor-title">{vehicle ? "Edit vehicle" : "Add a vehicle"}</h2>
           </div>
           <button className="admin-icon-button" type="button" onClick={onClose} disabled={saving} aria-label="Close editor">×</button>
@@ -159,6 +165,7 @@ function VehicleEditor({
               <label><span>Make *</span><input name="make" required maxLength={80} defaultValue={vehicle?.make || ""} placeholder="e.g. Toyota"/></label>
               <label><span>Model *</span><input name="model" required maxLength={100} defaultValue={vehicle?.model || ""} placeholder="e.g. Land Cruiser Prado"/></label>
               <label><span>Model year *</span><input name="model_year" type="number" min="1950" max="2100" required defaultValue={vehicle?.model_year || new Date().getFullYear()}/></label>
+              <label><span>IT # / Number Plate</span><input name="vehicle_identifier" type="text" maxLength={60} autoCapitalize="characters" spellCheck={false} defaultValue={vehicle?.vehicle_identifier || ""} placeholder="e.g. IT-0042 or RAB 123 A"/></label>
               <label><span>Trim / variant</span><input name="trim" maxLength={120} defaultValue={vehicle?.trim === "Illustrative listing" ? "" : vehicle?.trim || ""} placeholder="e.g. TX-L, VX, Limited"/></label>
               <label><span>Body style</span><select name="body_type" defaultValue={vehicle?.body_type || "SUV"}><option value="">Select body style</option>{["SUV","Sedan","Hatchback","Pickup","Coupe","Van","Wagon","Convertible","Crossover","Other"].map((value) => <option key={value}>{value}</option>)}</select></label>
               <label><span>Condition</span><select name="condition" defaultValue={vehicle?.condition || "used"}><option value="new">New</option><option value="used">Used</option><option value="certified">Certified pre-owned</option></select></label>
@@ -440,7 +447,7 @@ export default function AdminPage() {
             </div>
 
             <div className="admin-list-toolbar">
-              <label className="admin-list-search"><span>⌕</span><input value={search} onChange={(event) => { setSearch(event.target.value); }} onKeyDown={(event) => { if (event.key === "Enter") void loadVehicles(search, statusFilter); }} placeholder="Search vehicles"/></label>
+              <label className="admin-list-search"><span>⌕</span><input value={search} onChange={(event) => { setSearch(event.target.value); }} onKeyDown={(event) => { if (event.key === "Enter") void loadVehicles(search, statusFilter); }} placeholder="Search make, model, IT # or number plate"/></label>
               <select value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); void loadVehicles(search, event.target.value); }} aria-label="Filter by vehicle status">
                 <option value="all">All statuses</option><option value="available">Available</option><option value="reserved">Reserved</option><option value="sold">Sold</option><option value="hidden">Hidden</option>
               </select>
@@ -465,7 +472,12 @@ export default function AdminPage() {
                       <span>{vehicle.model_year} · {vehicle.body_type || "Vehicle"} · {vehicle.condition || "Used"}</span>
                       <h3>{vehicle.make} {vehicle.model}</h3>
                       {vehicle.trim && <p>{vehicle.trim}</p>}
-                      <div className="admin-vehicle-tags">{vehicle.transmission && <span>{vehicle.transmission}</span>}{vehicle.fuel_type && <span>{vehicle.fuel_type}</span>}<span>{vehicle.images?.length || 1} photo{(vehicle.images?.length || 1) === 1 ? "" : "s"}</span></div>
+                      <div className="admin-vehicle-tags">
+                        {vehicle.vehicle_identifier && <span className="admin-vehicle-identifier">IT # / Plate · {vehicle.vehicle_identifier}</span>}
+                        {vehicle.transmission && <span>{vehicle.transmission}</span>}
+                        {vehicle.fuel_type && <span>{vehicle.fuel_type}</span>}
+                        <span>{vehicle.images?.length || 1} photo{(vehicle.images?.length || 1) === 1 ? "" : "s"}</span>
+                      </div>
                     </div>
                     <div className="admin-vehicle-price"><small>LISTING PRICE</small><strong>{formatPrice(vehicle)}</strong><span className={"admin-status status-" + vehicle.status}>{vehicle.status}</span></div>
                     <div className="admin-vehicle-actions">
