@@ -51,11 +51,11 @@ type ApiResult = {
   revenueByCurrency?: RevenueTotal[];
 };
 
-const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3002").replace(/\\/$/, "");
+const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3002").replace(/\/$/, "");
 const EMPTY_STATS: SalesStats = { total: 0, this_month: 0, today: 0, agreements_on_file: 0 };
 
 function initials(name: string) {
-  return name.trim().split(/\\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase() || "AN";
+  return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase() || "AN";
 }
 
 function vehicleName(sale: SaleRecord) {
@@ -73,7 +73,7 @@ function formatMoney(amount: string | number | null | undefined, currency: strin
 
 function dateLabel(value: string | null | undefined) {
   if (!value) return "—";
-  const dateValue = /^\\d{4}-\\d{2}-\\d{2}$/.test(value) ? value + "T00:00:00" : value;
+  const dateValue = /^\d{4}-\d{2}-\d{2}$/.test(value) ? value + "T00:00:00" : value;
   const date = new Date(dateValue);
   if (Number.isNaN(date.getTime())) return "—";
   return new Intl.DateTimeFormat("en-RW", {
@@ -355,7 +355,7 @@ export default function AdminSalesPage() {
                   <div className="crm-detail-section">
                     <div className="crm-detail-section-title">BUYER INFORMATION</div>
                     <div className="crm-contact-line"><small>BUYER NAME</small><strong>{selected.buyer_name}</strong></div>
-                    <div className="crm-contact-line"><small>CONTACT NUMBER</small><a href={"tel:" + selected.buyer_phone.replace(/[^+\\d]/g, "")}>{selected.buyer_phone}</a></div>
+                    <div className="crm-contact-line"><small>CONTACT NUMBER</small><a href={"tel:" + selected.buyer_phone.replace(/[^+\d]/g, "")}>{selected.buyer_phone}</a></div>
                     <div className="crm-contact-line"><small>EMAIL ADDRESS</small>{selected.buyer_email ? <a href={"mailto:" + selected.buyer_email}>{selected.buyer_email}</a> : <strong>Not provided</strong>}</div>
                   </div>
 
