@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./admin-navigation.css";
 
 type AdminSection = "inventory" | "inquiries" | "sales";
@@ -86,13 +86,6 @@ export function AdminNavigation({ active, adminEmail, onSignOut, disabled = fals
     }
   }
 
-  function handleSidebarKeyDown(event: KeyboardEvent<HTMLElement>) {
-    if (event.key === "Escape" && isOpen) {
-      event.preventDefault();
-      setIsOpen(false);
-    }
-  }
-
   return (
     <>
       <button
@@ -124,7 +117,6 @@ export function AdminNavigation({ active, adminEmail, onSignOut, disabled = fals
         className={"admin-navigation-sidebar" + (isOpen ? " is-open" : "")}
         aria-label="Admin navigation"
         aria-hidden={isMobile && !isOpen}
-        onKeyDown={handleSidebarKeyDown}
       >
         <div className="admin-navigation-brand-row">
           <a className="admin-navigation-brand" href="/" tabIndex={!isMobile || isOpen ? 0 : -1} onClick={() => setIsOpen(false)}>
