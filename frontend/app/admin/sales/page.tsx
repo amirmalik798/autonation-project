@@ -14,6 +14,8 @@ type SaleRecord = {
   sale_price_amount: string;
   sale_price_currency: string;
   sale_date: string;
+  payment_mode: "paid_in_full" | "installments";
+  down_payment_amount: string;
   created_at: string;
   has_sale_agreement: boolean;
   slug: string;
@@ -383,7 +385,7 @@ export default function AdminSalesPage() {
                       <span className="sales-row-title">{sale.buyer_name}<small>{dateLabel(sale.sale_date)}</small></span>
                       <span className="sales-row-vehicle">{vehicleName(sale)}</span>
                       <span className="sales-row-contact">{sale.buyer_phone}{sale.buyer_email ? " · " + sale.buyer_email : ""}</span>
-                      <span className="sales-row-tags"><i>COMPLETED SALE</i>{sale.has_sale_agreement && <i className="has-agreement">AGREEMENT ON FILE</i>}</span>
+                      <span className="sales-row-tags"><i>COMPLETED SALE</i>{sale.payment_mode === "installments" && <i className="is-financed">INSTALLMENTS</i>}{sale.has_sale_agreement && <i className="has-agreement">AGREEMENT ON FILE</i>}</span>
                     </span>
                     <span className="sales-row-amount">{formatMoney(sale.sale_price_amount, sale.sale_price_currency)}</span>
                     <span className="sales-row-arrow">↗</span>
@@ -437,6 +439,7 @@ export default function AdminSalesPage() {
                     <div className="crm-detail-section-title">TRANSACTION DETAILS</div>
                     <div className="crm-contact-line"><small>FINAL SALE PRICE</small><strong className="sales-final-price">{formatMoney(selected.sale_price_amount, selected.sale_price_currency)}</strong></div>
                     <div className="crm-contact-line"><small>DATE OF SALE</small><strong>{dateLabel(selected.sale_date)}</strong></div>
+                    <div className="crm-contact-line"><small>PAYMENT ARRANGEMENT</small><strong>{selected.payment_mode === "installments" ? "Installment plan" : "Paid in full"}</strong></div>
                     <div className="crm-contact-line"><small>RECORD CREATED</small><strong>{dateLabel(selected.created_at)}</strong></div>
                     <div className="crm-contact-line"><small>SALE AGREEMENT</small>{selected.has_sale_agreement ? <a href={API_BASE + "/api/admin/vehicles/" + selected.vehicle_id + "/sale-agreement"} target="_blank" rel="noreferrer">Open private agreement ↗</a> : <strong>Not available</strong>}</div>
                   </div>
@@ -448,6 +451,7 @@ export default function AdminSalesPage() {
                       <div><strong>{vehicleName(selected)}</strong><small>{selected.trim || "Standard specification"}</small></div>
                     </div>
                     <div className="crm-contact-line"><small>IT # / NUMBER PLATE</small><strong>{selected.vehicle_identifier || "Not recorded"}</strong></div>
+                    {selected.payment_mode === "installments" && <a className="sales-vehicle-link" href="/admin/installments">Manage installment payments ↗</a>}
                     <div className="crm-contact-line"><small>CURRENT INVENTORY STATUS</small><strong>{vehicleStatusLabel(selected.vehicle_status)}</strong></div>
                     <div className="crm-contact-line"><small>CURRENT LISTING PRICE</small><strong>{selected.listing_price_amount == null ? "Price on request" : formatMoney(selected.listing_price_amount, selected.listing_price_currency)}</strong></div>
                     <a className="sales-vehicle-link" href={"/vehicles/" + selected.slug} target="_blank" rel="noreferrer">View public vehicle page ↗</a>
