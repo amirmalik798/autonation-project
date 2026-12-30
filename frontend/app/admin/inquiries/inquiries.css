@@ -158,3 +158,80 @@
 @media(max-width:1250px){.crm-workspace{grid-template-columns:minmax(0,1fr)}.crm-detail-panel{position:static;max-height:none}.crm-detail-empty{min-height:300px}}
 @media(max-width:900px){.crm-shell{grid-template-columns:1fr}.crm-sidebar{position:static;height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;gap:7px;padding:11px 16px;border-right:0;border-bottom:1px solid var(--crm-line)}.crm-brand{margin-right:auto}.crm-brand small{font-size:8px}.crm-side-label,.crm-sidebar-footer{display:none}.crm-side-link{min-height:35px;margin:0;padding:0 8px;font-size:10px}.crm-side-link>span{width:auto}.crm-side-link b{display:none}.crm-topbar{min-height:54px}}
 @media(max-width:650px){.crm-content{padding:22px 14px}.crm-page-heading{align-items:flex-start;flex-direction:column;gap:13px;margin-bottom:19px}.crm-page-heading h1{font-size:34px}.crm-heading-meta{font-size:8px}.crm-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}.crm-stat-card{min-height:105px;padding:13px}.crm-stat-top{font-size:8px}.crm-stat-top i{width:23px;height:23px}.crm-stat-card>strong{font-size:26px}.crm-search-row{grid-template-columns:1fr 115px;padding:10px}.crm-search-box{grid-column:1/-1}.crm-search-submit{min-height:38px}.crm-filter-tabs{padding:0 8px}.crm-filter-tabs button{min-height:43px;font-size:9px}.crm-panel-heading{min-height:72px;padding:13px}.crm-panel-heading h2{font-size:17px}.crm-refresh{min-height:31px}.crm-refresh span{display:none}.crm-lead-row{min-height:104px;gap:9px;padding:13px 11px}.crm-avatar{width:32px;height:32px;font-size:9px}.crm-lead-name{font-size:11px}.crm-lead-name small{font-size:8px}.crm-lead-preview{font-size:9px}.crm-list-caption{padding:0 12px;font-size:7px}.crm-list-caption small{font-size:8px}.crm-detail-panel{display:none;position:fixed;z-index:30;inset:0;max-height:100vh;overflow-y:auto;border:0;background:#0d1726}.crm-detail-panel.is-mobile-open{display:block}.crm-mobile-detail-head{position:sticky;z-index:4;top:0;display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 14px;border-bottom:1px solid var(--crm-line);background:rgba(8,13,23,.96)}.crm-mobile-detail-head button{padding:6px 0;border:0;background:transparent;color:#ff929a;font:inherit;font-size:10px;cursor:pointer}.crm-mobile-detail-head span{color:#aebdcd;font-size:8px;font-weight:800;letter-spacing:.12em}.crm-detail-heading{padding-top:15px}.crm-footer{flex-direction:column;font-size:7px}.crm-footer span:last-child{text-align:left}}
+
+
+/* Readability pass for the customer relationship workspace. */
+.crm-shell { font-size: 15px; line-height: 1.6; }
+.crm-shell p { line-height: 1.65; }
+.crm-brand small { font-size: 10px; color: #d0d9e4; letter-spacing: .1em; }
+.crm-side-link { font-size: 14px; min-height: 49px; }
+.crm-side-link b { font-size: 11px; }
+.crm-user-chip strong { font-size: 13px; }
+.crm-user-chip small { font-size: 11px; color: #c1ccda; }
+.crm-sidebar-footer > a { font-size: 13px; }
+.crm-topbar > div { font-size: 12px; }
+.crm-topbar > div strong { font-size: 14px; }
+.crm-topbar > a { font-size: 13px; }
+.crm-kicker { font-size: 11px; line-height: 1.5; color: #c0ccda; letter-spacing: .12em; }
+.crm-page-heading p { font-size: 15px; line-height: 1.7; color: #c5d0dc; }
+.crm-heading-meta { font-size: 11px; color: #c3ceda; }
+.crm-stat-top { font-size: 11px; line-height: 1.5; color: #c1ccda; }
+.crm-stat-card > small { font-size: 12px; line-height: 1.5; color: #bdc9d7; }
+.crm-panel-heading h2 { font-size: 22px; }
+.crm-refresh { font-size: 12px; min-height: 38px; }
+.crm-search-row { gap: 9px; }
+.crm-search-box input { font-size: 16px; line-height: 1.5; }
+.crm-search-box input::placeholder { color: #9eafc1; }
+.crm-search-row select { font-size: 14px; min-height: 42px; }
+.crm-search-submit { font-size: 13px; min-height: 42px; }
+.crm-filter-tabs button { font-size: 12px; min-height: 50px; }
+.crm-filter-tabs button span { font-size: 11px; }
+.crm-list-caption { font-size: 10px; line-height: 1.5; color: #bdc9d7; }
+.crm-list-caption small { font-size: 11px; color: #aab9c9; }
+.crm-lead-name { font-size: 14px; line-height: 1.45; }
+.crm-lead-name small { font-size: 11px; }
+.crm-lead-interest { font-size: 12px; line-height: 1.45; }
+.crm-lead-preview { font-size: 13px; line-height: 1.55; color: #c2cedb; }
+.crm-status, .crm-priority { font-size: 11px; line-height: 1.4; min-height: 22px; padding-inline: 8px; }
+.crm-pagination > span { font-size: 10px; }
+.crm-pagination button { font-size: 12px; min-height: 36px; }
+.crm-detail-reference { font-size: 10px; }
+.crm-customer-identity p { font-size: 13px; line-height: 1.5; }
+.crm-contact-actions a small { font-size: 12px; }
+.crm-detail-section-title { font-size: 10px; line-height: 1.5; }
+.crm-contact-line small { font-size: 10px; color: #b1becc; }
+.crm-contact-line strong, .crm-contact-line a { font-size: 13px; line-height: 1.55; }
+.crm-message-card { font-size: 14px; line-height: 1.7; color: #e0e7ef; }
+.crm-control-field > span { font-size: 10px; line-height: 1.5; color: #b6c3d1; }
+.crm-control-field select, .crm-control-field input { font-size: 16px; min-height: 46px; line-height: 1.5; }
+.crm-assign-form > button, .crm-notes-section form button { font-size: 13px; min-height: 42px; }
+.crm-notes-section textarea { font-size: 15px; line-height: 1.6; min-height: 96px; }
+.crm-notes-section > small { font-size: 11px; line-height: 1.6; color: #aebccc; }
+.crm-timeline-item p { font-size: 13px; line-height: 1.6; }
+.crm-timeline-item small { font-size: 11px; line-height: 1.5; color: #aebccc; }
+.crm-no-activity { font-size: 13px; }
+.crm-detail-empty strong { font-size: 15px; }
+.crm-detail-empty p { font-size: 13px; line-height: 1.7; color: #bdc9d7; }
+.crm-footer { font-size: 10px; line-height: 1.6; color: #aebccc; }
+.crm-gate-card > p { font-size: 11px; line-height: 1.5; color: #c0ccda; }
+.crm-gate-card h1 { font-size: 28px; line-height: 1.2; }
+.crm-gate-card > span:not(.crm-wordmark) { font-size: 14px; line-height: 1.7; color: #c1ccda; }
+.crm-gate-card > a { font-size: 13px; }
+.crm-gate-card > small { font-size: 12px; line-height: 1.6; color: #aebccc; }
+
+@media (max-width: 650px) {
+  .crm-side-link { font-size: 12px; min-height: 40px; }
+  .crm-page-heading p { font-size: 14px; }
+  .crm-stat-top { font-size: 10px; }
+  .crm-stat-card > small { font-size: 11px; }
+  .crm-search-row select { font-size: 14px; }
+  .crm-filter-tabs button { font-size: 11px; }
+  .crm-lead-name { font-size: 13px; }
+  .crm-lead-name small { font-size: 10px; }
+  .crm-lead-preview { font-size: 12px; }
+  .crm-list-caption { font-size: 9px; }
+  .crm-list-caption small { font-size: 10px; }
+  .crm-mobile-detail-head button { font-size: 13px; }
+  .crm-mobile-detail-head span { font-size: 10px; }
+  .crm-footer { font-size: 9px; }
+}

@@ -1499,3 +1499,64 @@
 .admin-vehicle-form input[type="radio"] {
   accent-color: #d53540;
 }
+
+
+/* Readability pass for the vehicle administration workspace. */
+.admin-shell { font-size: 15px; line-height: 1.6; }
+.admin-shell p { line-height: 1.65; }
+.admin-sidebar-brand small { font-size: 10px; line-height: 1.45; color: #d0d9e4; letter-spacing: .11em; }
+.admin-sidebar-label, .admin-kicker { font-size: 11px; line-height: 1.5; color: #c0ccda; letter-spacing: .12em; }
+.admin-side-link { font-size: 14px; min-height: 49px; }
+.admin-side-link b { font-size: 11px; }
+.admin-user-chip strong { font-size: 13px; }
+.admin-user-chip small { font-size: 11px; color: #c0ccda; }
+.admin-sidebar-bottom > button { font-size: 13px; }
+.admin-topbar > div { font-size: 12px; }
+.admin-topbar > div strong { font-size: 14px; }
+.admin-topbar > a { font-size: 13px; }
+.admin-page-heading p { font-size: 15px; line-height: 1.7; color: #c2cedb; }
+.admin-button { font-size: 14px; min-height: 48px; }
+.admin-stat-card small { font-size: 11px; line-height: 1.5; color: #c1ccda; }
+.admin-stat-card > div > span { font-size: 12px; line-height: 1.5; color: #b3c0cf; }
+.admin-panel-heading h2 { font-size: 22px; }
+.admin-refresh-button { font-size: 13px; }
+.admin-list-toolbar input, .admin-list-toolbar select, .admin-list-search input { font-size: 16px; line-height: 1.5; }
+.admin-list-toolbar select { min-height: 46px; }
+.admin-vehicle-primary > span { font-size: 12px; line-height: 1.5; color: #c0ccda; }
+.admin-vehicle-primary h3 { font-size: 18px; line-height: 1.4; }
+.admin-vehicle-primary p { font-size: 13px; line-height: 1.55; color: #bac6d4; }
+.admin-vehicle-tags span { font-size: 11px; line-height: 1.5; }
+.admin-vehicle-price small { font-size: 11px; line-height: 1.5; color: #c0ccda; }
+.admin-vehicle-price strong { font-size: 15px; line-height: 1.45; }
+.admin-status { font-size: 11px; line-height: 1.4; }
+.admin-vehicle-actions button { font-size: 13px; min-height: 37px; }
+.admin-empty-state h3 { font-size: 20px; }
+.admin-empty-state p { font-size: 14px; line-height: 1.65; color: #c0ccda; }
+.admin-footer-note { font-size: 12px; line-height: 1.6; color: #b8c5d3; }
+.admin-form-section-heading strong { font-size: 15px; line-height: 1.45; }
+.admin-form-section-heading small { font-size: 12px; line-height: 1.55; color: #bdc9d7; }
+.admin-vehicle-form label > span { font-size: 13px; line-height: 1.5; color: #d4dde7; }
+.admin-vehicle-form input:not([type="checkbox"]):not([type="radio"]), .admin-vehicle-form select, .admin-vehicle-form textarea { font-size: 16px; line-height: 1.5; min-height: 46px; }
+.admin-vehicle-form textarea { min-height: 110px; }
+.admin-existing-photo > span { font-size: 12px; line-height: 1.5; }
+.admin-upload-zone strong { font-size: 14px; }
+.admin-upload-zone small { font-size: 12px; line-height: 1.55; color: #bdc9d7; }
+.admin-editor-header h2 { font-size: 26px; }
+.admin-editor-header p { font-size: 14px; line-height: 1.65; color: #bdc9d7; }
+.admin-gate-card > p, .admin-login-card > p { font-size: 13px; line-height: 1.65; color: #c3ceda; }
+.admin-gate-card h1, .admin-login-card h2 { line-height: 1.2; }
+.admin-gate-copy { font-size: 14px; line-height: 1.7; color: #c1ccda; }
+.admin-gate-card pre { font-size: 13px; line-height: 1.65; }
+.admin-login-brand-panel > p { font-size: 15px; line-height: 1.75; color: #d0d9e4; }
+.admin-login-card label > span { font-size: 13px; line-height: 1.5; color: #d4dde7; }
+.admin-login-card input { font-size: 16px; line-height: 1.5; min-height: 48px; }
+.admin-back-link { font-size: 13px; }
+
+@media (max-width: 700px) {
+  .admin-content { padding: 22px 16px; }
+  .admin-page-heading p { font-size: 14px; }
+  .admin-vehicle-primary h3 { font-size: 17px; }
+  .admin-vehicle-primary p { font-size: 13px; }
+  .admin-button { font-size: 14px; }
+  .admin-vehicle-form label > span { font-size: 13px; }
+}
