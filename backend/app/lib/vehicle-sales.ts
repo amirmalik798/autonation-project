@@ -65,7 +65,8 @@ export function parseVehicleSale(form: FormData, status: string): Omit<VehicleSa
   if (buyerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(buyerEmail)) {
     throw new Error("Enter a valid buyer email address or leave it empty.");
   }
-  if (!priceRaw || !Number.isFinite(salePriceAmount) || salePriceAmount <= 0 || Math.round(salePriceAmount * 100) !== salePriceAmount * 100) {
+  if (!priceRaw || !Number.isFinite(salePriceAmount) || salePriceAmount <= 0 ||
+    salePriceAmount > 999999999999.99 || Math.round(salePriceAmount * 100) !== salePriceAmount * 100) {
     throw new Error("Enter a valid agreed sale price with up to two decimal places.");
   }
   if (!/^[A-Z]{3}$/.test(salePriceCurrency)) throw new Error("Choose a valid sale price currency.");
@@ -76,9 +77,14 @@ export function parseVehicleSale(form: FormData, status: string): Omit<VehicleSa
 
   if (paymentMode === "installments") {
     if (!Number.isFinite(downPaymentAmount) || downPaymentAmount < 0 ||
+      downPaymentAmount > 999999999999.99 ||
       Math.round(downPaymentAmount * 100) !== downPaymentAmount * 100 ||
       downPaymentAmount >= salePriceAmount) {
       throw new Error("The down payment must be at least zero and less than the agreed sale price.");
+    }
+    const remainingCents = Math.round((salePriceAmount - downPaymentAmount) * 100);
+    if (!Number.isInteger(installmentCount) || remainingCents < installmentCount) {
+      throw new Error("The remaining balance must be at least 0.01 per scheduled installment. Reduce the installment count or down payment.");
     }
     if (!paymentMethods.includes(downPaymentMethod)) throw new Error("Choose a valid down payment method.");
     if (!["weekly", "biweekly", "monthly"].includes(installmentFrequencyRaw)) {
