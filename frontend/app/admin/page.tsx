@@ -537,8 +537,11 @@ export default function AdminPage() {
                       <span>{vehicle.model_year} · {vehicle.body_type || "Vehicle"} · {vehicle.condition || "Used"}</span>
                       <h3>{vehicle.make} {vehicle.model}</h3>
                       {vehicle.trim && <p>{vehicle.trim}</p>}
+                      <div className={"admin-vehicle-identifier-line" + (vehicle.vehicle_identifier ? " has-value" : " is-empty")}>
+                        <span>IT # / PLATE</span>
+                        <strong>{vehicle.vehicle_identifier || "Not recorded"}</strong>
+                      </div>
                       <div className="admin-vehicle-tags">
-                        {vehicle.vehicle_identifier && <span className="admin-vehicle-identifier">IT # / Plate · {vehicle.vehicle_identifier}</span>}
                         {vehicle.transmission && <span>{vehicle.transmission}</span>}
                         {vehicle.fuel_type && <span>{vehicle.fuel_type}</span>}
                         <span>{vehicle.images?.length || 1} photo{(vehicle.images?.length || 1) === 1 ? "" : "s"}</span>
