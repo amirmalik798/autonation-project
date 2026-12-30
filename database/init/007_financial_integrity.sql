@@ -1,3 +1,5 @@
+BEGIN;
+
 -- Financial integrity hardening for existing installations.
 -- This constraint is NOT VALID so an existing database can be upgraded without
 -- blocking the migration on legacy rows. PostgreSQL still enforces it for new
@@ -35,3 +37,5 @@ ALTER TABLE vehicle_sales
 
 -- After checking existing rows, run:
 -- ALTER TABLE vehicle_sales VALIDATE CONSTRAINT ck_vehicle_sales_payment_plan;
+
+COMMIT;
