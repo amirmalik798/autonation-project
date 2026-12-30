@@ -221,7 +221,6 @@ function VehicleEditor({
   const [salePaymentMode, setSalePaymentMode] = useState<"paid_in_full" | "installments">(vehicle?.payment_mode || "paid_in_full");
   const [salePriceAmount, setSalePriceAmount] = useState(String(vehicle?.sale_price_amount ?? ""));
   const [salePriceCurrency, setSalePriceCurrency] = useState(vehicle?.sale_price_currency || "RWF");
-  const [saleAgreementName, setSaleAgreementName] = useState("");
   const [selectedPhotoNames, setSelectedPhotoNames] = useState<string[]>([]);
   const [isDirty, setIsDirty] = useState(false);
   const [discardDialogOpen, setDiscardDialogOpen] = useState(false);
@@ -449,17 +448,15 @@ function VehicleEditor({
                     </div>
                   )}
                 </div>
-                <label className="admin-full-field admin-agreement-field">
-                  <span>Sale agreement picture * <small>JPG, PNG or WebP · maximum 10 MB</small></span>
-                  {vehicle?.has_sale_agreement && <a className="admin-agreement-current" href={API_BASE + "/api/admin/vehicles/" + vehicle.id + "/sale-agreement"} target="_blank" rel="noreferrer">View current sale agreement ↗</a>}
-                  <span className="admin-agreement-drop">
-                    <span className="admin-agreement-icon">↥</span>
-                    <strong>{saleAgreementName || (vehicle?.has_sale_agreement ? "Replace sale agreement picture" : "Upload sale agreement picture")}</strong>
-                    <small>{saleAgreementName ? "Selected file will be uploaded when you save." : "Choose a clear photo or scan of the signed agreement."}</small>
-                    <input name="sale_agreement" type="file" accept="image/jpeg,image/png,image/webp" required={!vehicle?.has_sale_agreement} onChange={(event) => setSaleAgreementName(event.currentTarget.files?.[0]?.name || "")}/>
-                  </span>
-                </label>
-                <p className="admin-sale-privacy-note">The agreement is stored in private file storage and can only be opened by an administrator.</p>
+                <div className="admin-full-field admin-agreement-field">
+                  <span>Sale agreement PDF <small>Automatically generated from the saved sale and vehicle details</small></span>
+                  {vehicle?.has_sale_agreement ? (
+                    <a className="admin-agreement-current" href={API_BASE + "/api/admin/vehicles/" + vehicle.id + "/sale-agreement"} target="_blank" rel="noreferrer">Download generated sale agreement PDF ↗</a>
+                  ) : (
+                    <p className="admin-sale-privacy-note">The agreement will be generated automatically when you save this vehicle as Sold. For financed sales, the PDF includes the complete saved instalment schedule and signature sections.</p>
+                  )}
+                  <p className="admin-sale-privacy-note">Only authenticated administrators can generate or download this private document. Confirm the parties' legal details and signatures before execution.</p>
+                </div>
               </div>
             )}
           </div>

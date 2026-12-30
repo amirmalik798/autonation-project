@@ -587,6 +587,7 @@ export default function AdminInstallmentsPage() {
                           {payment.allocations.length > 0 && <small>Applied to payments: {payment.allocations.map((item) => "#" + item.installment_number).join(", ")}</small>}
                           {payment.notes && <p>{payment.notes}</p>}
                           <small>Recorded by {payment.recorded_by}</small>
+                          <a className="installment-receipt-link" href={API_BASE + "/api/admin/payments/" + payment.id + "/receipt"} target="_blank" rel="noreferrer">Download payment receipt PDF ↗</a>
                         </article>
                       ))}
                     </div>

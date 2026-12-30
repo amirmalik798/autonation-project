@@ -452,7 +452,7 @@ export default function AdminSalesPage() {
                     <div className="crm-contact-line"><small>DATE OF SALE</small><strong>{dateLabel(selected.sale_date)}</strong></div>
                     <div className="crm-contact-line"><small>PAYMENT ARRANGEMENT</small><strong>{selected.payment_mode === "installments" ? "Installment plan" : "Paid in full"}</strong></div>
                     <div className="crm-contact-line"><small>RECORD CREATED</small><strong>{dateLabel(selected.created_at)}</strong></div>
-                    <div className="crm-contact-line"><small>SALE AGREEMENT</small>{selected.has_sale_agreement ? <a href={API_BASE + "/api/admin/vehicles/" + selected.vehicle_id + "/sale-agreement"} target="_blank" rel="noreferrer">Open private agreement ↗</a> : <strong>Not available</strong>}</div>
+                    <div className="crm-contact-line"><small>SALE AGREEMENT</small>{selected.has_sale_agreement ? <a href={API_BASE + "/api/admin/vehicles/" + selected.vehicle_id + "/sale-agreement"} target="_blank" rel="noreferrer">Download generated sale agreement PDF ↗</a> : <strong>Not available</strong>}</div>
                   </div>
 
                   <div className="crm-detail-section">

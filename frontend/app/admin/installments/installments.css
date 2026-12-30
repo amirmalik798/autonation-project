@@ -620,3 +620,27 @@
   .installments-status-tabs { gap: 6px; padding-inline: 9px; }
   .installments-status-tabs button { gap: 5px; padding-inline: 8px; font-size: 12px; }
 }
+
+
+.installment-receipt-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  margin-top: 8px;
+  color: #b98a43;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.installment-receipt-link:hover {
+  color: #d8ad68;
+  text-decoration: underline;
+}
+
+.installment-receipt-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 3px;
+}
