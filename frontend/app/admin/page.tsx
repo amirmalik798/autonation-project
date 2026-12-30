@@ -216,6 +216,10 @@ function VehicleEditor({
               <label className="admin-featured-field"><span>Homepage visibility</span><span className="admin-checkbox-row"><input type="checkbox" name="is_featured" defaultChecked={vehicle?.is_featured ?? false}/><span>Feature this vehicle on the homepage</span></span></label>
             </div>
 
+            {status !== "sold" && vehicle?.sale_buyer_name && (
+              <p className="admin-sale-archive-note">A previous sale record is safely retained. Select Sold to review or update the buyer, transaction and agreement details.</p>
+            )}
+
             {status === "sold" && (
               <div className="admin-sale-panel">
                 <div className="admin-sale-panel-heading">
