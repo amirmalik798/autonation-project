@@ -4,6 +4,7 @@ import { SiteFooter } from "../components/site-footer";
 import { InventoryBrowser } from "./inventory-browser";
 import { getInventoryVehicles } from "../lib/data";
 import "./vehicles.css";
+import "../public-experience.css";
 
 export const metadata: Metadata = {
   title: "Vehicles | AutoNation Rwanda",
