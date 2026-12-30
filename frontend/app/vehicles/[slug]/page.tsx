@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BrandMark } from "../../components/brand-mark";
 import { SiteHeader } from "../../components/site-header";
+import { VehicleGallery } from "./vehicle-gallery";
 import { getInventoryVehicles, getVehicleBySlug, type Vehicle } from "../../lib/data";
 import "./vehicle-detail.css";
 
@@ -109,26 +110,12 @@ export default async function VehicleDetailsPage({ params }: PageProps) {
       <section className="vehicle-detail-main">
         <div className="container vehicle-detail-layout">
           <div className="vehicle-detail-visual-column">
-            <div className="vehicle-detail-image-stage">
-              <Image
-                src={vehicle.image_url}
-                alt={vehicleName}
-                fill
-                priority
-                sizes="(max-width: 980px) 100vw, 62vw"
-              />
-              <div className="vehicle-detail-image-shade" />
-              <div className="vehicle-detail-image-topline">
-                <span className={isSample ? "vehicle-detail-status sample" : "vehicle-detail-status"}>
-                  <i /> {isSample ? "Illustrative sample" : "Available listing"}
-                </span>
-                <span className="vehicle-detail-image-index">AUTONATION <b>·</b> RWANDA</span>
-              </div>
-              <div className="vehicle-detail-image-bottom">
-                <span>VEHICLE PRESENTATION</span>
-                <span>{vehicle.body_type || "VEHICLE"} <b>·</b> {vehicle.model_year}</span>
-              </div>
-            </div>
+            <VehicleGallery
+              vehicleName={vehicleName}
+              bodyType={vehicle.body_type}
+              modelYear={vehicle.model_year}
+              images={vehicle.images}
+            />
 
             <div className="vehicle-detail-visual-note">
               <span className="vehicle-detail-note-icon" aria-hidden="true">ⓘ</span>
@@ -153,6 +140,12 @@ export default async function VehicleDetailsPage({ params }: PageProps) {
                 <DetailSpec label="Transmission" value={vehicle.transmission || "To be confirmed"} icon="⚙" />
                 <DetailSpec label="Fuel type" value={vehicle.fuel_type || "To be confirmed"} icon="◉" />
                 <DetailSpec label="Make & model" value={vehicle.make + " " + vehicle.model} icon="▣" />
+                {vehicle.engine && <DetailSpec label="Engine" value={vehicle.engine} icon="⚙" />}
+                {vehicle.drivetrain && <DetailSpec label="Drivetrain" value={vehicle.drivetrain} icon="◇" />}
+                {vehicle.seats && <DetailSpec label="Seats" value={String(vehicle.seats)} icon="♙" />}
+                {vehicle.doors && <DetailSpec label="Doors" value={String(vehicle.doors)} icon="▣" />}
+                {vehicle.exterior_color && <DetailSpec label="Exterior colour" value={vehicle.exterior_color} icon="◉" />}
+                {vehicle.interior_color && <DetailSpec label="Interior colour" value={vehicle.interior_color} icon="◉" />}
               </div>
             </section>
 
@@ -160,10 +153,17 @@ export default async function VehicleDetailsPage({ params }: PageProps) {
               <span className="eyebrow"><span /> VEHICLE OVERVIEW</span>
               <h2>A closer look at<br /><em>your next journey.</em></h2>
               <p>
-                Interested in this {vehicle.make} {vehicle.model}? Speak with AutoNation Rwanda
-                to confirm the exact specification, vehicle history, condition, documentation,
-                current availability and final price before making a decision.
+                {vehicle.description ||
+                  "Interested in this " + vehicle.make + " " + vehicle.model + "? Speak with AutoNation Rwanda to confirm the exact specification, vehicle history, condition, documentation, current availability and final price before making a decision."}
               </p>
+              {vehicle.features && vehicle.features.length > 0 && (
+                <div className="vehicle-detail-feature-list">
+                  <h3>FEATURES & HIGHLIGHTS</h3>
+                  <ul>
+                    {vehicle.features.map((feature) => <li key={feature}><span>✓</span>{feature}</li>)}
+                  </ul>
+                </div>
+              )}
             </section>
           </div>
 

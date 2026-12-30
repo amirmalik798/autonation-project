@@ -866,3 +866,85 @@
     padding-inline: 13px;
   }
 }
+
+
+.vehicle-detail-gallery-thumbnails {
+  display: flex;
+  gap: 9px;
+  overflow-x: auto;
+  padding: 10px 1px 5px;
+  scrollbar-width: thin;
+}
+.vehicle-detail-gallery-thumbnails button {
+  position: relative;
+  width: 90px;
+  height: 66px;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border: 1px solid rgba(207,218,232,.2);
+  background: #172438;
+  cursor: pointer;
+  opacity: .72;
+  transition: opacity .2s ease, border-color .2s ease;
+}
+.vehicle-detail-gallery-thumbnails button:hover,
+.vehicle-detail-gallery-thumbnails button.active {
+  border-color: #ff6670;
+  opacity: 1;
+}
+.vehicle-detail-gallery-thumbnails button.active {
+  box-shadow: 0 0 0 1px #ff6670;
+}
+.vehicle-detail-gallery-thumbnails img { object-fit: cover; }
+.vehicle-detail-gallery-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255,255,255,.18);
+  background: rgba(5,10,18,.78);
+  color: #f5f7fa;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.vehicle-detail-gallery-counter i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff7780;
+}
+.vehicle-detail-gallery-counter b { color: #ff7780; }
+.vehicle-detail-feature-list {
+  margin-top: 22px;
+  padding-top: 19px;
+  border-top: 1px solid rgba(207,218,232,.14);
+}
+.vehicle-detail-feature-list h3 {
+  margin: 0 0 13px;
+  color: #bdc9d7;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+.vehicle-detail-feature-list ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vehicle-detail-feature-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: #e0e6ee;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.vehicle-detail-feature-list li span { color: #ff7780; font-weight: 800; }
+@media (max-width: 390px) {
+  .vehicle-detail-gallery-thumbnails button { width: 76px; height: 56px; }
+  .vehicle-detail-feature-list ul { grid-template-columns: 1fr; }
+}

@@ -1,3 +1,11 @@
+export type VehicleImage = {
+  id: string;
+  image_url: string;
+  alt_text?: string | null;
+  sort_order?: number;
+  is_primary?: boolean;
+};
+
 export type Vehicle = {
   id: string;
   slug: string;
@@ -13,6 +21,16 @@ export type Vehicle = {
   body_type?: string | null;
   image_url: string;
   is_demo?: boolean;
+  description?: string | null;
+  condition?: string;
+  engine?: string | null;
+  drivetrain?: string | null;
+  exterior_color?: string | null;
+  interior_color?: string | null;
+  seats?: number | null;
+  doors?: number | null;
+  features?: string[];
+  images?: VehicleImage[];
 };
 
 export type VehicleInventory = {
