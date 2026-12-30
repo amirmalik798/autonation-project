@@ -15,6 +15,11 @@ export type Vehicle = {
   is_demo?: boolean;
 };
 
+export type VehicleInventory = {
+  vehicles: Vehicle[];
+  count: number;
+};
+
 export const fallbackVehicles: Vehicle[] = [
   {
     id: "demo-1",
@@ -63,11 +68,13 @@ export const fallbackVehicles: Vehicle[] = [
   },
 ];
 
-export async function getFeaturedVehicles(): Promise<Vehicle[]> {
-  const baseUrl = (process.env.INTERNAL_API_URL || "http://localhost:3002").replace(/\/$/, "");
+function apiBaseUrl() {
+  return (process.env.INTERNAL_API_URL || "http://localhost:3002").replace(/\/$/, "");
+}
 
+export async function getFeaturedVehicles(): Promise<Vehicle[]> {
   try {
-    const response = await fetch(`${baseUrl}/api/vehicles?featured=true`, {
+    const response = await fetch(apiBaseUrl() + "/api/vehicles?featured=true", {
       cache: "no-store",
       signal: AbortSignal.timeout(2500),
     });
@@ -78,5 +85,26 @@ export async function getFeaturedVehicles(): Promise<Vehicle[]> {
   } catch {
     // Keep the homepage viewable while the API is being started or configured.
     return fallbackVehicles;
+  }
+}
+
+export async function getInventoryVehicles(): Promise<VehicleInventory> {
+  try {
+    const response = await fetch(apiBaseUrl() + "/api/vehicles?featured=false&page=1&limit=12", {
+      cache: "no-store",
+      signal: AbortSignal.timeout(3000),
+    });
+
+    if (!response.ok) return { vehicles: fallbackVehicles, count: fallbackVehicles.length };
+
+    const payload = (await response.json()) as { vehicles?: Vehicle[]; count?: number };
+    const vehicles = Array.isArray(payload.vehicles) ? payload.vehicles : [];
+    return {
+      vehicles,
+      count: Number.isFinite(payload.count) ? Number(payload.count) : vehicles.length,
+    };
+  } catch {
+    // Demo inventory keeps the public page useful while the API is unavailable.
+    return { vehicles: fallbackVehicles, count: fallbackVehicles.length };
   }
 }

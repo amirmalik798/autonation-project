@@ -21,27 +21,102 @@ type VehicleRow = QueryResultRow & {
   body_type: string | null;
   image_url: string;
   is_demo: boolean;
+  total_count: number;
+};
+
+function readInteger(value: string | null, minimum: number, maximum: number): number | null {
+  if (!value) return null;
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed < minimum || parsed > maximum) return null;
+  return parsed;
+}
+
+function readText(value: string | null, maximumLength = 80): string {
+  return (value || "").trim().slice(0, maximumLength);
+}
+
+const sortOptions: Record<string, string> = {
+  newest: "created_at DESC",
+  year_desc: "model_year DESC, created_at DESC",
+  year_asc: "model_year ASC, created_at DESC",
+  mileage_asc: "mileage_km ASC NULLS LAST, created_at DESC",
+  price_asc: "price_amount ASC NULLS LAST, created_at DESC",
+  price_desc: "price_amount DESC NULLS LAST, created_at DESC",
+  make_asc: "make ASC, model ASC",
 };
 
 export async function GET(request: NextRequest) {
   try {
-    const featuredOnly = request.nextUrl.searchParams.get("featured") !== "false";
+    const params = request.nextUrl.searchParams;
     const values: unknown[] = [];
-    let where = "WHERE status = 'available'";
+    const conditions = ["status = 'available'"];
 
-    if (featuredOnly) {
-      where += " AND is_featured = $1";
-      values.push(true);
+    const addFilter = (column: string, value: unknown) => {
+      values.push(value);
+      conditions.push(column + " $" + values.length);
+    };
+
+    // Preserve the original contract: featured is the default; featured=false returns all available vehicles.
+    if (params.get("featured") !== "false") {
+      addFilter("is_featured =", true);
     }
 
+    const search = readText(params.get("q"));
+    if (search) {
+      addFilter("CONCAT_WS(' ', make, model, trim) ILIKE", "%" + search + "%");
+    }
+
+    const make = readText(params.get("make"));
+    if (make) addFilter("make ILIKE", "%" + make + "%");
+
+    const bodyType = readText(params.get("bodyType"));
+    if (bodyType) addFilter("body_type ILIKE", bodyType);
+
+    const transmission = readText(params.get("transmission"));
+    if (transmission) addFilter("transmission ILIKE", transmission);
+
+    const fuelType = readText(params.get("fuelType"));
+    if (fuelType) addFilter("fuel_type ILIKE", fuelType);
+
+    const yearFrom = readInteger(params.get("yearFrom"), 1950, 2100);
+    if (yearFrom !== null) addFilter("model_year >=", yearFrom);
+
+    const yearTo = readInteger(params.get("yearTo"), 1950, 2100);
+    if (yearTo !== null) addFilter("model_year <=", yearTo);
+
+    const minimumMileage = readInteger(params.get("minMileage"), 0, 2_000_000);
+    if (minimumMileage !== null) addFilter("mileage_km >=", minimumMileage);
+
+    const maximumMileage = readInteger(params.get("maxMileage"), 0, 2_000_000);
+    if (maximumMileage !== null) addFilter("mileage_km <=", maximumMileage);
+
+    const requestedSort = readText(params.get("sort"), 24);
+    const orderBy = sortOptions[requestedSort] || sortOptions.newest;
+    const page = readInteger(params.get("page"), 1, 10_000) || 1;
+    const pageSize = readInteger(params.get("limit"), 1, 48) || 12;
+    const offset = (page - 1) * pageSize;
+
+    const limitPlaceholder = values.length + 1;
+    const offsetPlaceholder = values.length + 2;
+
     const result = await query<VehicleRow>(
-      `SELECT id, slug, make, model, trim, model_year, price_amount::text, price_currency,
-              transmission, fuel_type, mileage_km, body_type, image_url, is_demo
-       FROM vehicles ${where} ORDER BY created_at DESC LIMIT 12`,
-      values,
+      "SELECT id, slug, make, model, trim, model_year, price_amount::text, price_currency, " +
+        "transmission, fuel_type, mileage_km, body_type, image_url, is_demo, " +
+        "COUNT(*) OVER()::int AS total_count " +
+        "FROM vehicles WHERE " + conditions.join(" AND ") +
+        " ORDER BY " + orderBy +
+        " LIMIT $" + limitPlaceholder + " OFFSET $" + offsetPlaceholder,
+      [...values, pageSize, offset],
     );
 
-    return jsonResponse(request, { vehicles: result.rows, count: result.rowCount ?? 0 });
+    const count = result.rows.length ? Number(result.rows[0].total_count) : 0;
+    return jsonResponse(request, {
+      vehicles: result.rows.map(({ total_count: _totalCount, ...vehicle }) => vehicle),
+      count,
+      page,
+      pageSize,
+      totalPages: Math.ceil(count / pageSize),
+    });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown database error";
     return jsonResponse(request, {

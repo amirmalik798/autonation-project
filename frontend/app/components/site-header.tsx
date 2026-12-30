@@ -4,11 +4,11 @@ import { useState } from "react";
 import { BrandMark } from "./brand-mark";
 
 const links = [
-  { label: "Home", href: "#home" },
-  { label: "Vehicles", href: "#vehicles" },
-  { label: "Services", href: "#services" },
-  { label: "Financing", href: "#financing" },
-  { label: "About", href: "#about" },
+  { label: "Home", href: "/" },
+  { label: "Vehicles", href: "/vehicles" },
+  { label: "Services", href: "/#services" },
+  { label: "Financing", href: "/#financing" },
+  { label: "About", href: "/#about" },
 ];
 
 export function SiteHeader() {
@@ -29,9 +29,9 @@ export function SiteHeader() {
             {links.map((link) => (
               <a key={link.href} href={link.href} onClick={() => setIsOpen(false)}>{link.label}</a>
             ))}
-            <a className="mobile-contact-link" href="#contact" onClick={() => setIsOpen(false)}>Contact us</a>
+            <a className="mobile-contact-link" href="/#contact" onClick={() => setIsOpen(false)}>Contact us</a>
           </nav>
-          <a className="button button-nav" href="#contact">Let&apos;s talk <span aria-hidden="true">↗</span></a>
+          <a className="button button-nav" href="/#contact">Let&apos;s talk <span aria-hidden="true">↗</span></a>
           <button
             className={`menu-toggle${isOpen ? " menu-toggle-open" : ""}`}
             aria-label={isOpen ? "Close menu" : "Open menu"}

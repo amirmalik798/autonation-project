@@ -1,12 +1,24 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 type FormStatus = { type: "success" | "error"; message: string } | null;
 
 export function InquiryForm() {
+  const formRef = useRef<HTMLFormElement>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [status, setStatus] = useState<FormStatus>(null);
+
+  useEffect(() => {
+    const selectedVehicle = new URLSearchParams(window.location.search).get("vehicle");
+    if (!selectedVehicle) return;
+
+    const messageField = formRef.current?.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
+    if (messageField && !messageField.value.trim()) {
+      messageField.value = "I am interested in the " + selectedVehicle +
+        ". Please share its availability, price and further details.";
+    }
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -27,7 +39,7 @@ export function InquiryForm() {
 
     try {
       const apiBase = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3002").replace(/\/$/, "");
-      const response = await fetch(`${apiBase}/api/inquiries`, {
+      const response = await fetch(apiBase + "/api/inquiries", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -51,7 +63,7 @@ export function InquiryForm() {
   }
 
   return (
-    <form className="inquiry-form" onSubmit={handleSubmit}>
+    <form ref={formRef} className="inquiry-form" onSubmit={handleSubmit}>
       <div className="form-grid">
         <label>
           <span>Your name</span>

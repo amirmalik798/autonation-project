@@ -1,0 +1,343 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { Vehicle } from "../lib/data";
+
+type InventoryResponse = {
+  vehicles?: Vehicle[];
+  count?: number;
+  totalPages?: number;
+  message?: string;
+};
+
+type Props = {
+  initialVehicles: Vehicle[];
+  initialCount: number;
+};
+
+function uniqueValues(values: Array<string | null | undefined>) {
+  return Array.from(new Set(values.map((value) => (value || "").trim()).filter(Boolean)))
+    .sort((a, b) => a.localeCompare(b));
+}
+
+function formatMileage(value?: number | null) {
+  if (value == null) return "Mileage on request";
+  return new Intl.NumberFormat("en-RW").format(value) + " km";
+}
+
+function formatPrice(vehicle: Vehicle) {
+  if (vehicle.price_amount == null || vehicle.price_amount === "") return "Price on request";
+  const amount = Number(vehicle.price_amount);
+  if (!Number.isFinite(amount)) return "Price on request";
+  return (vehicle.price_currency || "RWF") + " " + new Intl.NumberFormat("en-RW", {
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+function VehicleInventoryCard({ vehicle, index }: { vehicle: Vehicle; index: number }) {
+  const name = vehicle.model_year + " " + vehicle.make + " " + vehicle.model;
+  const vehicleQuery = encodeURIComponent(name);
+
+  return (
+    <article className="inventory-card">
+      <a
+        className="inventory-card-image"
+        href={"/?vehicle=" + vehicleQuery + "#contact"}
+        aria-label={"Enquire about " + name}
+      >
+        <Image
+          src={vehicle.image_url}
+          alt={name}
+          fill
+          priority={index < 3}
+          sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 31vw"
+        />
+        <span className={"inventory-badge" + (vehicle.is_demo ? " inventory-badge-demo" : "")}>
+          {vehicle.is_demo ? "Sample preview" : "Available"}
+        </span>
+        <span className="inventory-image-arrow" aria-hidden="true">↗</span>
+      </a>
+
+      <div className="inventory-card-content">
+        <div className="inventory-card-kicker">
+          <span>{vehicle.body_type || "Vehicle"}</span>
+          <span>{vehicle.model_year}</span>
+        </div>
+        <h3>{vehicle.make} <strong>{vehicle.model}</strong></h3>
+        {vehicle.trim && vehicle.trim !== "Illustrative listing" && (
+          <p className="inventory-trim">{vehicle.trim}</p>
+        )}
+
+        <div className="inventory-spec-grid">
+          <div><span className="inventory-spec-icon">◷</span><span>{formatMileage(vehicle.mileage_km)}</span></div>
+          <div><span className="inventory-spec-icon">⚙</span><span>{vehicle.transmission || "Transmission on request"}</span></div>
+          <div><span className="inventory-spec-icon">◉</span><span>{vehicle.fuel_type || "Fuel on request"}</span></div>
+        </div>
+
+        <div className="inventory-card-footer">
+          <div className="inventory-price">
+            <span>PRICE</span>
+            <strong>{formatPrice(vehicle)}</strong>
+          </div>
+          <a href={"/?vehicle=" + vehicleQuery + "#contact"} aria-label={"Enquire about " + name}>
+            Enquire <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function InventoryBrowser({ initialVehicles, initialCount }: Props) {
+  const [vehicles, setVehicles] = useState(initialVehicles);
+  const [count, setCount] = useState(initialCount);
+  const [search, setSearch] = useState("");
+  const [bodyType, setBodyType] = useState("");
+  const [make, setMake] = useState("");
+  const [transmission, setTransmission] = useState("");
+  const [fuelType, setFuelType] = useState("");
+  const [yearFrom, setYearFrom] = useState("");
+  const [sort, setSort] = useState("newest");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [page, setPage] = useState(1);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+  const firstRender = useRef(true);
+
+  const makes = useMemo(() => uniqueValues(initialVehicles.map((vehicle) => vehicle.make)), [initialVehicles]);
+  const bodyTypes = useMemo(() => uniqueValues(initialVehicles.map((vehicle) => vehicle.body_type)), [initialVehicles]);
+  const transmissions = useMemo(() => uniqueValues(initialVehicles.map((vehicle) => vehicle.transmission)), [initialVehicles]);
+  const fuelTypes = useMemo(() => uniqueValues(initialVehicles.map((vehicle) => vehicle.fuel_type)), [initialVehicles]);
+  const years = useMemo(
+    () => Array.from(new Set(initialVehicles.map((vehicle) => vehicle.model_year))).sort((a, b) => b - a),
+    [initialVehicles],
+  );
+
+  const activeFilterCount = [
+    search.trim(),
+    bodyType,
+    make,
+    transmission,
+    fuelType,
+    yearFrom,
+  ].filter(Boolean).length;
+
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      setIsLoading(true);
+      setError("");
+
+      const params = new URLSearchParams({
+        featured: "false",
+        page: String(page),
+        limit: "12",
+        sort,
+      });
+
+      if (search.trim()) params.set("q", search.trim());
+      if (bodyType) params.set("bodyType", bodyType);
+      if (make) params.set("make", make);
+      if (transmission) params.set("transmission", transmission);
+      if (fuelType) params.set("fuelType", fuelType);
+      if (yearFrom) params.set("yearFrom", yearFrom);
+
+      const apiBase = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3002").replace(/\/$/, "");
+
+      try {
+        const response = await fetch(apiBase + "/api/vehicles?" + params.toString(), {
+          signal: controller.signal,
+          cache: "no-store",
+        });
+        const payload = (await response.json()) as InventoryResponse;
+
+        if (!response.ok) {
+          throw new Error(payload.message || "We could not load the vehicle collection.");
+        }
+
+        const nextVehicles = Array.isArray(payload.vehicles) ? payload.vehicles : [];
+        setVehicles((previous) => page === 1 ? nextVehicles : [...previous, ...nextVehicles]);
+        setCount(Number(payload.count || 0));
+      } catch (caught) {
+        if (!controller.signal.aborted) {
+          setError(caught instanceof Error ? caught.message : "Unable to refresh vehicle listings.");
+        }
+      } finally {
+        if (!controller.signal.aborted) setIsLoading(false);
+      }
+    }, search.trim() ? 250 : 0);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [search, bodyType, make, transmission, fuelType, yearFrom, sort, page]);
+
+  function clearFilters() {
+    setSearch("");
+    setBodyType("");
+    setMake("");
+    setTransmission("");
+    setFuelType("");
+    setYearFrom("");
+    setSort("newest");
+    setPage(1);
+  }
+
+  function updateFilter<T>(setter: (value: T) => void, value: T) {
+    setter(value);
+    setPage(1);
+  }
+
+  const canLoadMore = vehicles.length < count;
+
+  return (
+    <section className="inventory-section" id="inventory">
+      <div className="container">
+        <div className="inventory-section-heading">
+          <div>
+            <span className="eyebrow"><span /> EXPLORE THE COLLECTION</span>
+            <h2>Find your next <em>favourite.</em></h2>
+            <p>Search, filter and compare the details that matter to you.</p>
+          </div>
+          <div className="inventory-count">
+            <strong>{count}</strong>
+            <span>{count === 1 ? "vehicle" : "vehicles"}<br />in the collection</span>
+          </div>
+        </div>
+
+        <div className="inventory-toolbar">
+          <label className="inventory-search">
+            <span aria-hidden="true">⌕</span>
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => updateFilter(setSearch, event.target.value)}
+              placeholder="Search make, model or keyword"
+              aria-label="Search vehicles by make or model"
+            />
+            <kbd>SEARCH</kbd>
+          </label>
+
+          <button
+            type="button"
+            className={"inventory-filter-toggle" + (filtersOpen ? " is-open" : "")}
+            aria-expanded={filtersOpen}
+            onClick={() => setFiltersOpen((open) => !open)}
+          >
+            <span aria-hidden="true">☷</span>
+            Filters
+            {activeFilterCount > 0 && <b>{activeFilterCount}</b>}
+          </button>
+
+          <label className="inventory-sort">
+            <span>Sort by</span>
+            <select value={sort} onChange={(event) => updateFilter(setSort, event.target.value)}>
+              <option value="newest">Recently added</option>
+              <option value="year_desc">Newest model year</option>
+              <option value="year_asc">Oldest model year</option>
+              <option value="mileage_asc">Lowest mileage</option>
+              <option value="price_asc">Price: low to high</option>
+              <option value="price_desc">Price: high to low</option>
+            </select>
+          </label>
+        </div>
+
+        <div className="inventory-category-row">
+          <span>BODY STYLE</span>
+          <div className="inventory-category-chips">
+            <button type="button" className={!bodyType ? "active" : ""} aria-pressed={!bodyType} onClick={() => updateFilter(setBodyType, "")}>All vehicles</button>
+            {bodyTypes.map((type) => (
+              <button
+                type="button"
+                key={type}
+                className={bodyType === type ? "active" : ""}
+                aria-pressed={bodyType === type}
+                onClick={() => updateFilter(setBodyType, bodyType === type ? "" : type)}
+              >
+                {type}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {filtersOpen && (
+          <div className="inventory-filter-panel">
+            <label>
+              <span>Make</span>
+              <select value={make} onChange={(event) => updateFilter(setMake, event.target.value)}>
+                <option value="">All makes</option>
+                {makes.map((item) => <option key={item} value={item}>{item}</option>)}
+              </select>
+            </label>
+            <label>
+              <span>Transmission</span>
+              <select value={transmission} onChange={(event) => updateFilter(setTransmission, event.target.value)}>
+                <option value="">Any transmission</option>
+                {transmissions.map((item) => <option key={item} value={item}>{item}</option>)}
+              </select>
+            </label>
+            <label>
+              <span>Fuel type</span>
+              <select value={fuelType} onChange={(event) => updateFilter(setFuelType, event.target.value)}>
+                <option value="">Any fuel type</option>
+                {fuelTypes.map((item) => <option key={item} value={item}>{item}</option>)}
+              </select>
+            </label>
+            <label>
+              <span>Model year from</span>
+              <select value={yearFrom} onChange={(event) => updateFilter(setYearFrom, event.target.value)}>
+                <option value="">Any year</option>
+                {years.map((year) => <option key={year} value={year}>{year} and newer</option>)}
+              </select>
+            </label>
+            <button type="button" className="inventory-clear-button" onClick={clearFilters}>Clear all filters</button>
+          </div>
+        )}
+
+        <div className="inventory-results-line" aria-live="polite">
+          <p>
+            {isLoading ? "Updating the collection…" : "Showing " + vehicles.length + " of " + count + " " + (count === 1 ? "vehicle" : "vehicles")}
+          </p>
+          {activeFilterCount > 0 && <button type="button" onClick={clearFilters}>Clear filters <span aria-hidden="true">×</span></button>}
+        </div>
+
+        {error && <div className="inventory-error" role="status">{error} Your current results are still available.</div>}
+
+        {vehicles.length > 0 ? (
+          <div className={"inventory-grid" + (isLoading ? " is-refreshing" : "")}>
+            {vehicles.map((vehicle, index) => <VehicleInventoryCard key={vehicle.id} vehicle={vehicle} index={index} />)}
+          </div>
+        ) : (
+          <div className="inventory-empty">
+            <span aria-hidden="true">⌕</span>
+            <h3>No vehicles match those filters.</h3>
+            <p>Try another search or clear your filters to see the full collection.</p>
+            <button type="button" className="button button-primary" onClick={clearFilters}>Show all vehicles</button>
+          </div>
+        )}
+
+        {canLoadMore && (
+          <div className="inventory-load-more">
+            <button type="button" className="button button-outline" onClick={() => setPage((current) => current + 1)} disabled={isLoading}>
+              {isLoading ? "Loading…" : "Load more vehicles"} <span aria-hidden="true">↓</span>
+            </button>
+            <span>{vehicles.length} of {count} loaded</span>
+          </div>
+        )}
+
+        {vehicles.some((vehicle) => vehicle.is_demo) && (
+          <p className="inventory-demo-note">
+            Some listings are illustrative sample vehicles. Confirm availability, specifications and pricing with AutoNation Rwanda before making a purchase decision.
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}
