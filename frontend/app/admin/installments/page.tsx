@@ -117,7 +117,16 @@ type ApiResult = {
   page?: number;
   pages?: number;
   summary?: InstallmentSummary;
-} & Partial<InstallmentPlan>;
+};
+
+type DetailApiResult = {
+  message?: string;
+  plan?: InstallmentPlan["plan"];
+  installments?: ScheduleRow[];
+  payments?: PaymentRecord[];
+  asOfDate?: string;
+  summary?: InstallmentPlan["summary"];
+};
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3002").replace(/\/$/, "");
 const EMPTY_SUMMARY: InstallmentSummary = {
@@ -252,8 +261,8 @@ export default function AdminInstallmentsPage() {
         credentials: "include",
         cache: "no-store",
       });
-      const result = await response.json() as ApiResult;
-      if (!response.ok || !result.plan || !result.summary) {
+      const result = await response.json() as DetailApiResult;
+      if (!response.ok || !result.plan || !result.summary || !result.installments || !result.payments) {
         throw new Error(result.message || "Unable to open this installment plan.");
       }
       setDetail(result as InstallmentPlan);
