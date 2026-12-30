@@ -38,6 +38,14 @@ export async function GET(request: NextRequest) {
     const priority = (params.get("priority") || "all").trim();
     const page = Math.max(1, Math.min(10000, Number.parseInt(params.get("page") || "1", 10) || 1));
     const pageSize = 25;
+    const requestedSort = (params.get("sort") || "newest").trim();
+    const sortOptions: Record<string, string> = {
+      newest: "created_at DESC, id DESC",
+      oldest: "created_at ASC, id ASC",
+      updated: "updated_at DESC, created_at DESC, id DESC",
+      priority: "CASE priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'normal' THEN 2 ELSE 3 END, created_at DESC, id DESC",
+    };
+    const orderBy = sortOptions[requestedSort] || sortOptions.newest;
     const values: unknown[] = [];
     const where: string[] = [];
 
@@ -69,8 +77,7 @@ export async function GET(request: NextRequest) {
     const listResult = await query<InquiryRow>(
       "SELECT id, full_name, email, phone, interest, message, source, consent_received, status, priority, assigned_to, " +
       "created_at, updated_at, last_contacted_at FROM inquiries " + clause +
-      " ORDER BY CASE status WHEN 'new' THEN 0 WHEN 'contacted' THEN 1 WHEN 'closed' THEN 2 ELSE 3 END, " +
-      "created_at DESC LIMIT $" + (values.length + 1) + " OFFSET $" + (values.length + 2),
+      " ORDER BY " + orderBy + " LIMIT $" + (values.length + 1) + " OFFSET $" + (values.length + 2),
       listValues,
     );
     const statsResult = await query<QueryResultRow & {
