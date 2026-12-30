@@ -16,7 +16,7 @@ export function parseMoneyToCents(value: string | number): number | null {
 
   const fraction = Number((match[2] || "").padEnd(2, "0"));
   const cents = whole * 100 + fraction;
-  if (!Number.isSafeInteger(cents) || cents > MAX_MONEY_CENTS) return null;
+  if (!Number.isSafeInteger(cents)) return null;
   return cents;
 }
 
