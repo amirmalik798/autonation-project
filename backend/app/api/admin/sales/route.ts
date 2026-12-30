@@ -111,11 +111,13 @@ export async function GET(request: NextRequest) {
         "COUNT(*) FILTER (WHERE sale_date = CURRENT_DATE)::text AS today, " +
         "COUNT(*) FILTER (WHERE s.agreement_file_name IS NOT NULL)::text AS agreements_on_file " +
         "FROM vehicle_sales s " + dateFilter,
+        dateValues,
       ),
       query<RevenueRow>(
         "SELECT s.sale_price_currency AS currency, SUM(s.sale_price_amount)::text AS amount " +
         "FROM vehicle_sales s " + dateFilter +
         "GROUP BY s.sale_price_currency ORDER BY s.sale_price_currency",
+        dateValues,
       ),
     ]);
 
