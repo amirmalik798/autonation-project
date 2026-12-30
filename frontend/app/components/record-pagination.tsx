@@ -39,7 +39,9 @@ export function RecordPagination({
   const firstRecord = totalRecords === 0 ? 0 : (page - 1) * pageSize + 1;
   const lastRecord = Math.min(totalRecords, page * pageSize);
   const pages = visiblePages(page, pageCount);
-  const noun = totalRecords === 1 ? itemLabel.replace(/s$/, "") : itemLabel;
+  const noun = totalRecords === 1
+    ? itemLabel === "enquiries" ? "enquiry" : itemLabel.replace(/s$/, "")
+    : itemLabel;
 
   return (
     <nav className="app-pagination" aria-label={ariaLabel}>
