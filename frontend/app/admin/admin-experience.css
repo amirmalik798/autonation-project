@@ -313,20 +313,20 @@
 .installments-record-list { background: rgba(3,8,15,.12); }
 .admin-vehicle-row,
 .crm-lead-row,
-.sales-record-row,
+.sales-row,
 .installment-record-row {
   border-top-color: rgba(192,209,229,.09);
   transition: background .18s ease, box-shadow .18s ease;
 }
 .admin-vehicle-row:hover,
 .crm-lead-row:hover,
-.sales-record-row:hover,
+.sales-row:hover,
 .installment-record-row:hover {
   background: rgba(255,255,255,.035);
 }
 .admin-vehicle-row:focus-visible,
 .crm-lead-row:focus-visible,
-.sales-record-row:focus-visible,
+.sales-row:focus-visible,
 .installment-record-row:focus-visible {
   outline: 2px solid #ff929a;
   outline-offset: -3px;
