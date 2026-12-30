@@ -40,7 +40,7 @@ async function readPlan(vehicleId: string) {
     "s.sale_price_amount::text AS sale_price_amount, s.sale_price_currency, s.sale_date::text AS sale_date, " +
     "s.down_payment_amount::text AS down_payment_amount, s.installment_frequency, s.installment_count, " +
     "s.first_installment_date::text AS first_installment_date, v.make, v.model, v.trim, v.model_year, " +
-    "v.vehicle_identifier, v.slug, v.image_url " +
+    "v.vehicle_identifier, v.chassis_number, v.slug, v.image_url " +
     "FROM vehicle_sales s INNER JOIN vehicles v ON v.id=s.vehicle_id " +
     "WHERE s.vehicle_id=$1 AND s.payment_mode='installments'",
     [vehicleId],

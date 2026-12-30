@@ -32,7 +32,7 @@ const installmentCte = `
       (i.amount - COALESCE(a.amount_paid, 0))::numeric(14,2) AS balance,
       s.sale_price_currency AS currency,
       s.buyer_name, s.buyer_phone, s.buyer_email,
-      v.make, v.model, v.trim, v.model_year, v.vehicle_identifier, v.slug, v.image_url
+      v.make, v.model, v.trim, v.model_year, v.vehicle_identifier, v.chassis_number, v.slug, v.image_url
     FROM vehicle_sale_installments i
     INNER JOIN vehicle_sales s ON s.vehicle_id = i.vehicle_id
     INNER JOIN vehicles v ON v.id = i.vehicle_id
@@ -92,7 +92,7 @@ export async function GET(request: NextRequest) {
         "(buyer_name ILIKE " + term + " OR buyer_phone ILIKE " + term +
         " OR COALESCE(buyer_email, '') ILIKE " + term +
         " OR make ILIKE " + term + " OR model ILIKE " + term +
-        " OR COALESCE(vehicle_identifier, '') ILIKE " + term + " OR slug ILIKE " + term + ")"
+        " OR COALESCE(vehicle_identifier, '') ILIKE " + term + " OR COALESCE(chassis_number, '') ILIKE " + term + " OR slug ILIKE " + term + ")"
       );
     }
     const filter = where.length ? "WHERE " + where.join(" AND ") : "";
@@ -127,7 +127,7 @@ export async function GET(request: NextRequest) {
       installmentCte +
       " SELECT id::text AS id, vehicle_id::text AS vehicle_id, installment_number, due_date::text AS due_date, " +
       "installment_amount::text AS installment_amount, amount_paid::text AS amount_paid, balance::text AS balance, " +
-      "currency, buyer_name, buyer_phone, buyer_email, make, model, trim, model_year, vehicle_identifier, slug, image_url, status " +
+      "currency, buyer_name, buyer_phone, buyer_email, make, model, trim, model_year, vehicle_identifier, chassis_number, slug, image_url, status " +
       "FROM installment_rows " + filter +
       " ORDER BY CASE status WHEN 'overdue' THEN 0 WHEN 'due' THEN 1 WHEN 'upcoming' THEN 2 ELSE 3 END, due_date ASC, buyer_name ASC " +
       "LIMIT $" + (values.length + 1) + " OFFSET $" + (values.length + 2),
