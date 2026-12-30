@@ -15,6 +15,8 @@ type SaleRow = QueryResultRow & {
   sale_price_amount: string;
   sale_price_currency: string;
   sale_date: string;
+  payment_mode: "paid_in_full" | "installments";
+  down_payment_amount: string;
   created_at: string;
   has_sale_agreement: boolean;
   slug: string;
@@ -131,6 +133,7 @@ export async function GET(request: NextRequest) {
     const salesResult = await query<SaleRow>(
       "SELECT s.vehicle_id::text AS vehicle_id, s.buyer_name, s.buyer_phone, s.buyer_email, " +
       "s.sale_price_amount::text AS sale_price_amount, s.sale_price_currency, s.sale_date::text AS sale_date, " +
+      "s.payment_mode, s.down_payment_amount::text AS down_payment_amount, " +
       "s.created_at::text AS created_at, (s.agreement_file_name IS NOT NULL) AS has_sale_agreement, " +
       "v.slug, v.make, v.model, v.trim, v.model_year, v.vehicle_identifier, v.status AS vehicle_status, " +
       "v.image_url, v.price_amount::text AS listing_price_amount, v.price_currency AS listing_price_currency " +
