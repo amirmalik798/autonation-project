@@ -317,9 +317,9 @@ export default function AdminSalesPage() {
               <small>Transactions dated today</small>
             </article>
             <article className="crm-stat-card sales-revenue-stat">
-              <div className="crm-stat-top"><span>{appliedDateFrom || appliedDateTo ? "REVENUE IN DATE RANGE" : "RECORDED REVENUE"}</span><i>RWF</i></div>
+              <div className="crm-stat-top"><span>{appliedDateFrom || appliedDateTo ? "AGREED VALUE IN RANGE" : "AGREED SALES VALUE"}</span><i>RWF</i></div>
               <strong>{revenueByCurrency.length === 1 ? formatMoney(revenueByCurrency[0].amount, revenueByCurrency[0].currency) : revenueByCurrency.length > 1 ? revenueByCurrency.length + " currencies" : "—"}</strong>
-              <small>{revenueByCurrency.length ? revenueByCurrency.map((item) => formatMoney(item.amount, item.currency)).join(" · ") : "No sales have been recorded"}</small>
+              <small>{revenueByCurrency.length ? revenueByCurrency.map((item) => formatMoney(item.amount, item.currency)).join(" · ") : "No sales have been recorded"} · Contract values, not cash collected</small>
             </article>
           </section>
 
