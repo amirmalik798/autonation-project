@@ -109,6 +109,24 @@ Get-Content .\database\init\005_vehicle_sales.sql -Raw | docker compose exec -T 
 
 Fresh databases apply this migration automatically during initial setup. No existing vehicle records are deleted. Changing a vehicle away from **Sold** hides the sale fields from the editor but safely retains the buyer and transaction record, together with the private agreement file. Select **Sold** again to review or update those details. Deleting the vehicle removes its sale record and associated agreement file.
 
+### Sell a vehicle on installments and track payments
+
+The **Sold** workflow supports either **Paid in full** or **Pay by installments**. For an installment sale, enter the agreed total contract price, the down payment received, its payment method and optional transaction reference, the repayment frequency (weekly, every two weeks or monthly), the number of installments (1–120), and the first due date. The system creates a dated schedule for the remaining balance and records a non-zero down payment in the payment ledger.
+
+Open **Admin → Installment tracking** (`/admin/installments`) to monitor overdue, due-today, upcoming and paid installments. Each financed sale has a complete schedule, amount received, remaining balance, overdue balance, and payment history. Administrators can record full or partial payments using cash, Mobile Money, bank transfer, card, cheque or another method, with an optional transaction reference and internal note. Payments are allocated automatically against the oldest outstanding installments first. The dashboard calculates due and overdue states using the `Africa/Kigali` calendar date.
+
+Once any payment has been recorded, the agreed price, down payment and repayment terms are locked in the vehicle editor to protect the ledger history. Subsequent collections are recorded in Installment tracking; payment entries are append-only. Existing sales from before this feature are kept as **Paid in full** and are not given invented payment or installment history.
+
+The agreed sale price is the total contract amount to be collected. The schedule divides the balance after the down payment into equal installments, distributing any one-cent rounding remainder across the earliest installments. The system does not calculate interest automatically; enter the full agreed contract amount when recording the sale.
+
+For an existing database, apply migration 006 once from the project root in PowerShell:
+
+```powershell
+Get-Content .\database\init\006_vehicle_installment_payments.sql -Raw | docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+```
+
+Fresh databases apply migration 006 automatically during initial setup. Do not delete the PostgreSQL volume.
+
 ## Admin workspace
 
 Open http://localhost:3001/admin and sign in with the `ADMIN_EMAIL` and `ADMIN_PASSWORD` configured in the backend environment.
@@ -133,7 +151,7 @@ INTERNAL_API_URL=http://localhost:3002
 NEXT_PUBLIC_API_BASE_URL=http://localhost:3002
 ```
 
-Initialize the database by executing **all** SQL files in `database/init` against the `autonation` database in filename order: `001_schema.sql`, `002_vehicle_admin_gallery.sql`, `003_inquiry_management.sql`, `004_vehicle_identifier.sql`, and `005_vehicle_sales.sql`. Use `psql -v ON_ERROR_STOP=1` for each file so a failed statement stops the migration instead of being silently skipped. Then, in two terminals:
+Initialize the database by executing **all** SQL files in `database/init` against the `autonation` database in filename order: `001_schema.sql`, `002_vehicle_admin_gallery.sql`, `003_inquiry_management.sql`, `004_vehicle_identifier.sql`, `005_vehicle_sales.sql`, and `006_vehicle_installment_payments.sql`. Use `psql -v ON_ERROR_STOP=1` for each file so a failed statement stops the migration instead of being silently skipped. Then, in two terminals:
 
 ```powershell
 cd backend
