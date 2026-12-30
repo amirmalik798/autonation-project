@@ -228,6 +228,7 @@ function VehicleEditor({
   const [salePriceAmount, setSalePriceAmount] = useState(String(vehicle?.sale_price_amount ?? ""));
   const [salePriceCurrency, setSalePriceCurrency] = useState(vehicle?.sale_price_currency || "RWF");
   const [selectedPhotos, setSelectedPhotos] = useState<SelectedVehiclePhoto[]>([]);
+  const [removedImageIds, setRemovedImageIds] = useState<string[]>([]);
   const [photoError, setPhotoError] = useState("");
   const [photoDropActive, setPhotoDropActive] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
@@ -236,6 +237,12 @@ function VehicleEditor({
   const photoInputRef = useRef<HTMLInputElement>(null);
   const photoPreviewUrlsRef = useRef<Set<string>>(new Set());
   const photoIdRef = useRef(0);
+  const existingImages = vehicle?.images || [];
+  // Older records without gallery rows still have one legacy cover image.
+  const existingPhotoCount = vehicle ? Math.max(existingImages.length, 1) : 0;
+  const remainingExistingPhotoCount = Math.max(0, existingPhotoCount - removedImageIds.length);
+  const photoCountAfterSave = remainingExistingPhotoCount + selectedPhotos.length;
+  const photoLimitExceeded = photoCountAfterSave > 10;
 
   useEffect(() => () => {
     photoPreviewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
@@ -288,8 +295,9 @@ function VehicleEditor({
         issues.push(file.name + " exceeds the 8 MB per-image limit.");
         continue;
       }
-      if (selectedPhotos.length + additions.length >= 10) {
-        issues.push("You can select up to 10 new photos at a time.");
+      const maximumNewPhotos = Math.max(0, 10 - remainingExistingPhotoCount);
+      if (selectedPhotos.length + additions.length >= maximumNewPhotos) {
+        issues.push("A vehicle can have no more than 10 photos in total. Remove existing photos before adding more.");
         break;
       }
 
@@ -410,7 +418,6 @@ function VehicleEditor({
     }
   }
 
-  const existingImages = vehicle?.images || [];
   const installmentTermsLocked = Boolean(vehicle?.has_installment_payments);
   const paidInFullTermsLocked = Boolean(vehicle?.sale_buyer_name && vehicle?.payment_mode === "paid_in_full");
   const saleTermsLocked = installmentTermsLocked || paidInFullTermsLocked;
@@ -589,7 +596,19 @@ function VehicleEditor({
                 {existingImages.map((image, index) => (
                   <label className="admin-existing-photo" key={image.id}>
                     <img src={mediaUrl(image.image_url)} alt={image.alt_text || "Vehicle photo " + (index + 1)}/>
-                    <span><input type="checkbox" name="removeImageIds" value={image.id}/> Remove</span>
+                    <span><input
+                      type="checkbox"
+                      name="removeImageIds"
+                      value={image.id}
+                      checked={removedImageIds.includes(image.id)}
+                      onChange={(event) => {
+                        setRemovedImageIds((current) => event.currentTarget.checked
+                          ? [...current, image.id]
+                          : current.filter((id) => id !== image.id));
+                        setIsDirty(true);
+                        setPhotoError("");
+                      }}
+                    /> Remove</span>
                     <span><input type="radio" name="primaryImageId" value={image.id} defaultChecked={image.is_primary}/> Cover photo</span>
                   </label>
                 ))}
@@ -629,10 +648,15 @@ function VehicleEditor({
               >
                 Browse photos
               </button>
-              <span className="admin-upload-limit">{selectedPhotos.length}/10 new photos selected</span>
+              <span className="admin-upload-limit">{photoCountAfterSave}/10 total photos after save</span>
             </div>
 
             {photoError && <p className="admin-photo-error" role="alert">{photoError}</p>}
+            {photoLimitExceeded && (
+              <p className="admin-photo-error" role="alert">
+                A vehicle can have no more than 10 photos. Remove existing photos or remove newly selected photos before saving.
+              </p>
+            )}
 
             {selectedPhotos.length > 0 && (
               <div className="admin-photo-preview-panel" aria-label="Selected vehicle photo previews">
@@ -679,7 +703,7 @@ function VehicleEditor({
           </div>
           <div className="admin-editor-actions">
             <button className="admin-button admin-button-quiet" type="button" onClick={requestClose} disabled={saving}>Cancel</button>
-            <button className="admin-button admin-button-primary" type="submit" disabled={saving}>
+            <button className="admin-button admin-button-primary" type="submit" disabled={saving || photoLimitExceeded}>
               {saving ? "Saving vehicle…" : vehicle ? "Save changes" : "Create vehicle"} <span aria-hidden="true">↗</span>
             </button>
           </div>
