@@ -9,6 +9,7 @@ type AdminNavigationProps = {
   active: AdminSection;
   adminEmail: string;
   onSignOut: () => void | Promise<void>;
+  disabled?: boolean;
 };
 
 const items: Array<{ id: AdminSection; href: string; label: string; icon: string }> = [
@@ -21,7 +22,7 @@ function initials(value: string) {
   return value.trim().split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase() || "AN";
 }
 
-export function AdminNavigation({ active, adminEmail, onSignOut }: AdminNavigationProps) {
+export function AdminNavigation({ active, adminEmail, onSignOut, disabled = false }: AdminNavigationProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -99,6 +100,8 @@ export function AdminNavigation({ active, adminEmail, onSignOut }: AdminNavigati
         aria-label={isOpen ? "Close admin navigation" : "Open admin navigation"}
         aria-controls="autonation-admin-navigation"
         aria-expanded={isOpen}
+        disabled={disabled}
+        title={disabled ? "Close the current editor before navigating away." : undefined}
         onClick={() => setIsOpen((current) => !current)}
       >
         <span /><span /><span />
