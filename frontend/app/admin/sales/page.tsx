@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import "../inquiries/inquiries.css";
 import "./sales.css";
 import { AdminNavigation } from "../admin-navigation";
@@ -221,7 +221,7 @@ export default function AdminSalesPage() {
     setMobileDetailOpen(true);
   }
 
-  function applyDateFilter(event: React.FormEvent<HTMLFormElement>) {
+  function applyDateFilter(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (dateFrom && dateTo && dateFrom > dateTo) {
       setDateFilterError("The start date must be on or before the end date.");
