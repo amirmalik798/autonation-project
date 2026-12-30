@@ -88,11 +88,21 @@ After applying it, rebuild the applications:
 docker compose up --build -d
 ```
 
+### Add the admin-only IT number / number plate field
+
+The vehicle editor supports an optional **IT # / Number Plate** identifier. On an existing database, apply the new migration once from the project root:
+
+```powershell
+Get-Content .\database\init\004_vehicle_identifier.sql -Raw | docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+```
+
+This adds one nullable field and preserves all existing vehicle data. The identifier is searchable and visible in the private admin workspace only; it is not returned by public vehicle APIs or shown in public website search.
+
 ## Admin workspace
 
 Open http://localhost:3001/admin and sign in with the `ADMIN_EMAIL` and `ADMIN_PASSWORD` configured in the backend environment.
 
-The admin workspace supports vehicle creation, editing, search, deletion, pricing, availability, featured status, vehicle specifications, descriptions, feature highlights, and up to 10 uploaded photos per vehicle. Uploaded photos are stored in the persistent `autonation_vehicle_uploads` Docker volume. The public vehicle detail page displays the saved gallery.
+The admin workspace supports vehicle creation, editing, search by make, model, IT number or number plate, deletion, pricing, availability, featured status, vehicle specifications, descriptions, feature highlights, and up to 10 uploaded photos per vehicle. Uploaded photos are stored in the persistent `autonation_vehicle_uploads` Docker volume. The public vehicle detail page displays the saved gallery.
 
 Admin sessions use signed HTTP-only cookies. Admin write endpoints require a configured allowed origin and an active administrator session. The first version uses one environment-configured administrator account.
 
