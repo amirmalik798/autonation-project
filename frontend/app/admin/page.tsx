@@ -1,10 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type DragEvent, type FormEvent, type KeyboardEvent, type MouseEvent } from "react";
 import "./admin.css";
 import { AdminNavigation } from "./admin-navigation";
 import { RecordPagination } from "../components/record-pagination";
 import { amountToWords } from "../lib/money-words";
+
+type SelectedVehiclePhoto = {
+  id: number;
+  file: File;
+  previewUrl: string;
+};
 
 type VehicleImage = {
   id: string;
@@ -126,6 +132,11 @@ function AdminConfirmDialog({
   const [password, setPassword] = useState("");
   const dialogRef = useRef<HTMLElement>(null);
 
+  useEffect(() => () => {
+    photoPreviewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    photoPreviewUrlsRef.current.clear();
+  }, []);
+
   useEffect(() => {
     const returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const initialFocus = requiresPassword
@@ -221,11 +232,15 @@ function VehicleEditor({
   const [salePaymentMode, setSalePaymentMode] = useState<"paid_in_full" | "installments">(vehicle?.payment_mode || "paid_in_full");
   const [salePriceAmount, setSalePriceAmount] = useState(String(vehicle?.sale_price_amount ?? ""));
   const [salePriceCurrency, setSalePriceCurrency] = useState(vehicle?.sale_price_currency || "RWF");
-  const [selectedPhotoNames, setSelectedPhotoNames] = useState<string[]>([]);
+  const [selectedPhotos, setSelectedPhotos] = useState<SelectedVehiclePhoto[]>([]);
+  const [photoError, setPhotoError] = useState("");
+  const [photoDropActive, setPhotoDropActive] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
   const [discardDialogOpen, setDiscardDialogOpen] = useState(false);
   const modalRef = useRef<HTMLElement>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
+  const photoPreviewUrlsRef = useRef<Set<string>>(new Set());
+  const photoIdRef = useRef(0);
 
   useEffect(() => {
     const returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -240,6 +255,101 @@ function VehicleEditor({
       returnFocus?.focus();
     };
   }, []);
+
+  function syncPhotoInput(nextPhotos: SelectedVehiclePhoto[]) {
+    const input = photoInputRef.current;
+    if (!input) return;
+    const transfer = new DataTransfer();
+    nextPhotos.forEach((photo) => transfer.items.add(photo.file));
+    input.files = transfer.files;
+  }
+
+  function addPhotoFiles(incoming: File[]) {
+    if (!incoming.length) return;
+
+    const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
+    const existingKeys = new Set(selectedPhotos.map(({ file }) =>
+      [file.name, file.size, file.lastModified, file.type].join("|")
+    ));
+    const additions: SelectedVehiclePhoto[] = [];
+    const issues: string[] = [];
+
+    for (const file of incoming) {
+      const key = [file.name, file.size, file.lastModified, file.type].join("|");
+      if (existingKeys.has(key)) {
+        issues.push(file.name + " is already selected.");
+        continue;
+      }
+      if (!allowedTypes.has(file.type)) {
+        issues.push(file.name + " is not a supported image. Choose JPG, PNG, WebP or AVIF.");
+        continue;
+      }
+      if (file.size <= 0 || file.size > 8 * 1024 * 1024) {
+        issues.push(file.name + " exceeds the 8 MB per-image limit.");
+        continue;
+      }
+      if (selectedPhotos.length + additions.length >= 10) {
+        issues.push("You can select up to 10 new photos at a time.");
+        break;
+      }
+
+      const previewUrl = URL.createObjectURL(file);
+      photoPreviewUrlsRef.current.add(previewUrl);
+      additions.push({ id: ++photoIdRef.current, file, previewUrl });
+      existingKeys.add(key);
+    }
+
+    const nextPhotos = [...selectedPhotos, ...additions];
+    if (additions.length) {
+      setSelectedPhotos(nextPhotos);
+      setIsDirty(true);
+    }
+    // Keep rejected/duplicate picks out of FormData while preserving earlier selections.
+    syncPhotoInput(nextPhotos);
+    setPhotoError(issues.join(" "));
+  }
+
+  function handlePhotoSelection(event: ChangeEvent<HTMLInputElement>) {
+    addPhotoFiles(Array.from(event.currentTarget.files || []));
+  }
+
+  function handlePhotoDrop(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    setPhotoDropActive(false);
+    addPhotoFiles(Array.from(event.dataTransfer.files || []));
+  }
+
+  function removeSelectedPhoto(photoId: number) {
+    const removed = selectedPhotos.find((photo) => photo.id === photoId);
+    if (!removed) return;
+    URL.revokeObjectURL(removed.previewUrl);
+    photoPreviewUrlsRef.current.delete(removed.previewUrl);
+    const nextPhotos = selectedPhotos.filter((photo) => photo.id !== photoId);
+    setSelectedPhotos(nextPhotos);
+    syncPhotoInput(nextPhotos);
+    setPhotoError("");
+    setIsDirty(true);
+  }
+
+  function clearSelectedPhotos() {
+    selectedPhotos.forEach((photo) => {
+      URL.revokeObjectURL(photo.previewUrl);
+      photoPreviewUrlsRef.current.delete(photo.previewUrl);
+    });
+    setSelectedPhotos([]);
+    syncPhotoInput([]);
+    setPhotoError("");
+    setIsDirty(true);
+  }
+
+  function makeSelectedPhotoCover(photoId: number) {
+    const selected = selectedPhotos.find((photo) => photo.id === photoId);
+    if (!selected || selectedPhotos[0]?.id === photoId) return;
+    const nextPhotos = [selected, ...selectedPhotos.filter((photo) => photo.id !== photoId)];
+    setSelectedPhotos(nextPhotos);
+    syncPhotoInput(nextPhotos);
+    setIsDirty(true);
+  }
 
   function requestClose() {
     if (saving) return;
@@ -485,7 +595,19 @@ function VehicleEditor({
                 ))}
               </div>
             )}
-            <div className="admin-upload-zone">
+            <div
+              className={"admin-upload-zone" + (photoDropActive ? " is-drag-active" : "")}
+              onDragOver={(event) => {
+                event.preventDefault();
+                setPhotoDropActive(true);
+              }}
+              onDragLeave={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                  setPhotoDropActive(false);
+                }
+              }}
+              onDrop={handlePhotoDrop}
+            >
               <input
                 ref={photoInputRef}
                 className="admin-upload-input"
@@ -495,11 +617,11 @@ function VehicleEditor({
                 multiple
                 tabIndex={-1}
                 aria-hidden="true"
-                onChange={(event) => setSelectedPhotoNames(Array.from(event.currentTarget.files || []).map((file) => file.name))}
+                onChange={handlePhotoSelection}
               />
               <span className="admin-upload-icon" aria-hidden="true">＋</span>
               <strong>{vehicle ? "Add more photos" : "Choose vehicle photos"}</strong>
-              <small>Select multiple images. First image is the new cover.</small>
+              <small>Browse or drop images here · JPG, PNG, WebP or AVIF · up to 8 MB each</small>
               <button
                 className="admin-upload-trigger"
                 type="button"
@@ -507,11 +629,48 @@ function VehicleEditor({
               >
                 Browse photos
               </button>
+              <span className="admin-upload-limit">{selectedPhotos.length}/10 new photos selected</span>
             </div>
-            {selectedPhotoNames.length > 0 && (
-              <div className="admin-selected-photo-summary" aria-live="polite">
-                <strong>{selectedPhotoNames.length} new photo{selectedPhotoNames.length === 1 ? "" : "s"} selected</strong>
-                <span>{selectedPhotoNames.slice(0, 3).join(" · ")}{selectedPhotoNames.length > 3 ? " · +" + (selectedPhotoNames.length - 3) + " more" : ""}</span>
+
+            {photoError && <p className="admin-photo-error" role="alert">{photoError}</p>}
+
+            {selectedPhotos.length > 0 && (
+              <div className="admin-photo-preview-panel" aria-label="Selected vehicle photo previews">
+                <div className="admin-photo-preview-heading">
+                  <div>
+                    <strong>Selected photos</strong>
+                    <span>{selectedPhotos.length} image{selectedPhotos.length === 1 ? "" : "s"} ready to upload</span>
+                  </div>
+                  <button type="button" onClick={clearSelectedPhotos}>Remove all</button>
+                </div>
+                <div className="admin-photo-preview-grid" aria-live="polite">
+                  {selectedPhotos.map((photo, index) => (
+                    <article className="admin-photo-preview-card" key={photo.id}>
+                      <div className="admin-photo-preview-image">
+                        <img src={photo.previewUrl} alt={"Preview of " + photo.file.name}/>
+                        {index === 0 && !vehicle && <span className="admin-photo-cover-badge">Cover photo</span>}
+                        <span className="admin-photo-index">{String(index + 1).padStart(2, "0")}</span>
+                        <button
+                          type="button"
+                          className="admin-photo-remove"
+                          aria-label={"Remove " + photo.file.name}
+                          title="Remove photo"
+                          onClick={() => removeSelectedPhoto(photo.id)}
+                        >×</button>
+                      </div>
+                      <div className="admin-photo-preview-meta">
+                        <strong title={photo.file.name}>{photo.file.name}</strong>
+                        <span>{(photo.file.size / (1024 * 1024)).toFixed(2)} MB · {photo.file.type.replace("image/", "").toUpperCase()}</span>
+                        {!vehicle && index > 0 && (
+                          <button type="button" onClick={() => makeSelectedPhotoCover(photo.id)}>
+                            Make cover photo
+                          </button>
+                        )}
+                        {!vehicle && index === 0 && <small>First image is used as the listing cover.</small>}
+                      </div>
+                    </article>
+                  ))}
+                </div>
               </div>
             )}
           </div>
