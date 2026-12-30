@@ -25,9 +25,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
 
   try {
     const result = await getPool().query(
-      "SELECT s.agreement_file_name FROM vehicle_sales s " +
-      "INNER JOIN vehicles v ON v.id = s.vehicle_id " +
-      "WHERE s.vehicle_id = $1 AND v.status = 'sold' LIMIT 1",
+      "SELECT agreement_file_name FROM vehicle_sales WHERE vehicle_id = $1 LIMIT 1",
       [id],
     );
     if (!result.rowCount) return jsonResponse(request, { message: "Sale agreement not found." }, 404);
