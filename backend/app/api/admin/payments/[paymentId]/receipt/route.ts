@@ -52,7 +52,12 @@ export async function GET(request: NextRequest, context: RouteContext) {
       "WHERE current_amount.vehicle_id=p.vehicle_id AND (current_amount.created_at < p.created_at OR (current_amount.created_at = p.created_at AND current_amount.id <= p.id))), '0.00') AS collected_to_date, " +
       "COALESCE((SELECT json_agg(json_build_object('installment_number', i.installment_number, 'due_date', i.due_date::text, " +
       "'scheduled_amount', i.amount::text, 'applied_amount', a.amount::text, " +
-      "'balance_after', (i.amount - COALESCE((SELECT SUM(allocation.amount) FROM vehicle_sale_payment_allocations allocation WHERE allocation.installment_id=i.id),0))::numeric(14,2)::text) ORDER BY i.installment_number) " +
+      "'balance_after', (i.amount - COALESCE((SELECT SUM(allocation.amount) " +
+      "FROM vehicle_sale_payment_allocations allocation " +
+      "INNER JOIN vehicle_sale_payments allocation_payment ON allocation_payment.id=allocation.payment_id " +
+      "WHERE allocation.installment_id=i.id AND (allocation_payment.created_at < p.created_at OR " +
+      "(allocation_payment.created_at = p.created_at AND allocation_payment.id <= p.id))),0))::numeric(14,2)::text) " +
+      "ORDER BY i.installment_number) " +
       "FROM vehicle_sale_payment_allocations a INNER JOIN vehicle_sale_installments i ON i.id=a.installment_id " +
       "WHERE a.payment_id=p.id), '[]'::json) AS allocations " +
       "FROM vehicle_sale_payments p " +

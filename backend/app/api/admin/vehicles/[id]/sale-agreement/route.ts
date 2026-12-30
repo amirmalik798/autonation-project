@@ -48,11 +48,11 @@ export async function GET(request: NextRequest, context: RouteContext) {
 
     if (row.payment_mode === "installments") {
       const expectedCount = Number(row.installment_count || 0);
-      const expectedBalance = requireMoneyToCents(row.sale_price_amount, "Agreed sale price") -
-        requireMoneyToCents(row.down_payment_amount, "Down payment");
+      const expectedBalance = BigInt(requireMoneyToCents(row.sale_price_amount, "Agreed sale price")) -
+        BigInt(requireMoneyToCents(row.down_payment_amount, "Down payment"));
       const scheduledBalance = schedule.reduce(
-        (total, item) => total + requireMoneyToCents(item.amount, "Scheduled installment"),
-        0,
+        (total, item) => total + BigInt(requireMoneyToCents(item.amount, "Scheduled installment")),
+        BigInt(0),
       );
       if (schedule.length !== expectedCount || scheduledBalance !== expectedBalance) {
         return jsonResponse(request, {
