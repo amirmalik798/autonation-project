@@ -146,6 +146,18 @@ export async function GET(request: NextRequest) {
     const requestedPage = Number(request.nextUrl.searchParams.get("page") || 1);
     const page = Number.isInteger(requestedPage) ? Math.max(1, Math.min(10000, requestedPage)) : 1;
     const pageSize = 25;
+    const requestedSort = (request.nextUrl.searchParams.get("sort") || "recently_updated").trim();
+    const sortOptions: Record<string, string> = {
+      recently_updated: "v.updated_at DESC, v.created_at DESC, v.id DESC",
+      recently_added: "v.created_at DESC, v.id DESC",
+      oldest_added: "v.created_at ASC, v.id ASC",
+      year_desc: "v.model_year DESC, v.updated_at DESC, v.id DESC",
+      year_asc: "v.model_year ASC, v.updated_at DESC, v.id DESC",
+      price_asc: "v.price_amount ASC NULLS LAST, v.updated_at DESC, v.id DESC",
+      price_desc: "v.price_amount DESC NULLS LAST, v.updated_at DESC, v.id DESC",
+      make_asc: "v.make ASC, v.model ASC, v.updated_at DESC, v.id DESC",
+    };
+    const orderBy = sortOptions[requestedSort] || sortOptions.recently_updated;
     const values: unknown[] = [];
     const where: string[] = [];
 
@@ -199,7 +211,7 @@ export async function GET(request: NextRequest) {
       "(SELECT p.method FROM vehicle_sale_payments p WHERE p.vehicle_id = v.id AND p.payment_type = 'down_payment' ORDER BY p.created_at LIMIT 1) AS down_payment_method, " +
       "(SELECT p.reference FROM vehicle_sale_payments p WHERE p.vehicle_id = v.id AND p.payment_type = 'down_payment' ORDER BY p.created_at LIMIT 1) AS down_payment_reference " +
       "FROM vehicles v LEFT JOIN vehicle_sales s ON s.vehicle_id = v.id " + filter +
-      "ORDER BY v.updated_at DESC LIMIT $" + limitParameter + " OFFSET $" + offsetParameter,
+      "ORDER BY " + orderBy + " LIMIT $" + limitParameter + " OFFSET $" + offsetParameter,
       listValues,
     );
 
