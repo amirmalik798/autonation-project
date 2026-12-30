@@ -1,0 +1,588 @@
+import PDFDocument from "pdfkit";
+import { amountToWords } from "./money-words";
+
+type PdfDoc = InstanceType<typeof PDFDocument>;
+
+const COLORS = {
+  navy: "#102033",
+  navySoft: "#1D334B",
+  gold: "#C69B52",
+  ink: "#182433",
+  muted: "#657386",
+  line: "#DCE3EA",
+  pale: "#F3F6F9",
+  white: "#FFFFFF",
+  green: "#28745B",
+};
+
+export type AgreementScheduleItem = {
+  installment_number: number;
+  due_date: string;
+  amount: string;
+};
+
+export type SaleAgreementPdfData = {
+  vehicle_id: string;
+  buyer_name: string;
+  buyer_phone: string;
+  buyer_email: string | null;
+  sale_price_amount: string;
+  sale_price_words: string | null;
+  sale_price_currency: string;
+  sale_date: string;
+  payment_mode: "paid_in_full" | "installments";
+  down_payment_amount: string;
+  installment_frequency: string | null;
+  installment_count: number | null;
+  first_installment_date: string | null;
+  down_payment_method: string | null;
+  down_payment_reference: string | null;
+  make: string;
+  model: string;
+  trim: string | null;
+  model_year: number;
+  vehicle_identifier: string | null;
+  chassis_number: string | null;
+  mileage_km: number | null;
+  transmission: string | null;
+  fuel_type: string | null;
+  engine: string | null;
+  drivetrain: string | null;
+  body_type: string | null;
+  exterior_color: string | null;
+  interior_color: string | null;
+  seats: number | null;
+  doors: number | null;
+  schedule: AgreementScheduleItem[];
+};
+
+export type ReceiptAllocation = {
+  installment_number: number;
+  due_date: string;
+  scheduled_amount: string;
+  applied_amount: string;
+};
+
+export type PaymentReceiptPdfData = {
+  payment_id: string;
+  payment_type: "down_payment" | "installment";
+  amount: string;
+  currency: string;
+  paid_on: string;
+  method: string;
+  reference: string | null;
+  notes: string | null;
+  recorded_by: string;
+  created_at: string;
+  receipt_number: string;
+  buyer_name: string;
+  buyer_phone: string;
+  buyer_email: string | null;
+  sale_price_amount: string;
+  sale_price_currency: string;
+  payment_mode: "paid_in_full" | "installments";
+  sale_date: string;
+  down_payment_amount: string;
+  make: string;
+  model: string;
+  trim: string | null;
+  model_year: number;
+  vehicle_identifier: string | null;
+  chassis_number: string | null;
+  previous_paid_amount: string;
+  collected_to_date: string;
+  outstanding_after: string;
+  allocations: ReceiptAllocation[];
+};
+
+function safeText(value: unknown, fallback = "Not provided") {
+  if (value === null || value === undefined || String(value).trim() === "") return fallback;
+  return String(value)
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[\u2013\u2014]/g, "-")
+    .replace(/\u2022/g, "-")
+    .replace(/\u00A0/g, " ")
+    .trim();
+}
+
+function formatMoney(amount: string | number, currency: string) {
+  const raw = String(amount).trim();
+  const match = /^(\-?\d+)(?:\.(\d{1,2}))?$/.exec(raw);
+  if (!match) return currency + " " + raw;
+  const whole = BigInt(match[1]);
+  const sign = whole < 0n ? "-" : "";
+  const grouped = new Intl.NumberFormat("en-US").format(whole < 0n ? -whole : whole);
+  const fractional = (match[2] || "").padEnd(2, "0");
+  return currency + " " + sign + grouped + "." + fractional;
+}
+
+function formatDate(value: string | null | undefined) {
+  if (!value) return "Not recorded";
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
+  const date = new Date(dateOnly ? value + "T00:00:00.000Z" : value);
+  if (Number.isNaN(date.getTime())) return safeText(value);
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Kigali",
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  }).format(date);
+}
+
+function formatTimestamp(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return safeText(value);
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Kigali",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  }).format(date) + " (Kigali)";
+}
+
+function sellerProfile() {
+  return {
+    name: process.env.DEALER_LEGAL_NAME?.trim() || "AutoNation Rwanda",
+    address: process.env.DEALER_ADDRESS?.trim() || "Kigali, Rwanda",
+    phone: process.env.DEALER_PHONE?.trim() || "",
+    email: process.env.DEALER_EMAIL?.trim() || "",
+    registration: process.env.DEALER_REGISTRATION_NUMBER?.trim() || "",
+    taxId: process.env.DEALER_TAX_ID?.trim() || "",
+  };
+}
+
+function collectPdf(build: (doc: PdfDoc) => void) {
+  return new Promise<Buffer>((resolve, reject) => {
+    const doc = new PDFDocument({
+      size: "A4",
+      margins: { top: 44, right: 44, bottom: 52, left: 44 },
+      bufferPages: true,
+      compress: true,
+      info: {
+        Creator: "AutoNation Rwanda",
+        Producer: "AutoNation Rwanda Document Service",
+      },
+    });
+    const chunks: Buffer[] = [];
+    doc.on("data", (chunk: Buffer | Uint8Array) => chunks.push(Buffer.from(chunk)));
+    doc.on("error", reject);
+    doc.on("end", () => resolve(Buffer.concat(chunks)));
+
+    try {
+      build(doc);
+      drawFooters(doc);
+      doc.end();
+    } catch (error) {
+      doc.end();
+      reject(error);
+    }
+  });
+}
+
+function drawFooters(doc: PdfDoc) {
+  const pages = doc.bufferedPageRange();
+  for (let index = pages.start; index < pages.start + pages.count; index += 1) {
+    doc.switchToPage(index);
+    const y = doc.page.height - 34;
+    doc.save();
+    doc.moveTo(44, y - 8).lineTo(doc.page.width - 44, y - 8).lineWidth(0.6).strokeColor(COLORS.line).stroke();
+    doc.font("Helvetica").fontSize(7.5).fillColor(COLORS.muted)
+      .text("AUTONATION RWANDA  |  PRIVATE TRANSACTION DOCUMENT", 44, y, { width: 360, lineBreak: false });
+    doc.text("Page " + (index + 1) + " of " + pages.count, doc.page.width - 115, y, { width: 71, align: "right", lineBreak: false });
+    doc.restore();
+  }
+}
+
+function drawMainHeader(doc: PdfDoc, title: string, subtitle: string, reference: string) {
+  const width = doc.page.width;
+  doc.save();
+  doc.rect(0, 0, width, 132).fill(COLORS.navy);
+  doc.rect(0, 128, width, 4).fill(COLORS.gold);
+  doc.roundedRect(44, 27, 44, 44, 7).fill(COLORS.gold);
+  doc.font("Helvetica-Bold").fontSize(17).fillColor(COLORS.navy).text("AN", 44, 40, { width: 44, align: "center" });
+  doc.font("Helvetica-Bold").fontSize(9).fillColor(COLORS.white).text("AUTONATION RWANDA", 100, 29, { characterSpacing: 1.4 });
+  doc.font("Helvetica").fontSize(8).fillColor("#C4D0DB").text("VEHICLE SALES  |  KIGALI, RWANDA", 100, 44);
+  doc.font("Helvetica-Bold").fontSize(title.length > 27 ? 17 : 20).fillColor(COLORS.white).text(title, 44, 80, { width: 390 });
+  doc.font("Helvetica").fontSize(8.5).fillColor("#D1DAE2").text(subtitle, 44, 106, { width: 380 });
+  doc.roundedRect(width - 158, 27, 114, 42, 6).lineWidth(0.7).strokeColor("#718195").stroke();
+  doc.font("Helvetica-Bold").fontSize(6.7).fillColor("#D1DAE2").text("DOCUMENT REFERENCE", width - 148, 35, { width: 94, align: "right" });
+  doc.font("Helvetica-Bold").fontSize(8).fillColor(COLORS.white).text(reference, width - 148, 48, { width: 94, align: "right" });
+  doc.restore();
+  doc.y = 151;
+}
+
+function drawContinuationHeader(doc: PdfDoc, title: string) {
+  doc.addPage();
+  doc.save();
+  doc.font("Helvetica-Bold").fontSize(8.5).fillColor(COLORS.navy).text("AUTONATION RWANDA", 44, 31);
+  doc.font("Helvetica").fontSize(8).fillColor(COLORS.muted).text(title + "  |  CONTINUED", 44, 45);
+  doc.moveTo(44, 62).lineTo(doc.page.width - 44, 62).lineWidth(1).strokeColor(COLORS.gold).stroke();
+  doc.restore();
+  doc.y = 77;
+}
+
+function ensureRoom(doc: PdfDoc, height: number, title: string) {
+  if (doc.y + height > doc.page.height - 57) drawContinuationHeader(doc, title);
+}
+
+function sectionHeading(doc: PdfDoc, title: string, documentTitle: string) {
+  ensureRoom(doc, 34, documentTitle);
+  const y = doc.y;
+  doc.roundedRect(44, y, doc.page.width - 88, 23, 4).fill(COLORS.pale);
+  doc.font("Helvetica-Bold").fontSize(8.3).fillColor(COLORS.navy).text(title.toUpperCase(), 54, y + 7, {
+    characterSpacing: 0.7,
+    lineBreak: false,
+  });
+  doc.y = y + 34;
+}
+
+function keyValueGrid(
+  doc: PdfDoc,
+  entries: Array<{ label: string; value: string | number | null | undefined }>,
+  documentTitle: string,
+) {
+  const left = 44;
+  const gap = 18;
+  const columnWidth = (doc.page.width - 88 - gap) / 2;
+  for (let index = 0; index < entries.length; index += 2) {
+    const pair = [entries[index], entries[index + 1]].filter(Boolean) as typeof entries;
+    const heights = pair.map((entry) => {
+      const value = safeText(entry.value);
+      doc.font("Helvetica").fontSize(9.3);
+      return Math.max(33, doc.heightOfString(value, { width: columnWidth, lineGap: 1 }) + 18);
+    });
+    const rowHeight = Math.max(...heights, 34);
+    ensureRoom(doc, rowHeight + 6, documentTitle);
+    const y = doc.y;
+    pair.forEach((entry, column) => {
+      const x = left + column * (columnWidth + gap);
+      doc.font("Helvetica-Bold").fontSize(7).fillColor(COLORS.muted)
+        .text(entry.label.toUpperCase(), x, y, { width: columnWidth, lineBreak: false, characterSpacing: 0.35 });
+      doc.font("Helvetica").fontSize(9.3).fillColor(COLORS.ink)
+        .text(safeText(entry.value), x, y + 12, { width: columnWidth, lineGap: 1 });
+    });
+    doc.y = y + rowHeight + 6;
+  }
+}
+
+function paragraph(doc: PdfDoc, text: string, documentTitle: string, options?: { bold?: boolean; color?: string; fontSize?: number }) {
+  const content = safeText(text, "");
+  if (!content) return;
+  const fontSize = options?.fontSize || 9;
+  doc.font(options?.bold ? "Helvetica-Bold" : "Helvetica").fontSize(fontSize);
+  const height = doc.heightOfString(content, { width: doc.page.width - 88, lineGap: 2 });
+  ensureRoom(doc, height + 5, documentTitle);
+  doc.font(options?.bold ? "Helvetica-Bold" : "Helvetica").fontSize(fontSize).fillColor(options?.color || COLORS.ink)
+    .text(content, 44, doc.y, { width: doc.page.width - 88, lineGap: 2, align: "left" });
+  doc.moveDown(0.35);
+}
+
+function scheduleTable(doc: PdfDoc, rows: AgreementScheduleItem[], currency: string, documentTitle: string) {
+  const x = 44;
+  const widths = [38, 143, 175, doc.page.width - 88 - 38 - 143 - 175];
+  const headings = ["NO.", "DUE DATE", "SCHEDULED AMOUNT", "STATUS"];
+  const tableWidth = widths.reduce((sum, item) => sum + item, 0);
+  const drawHeader = () => {
+    const y = doc.y;
+    doc.rect(x, y, tableWidth, 23).fill(COLORS.navySoft);
+    let cursor = x;
+    headings.forEach((heading, index) => {
+      doc.font("Helvetica-Bold").fontSize(7).fillColor(COLORS.white)
+        .text(heading, cursor + 7, y + 8, { width: widths[index] - 12, lineBreak: false });
+      cursor += widths[index];
+    });
+    doc.y = y + 23;
+  };
+  drawHeader();
+  rows.forEach((row, index) => {
+    ensureRoom(doc, 24, documentTitle);
+    if (doc.y === 77) drawHeader();
+    const y = doc.y;
+    if (index % 2 === 0) doc.rect(x, y, tableWidth, 23).fill("#F8FAFC");
+    let cursor = x;
+    const values = [
+      String(row.installment_number),
+      formatDate(row.due_date),
+      formatMoney(row.amount, currency),
+      "Scheduled",
+    ];
+    values.forEach((value, column) => {
+      doc.font(column === 2 ? "Helvetica-Bold" : "Helvetica").fontSize(8.2).fillColor(COLORS.ink)
+        .text(value, cursor + 7, y + 7, { width: widths[column] - 12, lineBreak: false });
+      cursor += widths[column];
+    });
+    doc.moveTo(x, y + 23).lineTo(x + tableWidth, y + 23).lineWidth(0.4).strokeColor(COLORS.line).stroke();
+    doc.y = y + 23;
+  });
+  const total = rows.reduce((sum, row) => {
+    const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(row.amount);
+    if (!match) return sum;
+    return sum + BigInt(match[1]) * 100n + BigInt((match[2] || "").padEnd(2, "0"));
+  }, 0n);
+  ensureRoom(doc, 26, documentTitle);
+  doc.font("Helvetica-Bold").fontSize(8.4).fillColor(COLORS.navy)
+    .text("TOTAL SCHEDULED", x + widths[0] + widths[1] + 7, doc.y + 7, { width: widths[2] - 12 });
+  doc.text(formatMoney((total / 100n).toString() + "." + (total % 100n).toString().padStart(2, "0"), currency),
+    x + widths[0] + widths[1] + 7, doc.y + 7, { width: widths[2] - 12, align: "right" });
+  doc.y += 29;
+}
+
+function signatureBlocks(doc: PdfDoc, documentTitle: string) {
+  ensureRoom(doc, 118, documentTitle);
+  const top = doc.y + 12;
+  const gap = 18;
+  const width = (doc.page.width - 88 - gap * 2) / 3;
+  const labels = ["BUYER", "SELLER / AUTHORISED REPRESENTATIVE", "WITNESS"];
+  labels.forEach((label, index) => {
+    const x = 44 + index * (width + gap);
+    doc.moveTo(x, top + 37).lineTo(x + width, top + 37).lineWidth(0.8).strokeColor(COLORS.ink).stroke();
+    doc.font("Helvetica-Bold").fontSize(7).fillColor(COLORS.navy).text(label, x, top + 44, { width });
+    doc.font("Helvetica").fontSize(7.5).fillColor(COLORS.muted).text("Full name: __________________", x, top + 59, { width });
+    doc.text("Date: ______________________", x, top + 73, { width });
+    doc.text("ID / signature: ______________", x, top + 87, { width });
+  });
+  doc.y = top + 105;
+}
+
+function drawDocumentNotice(doc: PdfDoc, text: string, documentTitle: string) {
+  const width = doc.page.width - 88;
+  doc.font("Helvetica").fontSize(7.5);
+  const height = doc.heightOfString(text, { width: width - 22, lineGap: 2 });
+  ensureRoom(doc, height + 22, documentTitle);
+  const y = doc.y;
+  doc.roundedRect(44, y, width, height + 16, 5).fill("#F5F7FA").strokeColor(COLORS.line).stroke();
+  doc.font("Helvetica").fontSize(7.5).fillColor(COLORS.muted)
+    .text(text, 55, y + 8, { width: width - 22, lineGap: 2 });
+  doc.y = y + height + 26;
+}
+
+export async function generateSaleAgreementPdf(data: SaleAgreementPdfData, reference: string) {
+  return collectPdf((doc) => {
+    const documentTitle = "MOTOR VEHICLE SALE AGREEMENT";
+    const seller = sellerProfile();
+    const vehicle = [data.model_year, data.make, data.model, data.trim].filter(Boolean).join(" ");
+    drawMainHeader(doc, documentTitle, "Prepared from the saved sale record and vehicle details", reference);
+
+    paragraph(doc,
+      "This Motor Vehicle Sale Agreement records the terms agreed between the seller and buyer identified below for the purchase and sale of the motor vehicle described in this document.",
+      documentTitle,
+    );
+
+    sectionHeading(doc, "01  Contracting parties", documentTitle);
+    keyValueGrid(doc, [
+      { label: "Seller / dealer", value: seller.name },
+      { label: "Business address", value: seller.address },
+      { label: "Seller telephone", value: seller.phone || "To be completed by seller" },
+      { label: "Seller email", value: seller.email || "To be completed by seller" },
+      { label: "Registration number", value: seller.registration || "Not configured" },
+      { label: "Tax identification number", value: seller.taxId || "Not configured" },
+      { label: "Buyer full legal name", value: data.buyer_name },
+      { label: "Buyer telephone", value: data.buyer_phone },
+      { label: "Buyer email", value: data.buyer_email || "Not provided" },
+      { label: "Agreement / sale date", value: formatDate(data.sale_date) },
+    ], documentTitle);
+
+    sectionHeading(doc, "02  Motor vehicle identification", documentTitle);
+    keyValueGrid(doc, [
+      { label: "Vehicle", value: vehicle },
+      { label: "Trim / variant", value: data.trim },
+      { label: "Chassis / VIN number", value: data.chassis_number },
+      { label: "IT number / registration plate", value: data.vehicle_identifier },
+      { label: "Odometer reading (km)", value: data.mileage_km == null ? null : new Intl.NumberFormat("en-US").format(data.mileage_km) + " km" },
+      { label: "Body type", value: data.body_type },
+      { label: "Engine", value: data.engine },
+      { label: "Transmission", value: data.transmission },
+      { label: "Fuel type", value: data.fuel_type },
+      { label: "Drivetrain", value: data.drivetrain },
+      { label: "Exterior colour", value: data.exterior_color },
+      { label: "Interior colour", value: data.interior_color },
+      { label: "Seats / doors", value: (data.seats ?? "Not recorded") + " seats / " + (data.doors ?? "Not recorded") + " doors" },
+    ], documentTitle);
+
+    sectionHeading(doc, "03  Purchase price and consideration", documentTitle);
+    keyValueGrid(doc, [
+      { label: "Agreed total sale price", value: formatMoney(data.sale_price_amount, data.sale_price_currency) },
+      { label: "Amount in words", value: data.sale_price_words || amountToWords(data.sale_price_amount, data.sale_price_currency) },
+      { label: "Payment arrangement", value: data.payment_mode === "installments" ? "Instalment payment plan" : "Paid in full arrangement" },
+      { label: "Date of sale", value: formatDate(data.sale_date) },
+    ], documentTitle);
+
+    sectionHeading(doc, "04  Payment terms", documentTitle);
+    if (data.payment_mode === "installments") {
+      keyValueGrid(doc, [
+        { label: "Down payment", value: formatMoney(data.down_payment_amount, data.sale_price_currency) },
+        { label: "Down payment method", value: data.down_payment_method },
+        { label: "Down payment reference", value: data.down_payment_reference },
+        { label: "Balance scheduled", value: formatMoney(
+          (BigInt(data.sale_price_amount.split(".")[0]) * 100n +
+          BigInt((data.sale_price_amount.split(".")[1] || "").padEnd(2, "0"))) -
+          (BigInt(data.down_payment_amount.split(".")[0]) * 100n +
+          BigInt((data.down_payment_amount.split(".")[1] || "").padEnd(2, "0"))),
+          data.sale_price_currency,
+        ) },
+        { label: "Repayment frequency", value: data.installment_frequency },
+        { label: "Number of instalments", value: data.installment_count },
+        { label: "First instalment due", value: formatDate(data.first_installment_date) },
+        { label: "Interest / additional charges", value: "No separate interest or late fee is recorded in this sale." },
+      ], documentTitle);
+      paragraph(doc, "The buyer agrees to pay the remaining balance in the scheduled instalments set out below. Each scheduled amount is part of the agreed total contract price. Payments received are to be supported by a separate AutoNation Rwanda payment receipt.", documentTitle);
+      sectionHeading(doc, "04A  Complete instalment repayment schedule", documentTitle);
+      if (data.schedule.length) {
+        scheduleTable(doc, data.schedule, data.sale_price_currency, documentTitle);
+      } else {
+        paragraph(doc, "No installment rows are recorded for this sale. Do not execute this agreement until the complete repayment schedule has been created and verified.", documentTitle, { bold: true, color: "#9A4C32" });
+      }
+    } else {
+      paragraph(doc, "The selected payment arrangement is paid in full. The agreed contract price is shown above. Any evidence of funds received should be retained separately with the transaction records.", documentTitle);
+    }
+
+    sectionHeading(doc, "05  Sale terms and acknowledgements", documentTitle);
+    const terms = [
+      ["Sale and purchase", "The seller agrees to sell and the buyer agrees to purchase the vehicle identified in this agreement for the agreed consideration and on the payment terms recorded above."],
+      ["Vehicle identification and inspection", "The parties should verify the vehicle identity, chassis number, registration particulars, odometer reading and condition before signing. Any agreed defects, accessories, inspection findings or additional promises should be written into an annex signed by both parties."],
+      ["Payment evidence", "A payment is acknowledged as received only to the extent supported by a separate payment receipt or other mutually accepted proof of payment. A future scheduled instalment is a payment obligation and is not evidence that the amount has already been received."],
+      ["Handover and transfer", "The parties should complete handover, registration and ownership-transfer formalities in accordance with applicable requirements. The handover date, documents delivered, keys, accessories and any outstanding conditions should be recorded at handover."],
+      ["Condition and warranties", "Any warranty, return arrangement or after-sale undertaking must be expressly recorded in a separate written document signed by the parties. Nothing in this clause limits any right or obligation that cannot lawfully be excluded."],
+      ["Changes and entire agreement", "Any change to the price, vehicle, payment terms or other material condition must be recorded in writing and signed by both parties. This agreement and any signed annexes form the parties' recorded sale terms."],
+      ["Confirmation", "Each party confirms that they have had the opportunity to review this agreement, verify the information and ask questions before signing. Each party should retain a complete signed copy."],
+    ];
+    terms.forEach((term, index) => {
+      paragraph(doc, (index + 1) + ". " + term[0] + ": " + term[1], documentTitle);
+    });
+
+    sectionHeading(doc, "06  Signatures", documentTitle);
+    paragraph(doc, "By signing below, the parties confirm that the details above have been reviewed and that they intend to be bound by the terms they have agreed, subject to applicable law.", documentTitle);
+    signatureBlocks(doc, documentTitle);
+    drawDocumentNotice(doc,
+      "IMPORTANT: This document is generated from information entered into the AutoNation Rwanda administration system. The parties must verify all identities, vehicle particulars, legal ownership, payment status and applicable transfer requirements before signing. Complete any missing seller registration/contact details and obtain independent legal advice where appropriate. This generated agreement does not replace statutory registration or transfer documents.",
+      documentTitle,
+    );
+  });
+}
+
+function paymentMethodLabel(method: string) {
+  const labels: Record<string, string> = {
+    cash: "Cash",
+    bank_transfer: "Bank transfer",
+    mobile_money: "Mobile Money",
+    card: "Card",
+    cheque: "Cheque",
+    other: "Other",
+  };
+  return labels[method] || safeText(method);
+}
+
+export async function generatePaymentReceiptPdf(data: PaymentReceiptPdfData) {
+  return collectPdf((doc) => {
+    const documentTitle = "INSTALLMENT PAYMENT RECEIPT";
+    const amountWords = amountToWords(data.amount, data.currency);
+    const vehicle = [data.model_year, data.make, data.model, data.trim].filter(Boolean).join(" ");
+    drawMainHeader(doc, documentTitle, "Official acknowledgement of a payment recorded in the private ledger", data.receipt_number);
+
+    doc.roundedRect(44, doc.y, doc.page.width - 88, 84, 7).fill("#F2F7F5").strokeColor("#D5E5DC").stroke();
+    doc.font("Helvetica-Bold").fontSize(7.5).fillColor(COLORS.green).text("AMOUNT RECEIVED", 58, doc.y + 13, { characterSpacing: 0.8 });
+    doc.font("Helvetica-Bold").fontSize(25).fillColor(COLORS.navy).text(formatMoney(data.amount, data.currency), 58, doc.y + 29);
+    doc.font("Helvetica").fontSize(8.2).fillColor(COLORS.muted).text(amountWords, 58, doc.y + 61, { width: doc.page.width - 120 });
+    doc.y += 98;
+
+    sectionHeading(doc, "01  Receipt and collection details", documentTitle);
+    keyValueGrid(doc, [
+      { label: "Receipt number", value: data.receipt_number },
+      { label: "Payment classification", value: data.payment_type === "down_payment" ? "Initial down payment" : "Instalment collection" },
+      { label: "Payment date", value: formatDate(data.paid_on) },
+      { label: "Recorded date and time", value: formatTimestamp(data.created_at) },
+      { label: "Payment method", value: paymentMethodLabel(data.method) },
+      { label: "Transaction / bank reference", value: data.reference },
+      { label: "Recorded by", value: data.recorded_by },
+      { label: "Payment record ID", value: data.payment_id.toUpperCase() },
+    ], documentTitle);
+
+    sectionHeading(doc, "02  Customer details", documentTitle);
+    keyValueGrid(doc, [
+      { label: "Received from", value: data.buyer_name },
+      { label: "Customer telephone", value: data.buyer_phone },
+      { label: "Customer email", value: data.buyer_email },
+    ], documentTitle);
+
+    sectionHeading(doc, "03  Vehicle and sale details", documentTitle);
+    keyValueGrid(doc, [
+      { label: "Vehicle", value: vehicle },
+      { label: "Registration / IT number", value: data.vehicle_identifier },
+      { label: "Chassis / VIN number", value: data.chassis_number },
+      { label: "Original sale date", value: formatDate(data.sale_date) },
+      { label: "Agreed sale price", value: formatMoney(data.sale_price_amount, data.sale_price_currency) },
+      { label: "Payment arrangement", value: data.payment_mode === "installments" ? "Instalment plan" : "Paid in full arrangement" },
+    ], documentTitle);
+
+    sectionHeading(doc, "04  Account reconciliation", documentTitle);
+    keyValueGrid(doc, [
+      { label: "Previous collections", value: formatMoney(data.previous_paid_amount, data.currency) },
+      { label: "This receipt", value: formatMoney(data.amount, data.currency) },
+      { label: "Total collected to date", value: formatMoney(data.collected_to_date, data.currency) },
+      { label: "Outstanding after this receipt", value: formatMoney(data.outstanding_after, data.currency) },
+    ], documentTitle);
+
+    if (data.payment_type === "down_payment") {
+      paragraph(doc, "This receipt acknowledges the initial down payment recorded with the vehicle sale. The amount is credited against the agreed contract price before the scheduled balance is collected.", documentTitle);
+    } else if (data.allocations.length) {
+      sectionHeading(doc, "05  Instalment allocation", documentTitle);
+      const x = 44;
+      const widths = [72, 145, 145, doc.page.width - 88 - 72 - 145 - 145];
+      const headings = ["INSTALMENT", "DUE DATE", "SCHEDULED", "APPLIED NOW"];
+      const tableWidth = widths.reduce((sum, width) => sum + width, 0);
+      const drawHeader = () => {
+        const y = doc.y;
+        doc.rect(x, y, tableWidth, 23).fill(COLORS.navySoft);
+        let cursor = x;
+        headings.forEach((heading, index) => {
+          doc.font("Helvetica-Bold").fontSize(6.8).fillColor(COLORS.white).text(heading, cursor + 6, y + 8, { width: widths[index] - 10, lineBreak: false });
+          cursor += widths[index];
+        });
+        doc.y = y + 23;
+      };
+      drawHeader();
+      data.allocations.forEach((item, index) => {
+        ensureRoom(doc, 24, documentTitle);
+        if (doc.y === 77) drawHeader();
+        const y = doc.y;
+        if (index % 2 === 0) doc.rect(x, y, tableWidth, 23).fill("#F8FAFC");
+        const values = [
+          "#" + item.installment_number,
+          formatDate(item.due_date),
+          formatMoney(item.scheduled_amount, data.currency),
+          formatMoney(item.applied_amount, data.currency),
+        ];
+        let cursor = x;
+        values.forEach((value, column) => {
+          doc.font(column === 3 ? "Helvetica-Bold" : "Helvetica").fontSize(7.6).fillColor(COLORS.ink)
+            .text(value, cursor + 6, y + 7, { width: widths[column] - 10, lineBreak: false });
+          cursor += widths[column];
+        });
+        doc.moveTo(x, y + 23).lineTo(x + tableWidth, y + 23).lineWidth(0.4).strokeColor(COLORS.line).stroke();
+        doc.y = y + 23;
+      });
+    } else if (data.payment_type === "installment") {
+      paragraph(doc, "No installment allocation rows were attached to this payment record. Reconcile the payment ledger before relying on this receipt as a schedule-allocation statement.", documentTitle, { bold: true, color: "#9A4C32" });
+    }
+
+    if (data.notes) {
+      sectionHeading(doc, "06  Payment notes", documentTitle);
+      paragraph(doc, data.notes, documentTitle);
+    }
+
+    sectionHeading(doc, "Acknowledgement", documentTitle);
+    paragraph(doc,
+      "AutoNation Rwanda acknowledges that the amount stated on this receipt has been entered as a payment received against the vehicle sale account identified above. This receipt relates only to the specific payment record shown and does not replace the sale agreement or prove settlement of any other amount.",
+      documentTitle,
+    );
+    signatureBlocks(doc, documentTitle);
+    drawDocumentNotice(doc,
+      "Keep this receipt with the sale agreement and the customer's transaction evidence. For bank transfer or Mobile Money payments, the transaction reference should be checked against the relevant provider statement. This receipt is generated from the saved payment ledger and should not be altered after issue.",
+      documentTitle,
+    );
+  });
+}
