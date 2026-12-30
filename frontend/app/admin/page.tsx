@@ -90,7 +90,7 @@ function formatPrice(vehicle: AdminVehicle) {
   const amount = Number(vehicle.price_amount);
   if (!Number.isFinite(amount)) return "Price on request";
   return (vehicle.price_currency || "RWF") + " " + new Intl.NumberFormat("en-RW", {
-    maximumFractionDigits: 0,
+    maximumFractionDigits: 2,
   }).format(amount);
 }
 
@@ -386,7 +386,7 @@ function VehicleEditor({
               <span>03</span><div><strong>Pricing & listing</strong><small>Set the advertised price and inventory availability.</small></div>
             </div>
             <div className="admin-form-grid">
-              <label><span>Price amount</span><input name="price_amount" type="number" min="0" step="1" defaultValue={vehicle?.price_amount ?? ""} placeholder="Leave empty for price on request"/></label>
+              <label><span>Price amount</span><input name="price_amount" type="number" min="0" step="0.01" defaultValue={vehicle?.price_amount ?? ""} placeholder="Leave empty for price on request"/></label>
               <label><span>Currency</span><select name="price_currency" defaultValue={vehicle?.price_currency || "RWF"}><option>RWF</option><option>USD</option><option>EUR</option><option>GBP</option></select></label>
               <label><span>Listing status</span><select name="status" value={status} onChange={(event) => setStatus(event.target.value as AdminVehicle["status"])}><option value="available">Available</option><option value="reserved">Reserved</option><option value="sold">Sold</option><option value="hidden">Hidden from public</option></select></label>
               <label className="admin-featured-field"><span>Homepage visibility</span><span className="admin-checkbox-row"><input type="checkbox" name="is_featured" defaultChecked={vehicle?.is_featured ?? false}/><span>Feature this vehicle on the homepage</span></span></label>
