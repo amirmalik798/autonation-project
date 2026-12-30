@@ -345,11 +345,11 @@ export default function AdminInstallmentsPage() {
   useEffect(() => {
     if (!mobileDetailOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMobileDetailOpen(false);
+      if (event.key === "Escape" && !paymentConfirmationOpen) setMobileDetailOpen(false);
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [mobileDetailOpen]);
+  }, [mobileDetailOpen, paymentConfirmationOpen]);
 
   useEffect(() => {
     if (!paymentConfirmationOpen) return;
