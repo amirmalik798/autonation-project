@@ -159,7 +159,7 @@ function formatTimestamp(value: string) {
 function sellerProfile() {
   return {
     name: process.env.DEALER_LEGAL_NAME?.trim() || "AutoNation Rwanda",
-    address: process.env.DEALER_ADDRESS?.trim() || "Kigali, Rwanda",
+    address: process.env.DEALER_ADDRESS?.trim() || "Not configured",
     phone: process.env.DEALER_PHONE?.trim() || "",
     email: process.env.DEALER_EMAIL?.trim() || "",
     registration: process.env.DEALER_REGISTRATION_NUMBER?.trim() || "",
