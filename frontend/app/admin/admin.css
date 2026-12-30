@@ -2560,3 +2560,47 @@
   .admin-upload-zone { transition: none; }
   .admin-vehicle-form { scroll-behavior: auto; }
 }
+
+
+/* Password re-authentication field in destructive-action confirmations. */
+.admin-confirm-password-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 20px;
+}
+.admin-confirm-password-field > span {
+  color: #e1e9f2;
+  font-size: 12px;
+  font-weight: 800;
+}
+.admin-confirm-password-field input {
+  width: 100%;
+  min-height: 47px;
+  padding: 11px 13px;
+  border: 1px solid rgba(181,199,220,.22);
+  border-radius: 9px;
+  outline: none;
+  background: rgba(3,11,21,.82);
+  color: #f7f9fc;
+  font: inherit;
+  font-size: 14px;
+  transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+}
+.admin-confirm-password-field input::placeholder { color: #8293a7; }
+.admin-confirm-password-field input:hover { border-color: rgba(181,199,220,.4); }
+.admin-confirm-password-field input:focus {
+  border-color: rgba(255,126,134,.78);
+  background: rgba(3,11,21,.98);
+  box-shadow: 0 0 0 3px rgba(213,53,64,.16);
+}
+.admin-confirm-password-field > small {
+  color: #9eafc1;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.admin-confirm-button.is-danger:disabled {
+  border-color: rgba(191,61,73,.4);
+  background: rgba(153,38,50,.45);
+  box-shadow: none;
+}
