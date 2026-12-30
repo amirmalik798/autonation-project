@@ -54,6 +54,8 @@ type AdminVehicle = {
   installment_count?: number | null;
   first_installment_date?: string | null;
   has_installment_payments?: boolean;
+  down_payment_method?: string | null;
+  down_payment_reference?: string | null;
 };
 
 type InventoryStats = {
@@ -424,8 +426,8 @@ function VehicleEditor({
                       </div>
                       <div className="admin-form-grid">
                         <label><span>Down payment amount *</span><input name="sale_down_payment_amount" type="number" min="0" step="0.01" required readOnly={installmentTermsLocked} defaultValue={vehicle?.down_payment_amount ?? "0"} placeholder="0.00"/></label>
-                        <label><span>Down payment method *</span><select name={installmentTermsLocked ? undefined : "sale_down_payment_method"} disabled={installmentTermsLocked} defaultValue="cash"><option value="cash">Cash</option><option value="mobile_money">Mobile Money</option><option value="bank_transfer">Bank transfer</option><option value="card">Card</option><option value="cheque">Cheque</option><option value="other">Other</option></select>{installmentTermsLocked && <input type="hidden" name="sale_down_payment_method" value="cash"/>}</label>
-                        <label><span>Down payment reference <small>Optional</small></span><input name="sale_down_payment_reference" maxLength={120} readOnly={installmentTermsLocked} placeholder="Transaction ID / receipt no."/></label>
+                        <label><span>Down payment method *</span><select name={installmentTermsLocked ? undefined : "sale_down_payment_method"} disabled={installmentTermsLocked} defaultValue={vehicle?.down_payment_method || "cash"}><option value="cash">Cash</option><option value="mobile_money">Mobile Money</option><option value="bank_transfer">Bank transfer</option><option value="card">Card</option><option value="cheque">Cheque</option><option value="other">Other</option></select>{installmentTermsLocked && <input type="hidden" name="sale_down_payment_method" value={vehicle?.down_payment_method || "cash"}/>}</label>
+                        <label><span>Down payment reference <small>Optional</small></span><input name="sale_down_payment_reference" maxLength={120} readOnly={installmentTermsLocked} defaultValue={vehicle?.down_payment_reference || ""} placeholder="Transaction ID / receipt no."/></label>
                         <label><span>Installment frequency *</span><select name={installmentTermsLocked ? undefined : "sale_installment_frequency"} disabled={installmentTermsLocked} defaultValue={vehicle?.installment_frequency || "monthly"}><option value="weekly">Weekly</option><option value="biweekly">Every two weeks</option><option value="monthly">Monthly</option></select>{installmentTermsLocked && <input type="hidden" name="sale_installment_frequency" value={vehicle?.installment_frequency || "monthly"}/>}</label>
                         <label><span>Number of installments *</span><input name="sale_installment_count" type="number" min="1" max="120" step="1" required readOnly={installmentTermsLocked} defaultValue={vehicle?.installment_count ?? 12}/></label>
                         <label><span>First installment due *</span><input name="sale_first_installment_date" type="date" min={vehicle?.sale_date || undefined} required readOnly={installmentTermsLocked} defaultValue={vehicle?.first_installment_date || vehicle?.sale_date || new Date().toISOString().slice(0, 10)}/></label>
