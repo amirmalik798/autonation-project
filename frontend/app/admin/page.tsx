@@ -132,11 +132,6 @@ function AdminConfirmDialog({
   const [password, setPassword] = useState("");
   const dialogRef = useRef<HTMLElement>(null);
 
-  useEffect(() => () => {
-    photoPreviewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
-    photoPreviewUrlsRef.current.clear();
-  }, []);
-
   useEffect(() => {
     const returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const initialFocus = requiresPassword
@@ -241,6 +236,11 @@ function VehicleEditor({
   const photoInputRef = useRef<HTMLInputElement>(null);
   const photoPreviewUrlsRef = useRef<Set<string>>(new Set());
   const photoIdRef = useRef(0);
+
+  useEffect(() => () => {
+    photoPreviewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    photoPreviewUrlsRef.current.clear();
+  }, []);
 
   useEffect(() => {
     const returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
