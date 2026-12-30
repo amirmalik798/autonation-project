@@ -1,8 +1,6 @@
 import Image from "next/image";
 import type { Vehicle } from "../lib/data";
-
-const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3002").replace(/\/$/, "");
-const mediaUrl = (path: string) => path.startsWith("http://") || path.startsWith("https://") ? path : API_BASE + path;
+import { vehicleMediaUrl } from "../lib/media";
 
 function formatMileage(value?: number | null) {
   return value == null ? null : `${new Intl.NumberFormat("en-RW").format(value)} km`;
@@ -26,7 +24,7 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
     <article className="vehicle-card">
       <a className="vehicle-image-wrap" href={detailHref} aria-label={`View ${name} details`}>
         <Image
-          src={mediaUrl(vehicle.image_url)}
+          src={vehicleMediaUrl(vehicle.image_url)}
           alt={name}
           fill
           sizes="(max-width: 680px) 100vw, (max-width: 1000px) 50vw, 33vw"
