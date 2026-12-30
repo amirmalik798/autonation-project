@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { Vehicle, VehicleFacets } from "../lib/data";
 import { RecordPagination } from "../components/record-pagination";
+import { vehicleMediaUrl } from "../lib/media";
 
 type InventoryResponse = {
   vehicles?: Vehicle[];
@@ -14,9 +15,6 @@ type InventoryResponse = {
   message?: string;
   facets?: VehicleFacets;
 };
-
-const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3002").replace(/\/$/, "");
-const mediaUrl = (path: string) => path.startsWith("http://") || path.startsWith("https://") ? path : API_BASE + path;
 
 type Props = {
   initialVehicles: Vehicle[];
@@ -51,7 +49,7 @@ function VehicleInventoryCard({ vehicle, index }: { vehicle: Vehicle; index: num
         aria-label={"View details for " + name}
       >
         <Image
-          src={mediaUrl(vehicle.image_url)}
+          src={vehicleMediaUrl(vehicle.image_url)}
           alt={name}
           fill
           priority={index < 3}
