@@ -19,6 +19,7 @@ type AdminVehicleRow = QueryResultRow & {
   model: string;
   trim: string | null;
   vehicle_identifier: string | null;
+  chassis_number: string | null;
   model_year: number;
   price_amount: string | null;
   price_currency: string;
@@ -44,6 +45,7 @@ type AdminVehicleRow = QueryResultRow & {
   sale_buyer_phone: string | null;
   sale_buyer_email: string | null;
   sale_price_amount: string | null;
+  sale_price_words: string | null;
   sale_price_currency: string | null;
   sale_date: string | null;
   has_sale_agreement: boolean;
@@ -101,6 +103,7 @@ function parseVehicle(form: FormData) {
     model,
     trim: text(form, "trim", 120) || null,
     vehicleIdentifier: text(form, "vehicle_identifier", 60).toUpperCase() || null,
+    chassisNumber: text(form, "chassis_number", 80).toUpperCase() || null,
     modelYear: year,
     priceAmount: price,
     priceCurrency: currency,
@@ -165,7 +168,7 @@ export async function GET(request: NextRequest) {
 
     if (search) {
       values.push("%" + search + "%");
-      where.push("(v.make ILIKE $" + values.length + " OR v.model ILIKE $" + values.length + " OR v.slug ILIKE $" + values.length + " OR COALESCE(v.vehicle_identifier, '') ILIKE $" + values.length + ")");
+      where.push("(v.make ILIKE $" + values.length + " OR v.model ILIKE $" + values.length + " OR v.slug ILIKE $" + values.length + " OR COALESCE(v.vehicle_identifier, '') ILIKE $" + values.length + " OR COALESCE(v.chassis_number, '') ILIKE $" + values.length + ")");
     }
     if (["available", "reserved", "sold", "hidden"].includes(status)) {
       values.push(status);
@@ -199,13 +202,13 @@ export async function GET(request: NextRequest) {
     const limitParameter = values.length + 1;
     const offsetParameter = values.length + 2;
     const result = await query<AdminVehicleRow>(
-      "SELECT v.id, v.slug, v.make, v.model, v.trim, v.vehicle_identifier, v.model_year, v.price_amount::text, " +
+      "SELECT v.id, v.slug, v.make, v.model, v.trim, v.vehicle_identifier, v.chassis_number, v.model_year, v.price_amount::text, " +
       "v.price_currency, v.transmission, v.fuel_type, v.mileage_km, v.body_type, v.image_url, " +
       "v.is_featured, v.is_demo, v.status, v.description, v.condition, v.engine, v.drivetrain, " +
       "v.exterior_color, v.interior_color, v.seats, v.doors, v.features, " +
       "COALESCE((SELECT json_agg(json_build_object('id', i.id, 'image_url', i.image_url, 'alt_text', i.alt_text, 'sort_order', i.sort_order, 'is_primary', i.is_primary) ORDER BY i.sort_order, i.created_at) FROM vehicle_images i WHERE i.vehicle_id = v.id), '[]'::json) AS images, " +
       "s.buyer_name AS sale_buyer_name, s.buyer_phone AS sale_buyer_phone, s.buyer_email AS sale_buyer_email, " +
-      "s.sale_price_amount::text AS sale_price_amount, s.sale_price_currency AS sale_price_currency, " +
+      "s.sale_price_amount::text AS sale_price_amount, s.sale_price_words, s.sale_price_currency AS sale_price_currency, " +
       "s.sale_date::text AS sale_date, (s.agreement_file_name IS NOT NULL) AS has_sale_agreement, " +
       "s.payment_mode, s.down_payment_amount::text AS down_payment_amount, s.installment_frequency, " +
       "s.installment_count, s.first_installment_date::text AS first_installment_date, " +
@@ -269,13 +272,13 @@ export async function POST(request: NextRequest) {
     await client.query("BEGIN");
     const slug = makeSlug(vehicle.make, vehicle.model, vehicle.modelYear);
     const inserted = await client.query(
-      "INSERT INTO vehicles (slug, make, model, trim, model_year, price_amount, price_currency, transmission, fuel_type, mileage_km, body_type, image_url, is_featured, is_demo, status, description, condition, engine, drivetrain, exterior_color, interior_color, seats, doors, features, vehicle_identifier) " +
-      "VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,FALSE,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24) RETURNING id",
+      "INSERT INTO vehicles (slug, make, model, trim, model_year, price_amount, price_currency, transmission, fuel_type, mileage_km, body_type, image_url, is_featured, is_demo, status, description, condition, engine, drivetrain, exterior_color, interior_color, seats, doors, features, vehicle_identifier, chassis_number) " +
+      "VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,FALSE,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25) RETURNING id",
       [slug, vehicle.make, vehicle.model, vehicle.trim, vehicle.modelYear, vehicle.priceAmount, vehicle.priceCurrency,
         vehicle.transmission, vehicle.fuelType, vehicle.mileageKm, vehicle.bodyType, saved[0].imageUrl,
         vehicle.isFeatured, vehicle.status, vehicle.description, vehicle.condition, vehicle.engine,
         vehicle.drivetrain, vehicle.exteriorColor, vehicle.interiorColor, vehicle.seats, vehicle.doors,
-        JSON.stringify(vehicle.features), vehicle.vehicleIdentifier],
+        JSON.stringify(vehicle.features), vehicle.vehicleIdentifier, vehicle.chassisNumber],
     );
     const vehicleId = inserted.rows[0].id as string;
     for (let index = 0; index < saved.length; index += 1) {
@@ -298,8 +301,14 @@ export async function POST(request: NextRequest) {
     if (client) await client.query("ROLLBACK").catch(() => undefined);
     await Promise.all(saved.map((item) => deleteVehicleImage(item.imageUrl)));
     if (savedAgreement) await deleteSaleAgreement(savedAgreement.filename);
-    const message = error instanceof Error ? error.message : "Unable to create vehicle.";
-    return jsonResponse(request, { message }, message.includes("required") || message.includes("valid") || message.includes("Upload") ? 400 : 503);
+    const databaseError = error as { code?: string; constraint?: string };
+    const chassisConflict = databaseError.code === "23505" && databaseError.constraint === "uq_vehicles_chassis_number_not_blank";
+    const message = chassisConflict
+      ? "This chassis number is already assigned to another vehicle."
+      : error instanceof Error ? error.message : "Unable to create vehicle.";
+    const statusCode = chassisConflict ? 409
+      : message.includes("required") || message.includes("valid") || message.includes("Upload") ? 400 : 503;
+    return jsonResponse(request, { message }, statusCode);
   } finally {
     client?.release();
   }

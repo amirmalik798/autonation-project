@@ -63,6 +63,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     const condition = text(form, "condition", 20) || "used";
     const status = text(form, "status", 20) || "available";
     const currency = (text(form, "price_currency", 3) || "RWF").toUpperCase();
+    const chassisNumber = text(form, "chassis_number", 80).toUpperCase() || null;
 
     if (!make || !model) throw new Error("Vehicle make and model are required.");
     if (!Number.isInteger(modelYear) || modelYear < 1950 || modelYear > 2100) throw new Error("Enter a valid model year.");
@@ -145,14 +146,14 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       "UPDATE vehicles SET make=$1, model=$2, trim=$3, model_year=$4, price_amount=$5, price_currency=$6, " +
       "transmission=$7, fuel_type=$8, mileage_km=$9, body_type=$10, is_featured=$11, status=$12, description=$13, " +
       "condition=$14, engine=$15, drivetrain=$16, exterior_color=$17, interior_color=$18, seats=$19, doors=$20, " +
-      "features=$21::jsonb, vehicle_identifier=$22, updated_at=NOW() WHERE id=$23",
+      "features=$21::jsonb, vehicle_identifier=$22, chassis_number=$23, updated_at=NOW() WHERE id=$24",
       [make, model, text(form, "trim", 120) || null, modelYear, priceAmount, currency,
         text(form, "transmission", 40) || null, text(form, "fuel_type", 40) || null, mileageKm,
         text(form, "body_type", 40) || null, form.get("is_featured") === "on", status,
         text(form, "description", 5000) || null, condition, text(form, "engine", 80) || null,
         text(form, "drivetrain", 40) || null, text(form, "exterior_color", 50) || null,
         text(form, "interior_color", 50) || null, seats, doors, JSON.stringify(features),
-        text(form, "vehicle_identifier", 60).toUpperCase() || null, id],
+        text(form, "vehicle_identifier", 60).toUpperCase() || null, chassisNumber, id],
     );
 
     for (const imageId of removeIds) {
@@ -192,8 +193,12 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     await client.query("ROLLBACK").catch(() => undefined);
     await Promise.all(saved.map((item) => deleteVehicleImage(item.imageUrl)));
     if (savedAgreement) await deleteSaleAgreement(savedAgreement.filename);
-    const message = error instanceof Error ? error.message : "Unable to update vehicle.";
-    const statusCode = message.includes("completed sale") ? 409
+    const databaseError = error as { code?: string; constraint?: string };
+    const chassisConflict = databaseError.code === "23505" && databaseError.constraint === "uq_vehicles_chassis_number_not_blank";
+    const message = chassisConflict
+      ? "This chassis number is already assigned to another vehicle."
+      : error instanceof Error ? error.message : "Unable to update vehicle.";
+    const statusCode = chassisConflict || message.includes("completed sale") ? 409
       : message.includes("required") || message.includes("valid") || message.includes("keep") || message.includes("smaller") || message.includes("Upload") ? 400
       : message === "Vehicle not found." ? 404
       : 503;
