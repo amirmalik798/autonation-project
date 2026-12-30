@@ -179,7 +179,11 @@ export async function POST(request: NextRequest, context: RouteContext) {
 
   let body: Record<string, unknown>;
   try {
-    body = await request.json() as Record<string, unknown>;
+    const parsed: unknown = await request.json();
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return jsonResponse(request, { message: "Enter valid payment details." }, 400);
+    }
+    body = parsed as Record<string, unknown>;
   } catch {
     return jsonResponse(request, { message: "Enter the payment details." }, 400);
   }
