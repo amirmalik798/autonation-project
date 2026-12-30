@@ -83,14 +83,14 @@ export function parseVehicleSale(form: FormData, status: string): Omit<VehicleSa
       throw new Error("The down payment must be at least zero and less than the agreed sale price.");
     }
     const remainingCents = Math.round((salePriceAmount - downPaymentAmount) * 100);
-    if (!Number.isInteger(installmentCount) || remainingCents < installmentCount) {
+    if (installmentCount === null || !Number.isInteger(installmentCount) || remainingCents < installmentCount) {
       throw new Error("The remaining balance must be at least 0.01 per scheduled installment. Reduce the installment count or down payment.");
     }
     if (!paymentMethods.includes(downPaymentMethod)) throw new Error("Choose a valid down payment method.");
     if (!["weekly", "biweekly", "monthly"].includes(installmentFrequencyRaw)) {
       throw new Error("Choose weekly, biweekly or monthly installments.");
     }
-    if (!Number.isInteger(installmentCount) || installmentCount! < 1 || installmentCount! > 120) {
+    if (installmentCount < 1 || installmentCount > 120) {
       throw new Error("Choose between 1 and 120 installments.");
     }
     if (!validDate(firstInstallmentDateRaw) || firstInstallmentDateRaw < saleDate) {
