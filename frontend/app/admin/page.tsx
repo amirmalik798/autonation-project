@@ -602,7 +602,8 @@ function VehicleEditor({
                       value={image.id}
                       checked={removedImageIds.includes(image.id)}
                       onChange={(event) => {
-                        setRemovedImageIds((current) => event.currentTarget.checked
+                        const checked = event.currentTarget.checked;
+                        setRemovedImageIds((current) => checked
                           ? [...current, image.id]
                           : current.filter((id) => id !== image.id));
                         setIsDirty(true);
