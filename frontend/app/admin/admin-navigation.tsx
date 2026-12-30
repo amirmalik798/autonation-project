@@ -27,6 +27,7 @@ export function AdminNavigation({ active, adminEmail, onSignOut, disabled = fals
   const [isMobile, setIsMobile] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const sidebarRef = useRef<HTMLElement>(null);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 900px)");
@@ -41,7 +42,7 @@ export function AdminNavigation({ active, adminEmail, onSignOut, disabled = fals
 
   useEffect(() => {
     if (!isOpen || !isMobile) return;
-    const returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const returnFocus = menuToggleRef.current;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     sidebarRef.current?.querySelector<HTMLAnchorElement>('.admin-navigation-link[aria-current="page"]')?.focus();
@@ -95,6 +96,7 @@ export function AdminNavigation({ active, adminEmail, onSignOut, disabled = fals
   return (
     <>
       <button
+        ref={menuToggleRef}
         className={"admin-navigation-toggle" + (isOpen ? " is-open" : "")}
         type="button"
         aria-label={isOpen ? "Close admin navigation" : "Open admin navigation"}
