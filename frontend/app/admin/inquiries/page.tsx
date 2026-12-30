@@ -115,6 +115,7 @@ export default function AdminInquiriesPage() {
   const [error, setError] = useState("");
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
   const inquiryRequestRef = useRef(0);
+  const detailRequestRef = useRef(0);
   const appliedInquiryFiltersRef = useRef({ search: "", status: "all", priority: "all", sort: "newest" });
 
   async function loadInquiries(
@@ -125,6 +126,7 @@ export default function AdminInquiriesPage() {
     sort = sortOrder,
   ) {
     const requestId = ++inquiryRequestRef.current;
+    detailRequestRef.current += 1;
     setLoading(true);
     setError("");
     const params = new URLSearchParams({ page: String(nextPage), sort });
@@ -177,6 +179,7 @@ export default function AdminInquiriesPage() {
   }, [search, statusFilter, priorityFilter, sortOrder, authState]);
 
   async function loadDetail(id: string) {
+    const requestId = ++detailRequestRef.current;
     setDetailLoading(true);
     setError("");
     setMobileDetailOpen(true);
@@ -186,14 +189,17 @@ export default function AdminInquiriesPage() {
         cache: "no-store",
       });
       const result = (await response.json()) as ApiResult;
+      if (requestId !== detailRequestRef.current) return;
       if (!response.ok || !result.inquiry) throw new Error(result.message || "Unable to open this enquiry.");
       setSelected(result.inquiry);
       setActivities(result.activities || []);
       setAssignmentDraft(result.inquiry.assigned_to || "");
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Unable to open this enquiry.");
+      if (requestId === detailRequestRef.current) {
+        setError(caught instanceof Error ? caught.message : "Unable to open this enquiry.");
+      }
     } finally {
-      setDetailLoading(false);
+      if (requestId === detailRequestRef.current) setDetailLoading(false);
     }
   }
 
@@ -272,6 +278,8 @@ export default function AdminInquiriesPage() {
   }
 
   async function handleLogout() {
+    inquiryRequestRef.current += 1;
+    detailRequestRef.current += 1;
     await fetch(API_BASE + "/api/admin/auth/logout", { method: "POST", credentials: "include" }).catch(() => undefined);
     setAuthState("logged-out");
     setInquiries([]);
