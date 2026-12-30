@@ -6,6 +6,7 @@ import { deleteVehicleImage, saveVehicleImages } from "../../../../lib/vehicle-u
 import { deleteSaleAgreement, saveSaleAgreement } from "../../../../lib/vehicle-sale-uploads";
 import { parseVehicleSale } from "../../../../lib/vehicle-sales";
 import { persistVehicleSale } from "../../../../lib/vehicle-installment-plans";
+import { centsToMoneyString, parseMoneyToCents } from "../../../../lib/money";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -51,7 +52,8 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     const model = text(form, "model", 100);
     const modelYear = Number(text(form, "model_year", 4));
     const priceRaw = text(form, "price_amount", 20);
-    const priceAmount = priceRaw ? Number(priceRaw) : null;
+    const priceCents = priceRaw ? parseMoneyToCents(priceRaw) : null;
+    const priceAmount = priceRaw && priceCents !== null ? centsToMoneyString(priceCents) : null;
     const mileageRaw = text(form, "mileage_km", 12);
     const mileageKm = mileageRaw ? Number(mileageRaw) : null;
     const seatsRaw = text(form, "seats", 3);
@@ -64,7 +66,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
 
     if (!make || !model) throw new Error("Vehicle make and model are required.");
     if (!Number.isInteger(modelYear) || modelYear < 1950 || modelYear > 2100) throw new Error("Enter a valid model year.");
-    if (priceAmount !== null && (!Number.isFinite(priceAmount) || priceAmount < 0)) throw new Error("Enter a valid price.");
+    if (priceRaw && priceCents === null) throw new Error("Enter a valid price with up to two decimal places.");
     if (mileageKm !== null && (!Number.isInteger(mileageKm) || mileageKm < 0 || mileageKm > 2_000_000)) throw new Error("Enter valid mileage.");
     if (seats !== null && (!Number.isInteger(seats) || seats < 1 || seats > 100)) throw new Error("Enter a valid seat count.");
     if (doors !== null && (!Number.isInteger(doors) || doors < 1 || doors > 20)) throw new Error("Enter a valid door count.");
