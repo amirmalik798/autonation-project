@@ -68,6 +68,15 @@ export async function GET(request: NextRequest) {
     const requestedPage = Number(request.nextUrl.searchParams.get("page") || 1);
     const page = Number.isInteger(requestedPage) ? Math.max(1, requestedPage) : 1;
     const pageSize = 25;
+    const requestedSort = (request.nextUrl.searchParams.get("sort") || "newest_sale").trim();
+    const sortOptions: Record<string, string> = {
+      newest_sale: "s.sale_date DESC, s.created_at DESC, s.vehicle_id DESC",
+      oldest_sale: "s.sale_date ASC, s.created_at ASC, s.vehicle_id ASC",
+      recently_recorded: "s.created_at DESC, s.sale_date DESC, s.vehicle_id DESC",
+      buyer_asc: "s.buyer_name ASC, s.sale_date DESC, s.vehicle_id DESC",
+      vehicle_asc: "v.make ASC, v.model ASC, s.sale_date DESC, s.vehicle_id DESC",
+    };
+    const orderBy = sortOptions[requestedSort] || sortOptions.newest_sale;
     const values: unknown[] = [];
     const where: string[] = [];
     const dateValues: unknown[] = [];
@@ -138,7 +147,7 @@ export async function GET(request: NextRequest) {
       "v.slug, v.make, v.model, v.trim, v.model_year, v.vehicle_identifier, v.status AS vehicle_status, " +
       "v.image_url, v.price_amount::text AS listing_price_amount, v.price_currency AS listing_price_currency " +
       from + filter +
-      "ORDER BY s.sale_date DESC, s.created_at DESC " +
+      "ORDER BY " + orderBy + " " +
       "LIMIT $" + limitParameter + " OFFSET $" + offsetParameter,
       listValues,
     );
