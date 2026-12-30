@@ -106,6 +106,12 @@ function safeText(value: unknown, fallback = "Not provided") {
     .trim();
 }
 
+function centsToDecimalString(value: bigint) {
+  const sign = value < 0n ? "-" : "";
+  const absolute = value < 0n ? -value : value;
+  return sign + (absolute / 100n).toString() + "." + (absolute % 100n).toString().padStart(2, "0");
+}
+
 function formatMoney(amount: string | number, currency: string) {
   const raw = String(amount).trim();
   const match = /^(\-?\d+)(?:\.(\d{1,2}))?$/.exec(raw);
@@ -354,7 +360,7 @@ function drawDocumentNotice(doc: PdfDoc, text: string, documentTitle: string) {
   const height = doc.heightOfString(text, { width: width - 22, lineGap: 2 });
   ensureRoom(doc, height + 22, documentTitle);
   const y = doc.y;
-  doc.roundedRect(44, y, width, height + 16, 5).fill("#F5F7FA").strokeColor(COLORS.line).stroke();
+  doc.roundedRect(44, y, width, height + 16, 5).fillAndStroke("#F5F7FA", COLORS.line);
   doc.font("Helvetica").fontSize(7.5).fillColor(COLORS.muted)
     .text(text, 55, y + 8, { width: width - 22, lineGap: 2 });
   doc.y = y + height + 26;
@@ -418,10 +424,12 @@ export async function generateSaleAgreementPdf(data: SaleAgreementPdfData, refer
         { label: "Down payment method", value: data.down_payment_method },
         { label: "Down payment reference", value: data.down_payment_reference },
         { label: "Balance scheduled", value: formatMoney(
-          (BigInt(data.sale_price_amount.split(".")[0]) * 100n +
-          BigInt((data.sale_price_amount.split(".")[1] || "").padEnd(2, "0"))) -
-          (BigInt(data.down_payment_amount.split(".")[0]) * 100n +
-          BigInt((data.down_payment_amount.split(".")[1] || "").padEnd(2, "0"))),
+          centsToDecimalString(
+            (BigInt(data.sale_price_amount.split(".")[0]) * 100n +
+            BigInt((data.sale_price_amount.split(".")[1] || "").padEnd(2, "0"))) -
+            (BigInt(data.down_payment_amount.split(".")[0]) * 100n +
+            BigInt((data.down_payment_amount.split(".")[1] || "").padEnd(2, "0"))),
+          ),
           data.sale_price_currency,
         ) },
         { label: "Repayment frequency", value: data.installment_frequency },

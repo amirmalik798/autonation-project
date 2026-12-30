@@ -99,7 +99,7 @@ Get-Content .\database\init\004_vehicle_identifier.sql -Raw | docker compose exe
 This adds one nullable field and preserves all existing vehicle data. The identifier is searchable and visible in the private admin workspace only; it is not returned by public vehicle APIs or shown in public website search.
 ### Record completed vehicle sales
 
-When a vehicle status is changed to **Sold**, the admin editor reveals required fields for the buyer name, buyer contact number, actual sale price and currency, sale date, and a sale agreement picture. Buyer email is optional. The agreement accepts JPG, PNG or WebP images up to 10 MB. Buyer and transaction details are stored separately from public vehicle records, and the agreement is served only through an authenticated admin endpoint.
+When a vehicle status is changed to **Sold**, the admin editor reveals required fields for the buyer name, buyer contact number, actual sale price and currency, and sale date. Buyer email is optional. A professional sale-agreement PDF is generated automatically from the saved sale and vehicle details; no agreement image or PDF upload is required. The PDF includes the parties, vehicle identification, sale price in words, payment terms, signature fields and, for financed sales, the complete scheduled repayment plan. Generated agreements are available only through an authenticated admin endpoint.
 
 For a database that already exists, apply migration 005 once from the project root:
 
@@ -107,7 +107,7 @@ For a database that already exists, apply migration 005 once from the project ro
 Get-Content .\database\init\005_vehicle_sales.sql -Raw | docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 ```
 
-Fresh databases apply this migration automatically during initial setup. No existing vehicle records are deleted. Changing a vehicle away from **Sold** hides the sale fields from the editor but safely retains the buyer and transaction record, together with the private agreement file. Select **Sold** again to review or update those details. Deleting the vehicle removes its sale record and associated agreement file.
+Fresh databases apply this migration automatically during initial setup. No existing vehicle records are deleted. Changing a vehicle away from **Sold** hides the sale fields from the editor but safely retains the buyer and transaction record and generated agreement reference. Select **Sold** again to review or update those details. Deleting the vehicle removes its sale record. Historic uploaded agreement images are not deleted by the PDF generation change.
 
 ### Sell a vehicle on installments and track payments
 
@@ -115,7 +115,7 @@ The **Sold** workflow supports either **Paid in full** or **Pay by installments*
 
 Open **Admin → Installment tracking** (`/admin/installments`) to monitor overdue, due-today, upcoming and paid installments. Each financed sale has a complete schedule, amount received, remaining balance, overdue balance, and payment history. Administrators can record full or partial payments using cash, Mobile Money, bank transfer, card, cheque or another method, with an optional transaction reference and internal note. Payments are allocated automatically against the oldest outstanding installments first. The dashboard calculates due and overdue states using the `Africa/Kigali` calendar date.
 
-Once any payment has been recorded, the agreed price, down payment and repayment terms are locked in the vehicle editor to protect the ledger history. Subsequent collections are recorded in Installment tracking; payment entries are append-only. Existing sales from before this feature are kept as **Paid in full** and are not given invented payment or installment history.
+Once any payment has been recorded, the agreed price, down payment and repayment terms are locked in the vehicle editor to protect the ledger history. Subsequent collections are recorded in Installment tracking; payment entries are append-only. Each recorded down payment and installment collection has a downloadable PDF receipt in the payment history. Receipts include the receipt reference, customer and vehicle, payment method and reference, amount in words, allocation against due instalments, previous collections, total collected and remaining balance. Existing sales from before this feature are kept as **Paid in full** and are not given invented payment or installment history.
 
 The agreed sale price is the total contract amount to be collected. The schedule divides the balance after the down payment into equal installments, distributing any one-cent rounding remainder across the earliest installments. The system does not calculate interest automatically; enter the full agreed contract amount when recording the sale.
 
@@ -127,11 +127,22 @@ Get-Content .\database\init\006_vehicle_installment_payments.sql -Raw | docker c
 
 Fresh databases apply migration 006 automatically during initial setup. Do not delete the PostgreSQL volume.
 
+### Generated agreements and payment receipts
+
+Sale agreements and instalment receipts are generated on demand as PDF documents by the backend. They are rendered from protected sale/payment records in PostgreSQL rather than saved as static files.
+
+- Sale agreement: `GET /api/admin/vehicles/:id/sale-agreement`
+- Payment receipt: `GET /api/admin/payments/:paymentId/receipt`
+
+The installment payment history provides a **Download payment receipt PDF** link for each down payment and recorded instalment. The sale agreement can be downloaded from the vehicle editor or private sales record. For financed sales, the PDF contains every saved due date and scheduled amount; agreement generation is blocked if the persisted plan count or total does not reconcile with the contract balance.
+
+Set optional `DEALER_LEGAL_NAME`, `DEALER_ADDRESS`, `DEALER_PHONE`, `DEALER_EMAIL`, `DEALER_REGISTRATION_NUMBER` and `DEALER_TAX_ID` values in the backend environment to print the seller's verified legal and contact details. Do not leave placeholder or unverified registration information in a signed agreement. The default brand is AutoNation Rwanda; the address defaults to Kigali, Rwanda until the actual business address is configured.
+
 ## Admin workspace
 
 Open http://localhost:3001/admin and sign in with the `ADMIN_EMAIL` and `ADMIN_PASSWORD` configured in the backend environment.
 
-The admin workspace supports vehicle creation, editing, search by make, model, IT number or number plate, deletion, pricing, availability, featured status, vehicle specifications, descriptions, feature highlights, and up to 10 uploaded photos per vehicle. Sold vehicles also have a private buyer and transaction record with an authenticated sale-agreement picture preview. Uploaded photos are stored in the persistent `autonation_vehicle_uploads` Docker volume. The public vehicle detail page displays the saved gallery.
+The admin workspace supports vehicle creation, editing, search by make, model, IT number, number plate or chassis number, deletion, pricing, availability, featured status, vehicle specifications, descriptions, feature highlights, and up to 10 uploaded photos per vehicle. Sold vehicles have a private buyer and transaction record, a generated sale-agreement PDF and, where financed, a complete saved repayment schedule. Uploaded vehicle photos are stored in the persistent `autonation_vehicle_uploads` Docker volume. The public vehicle detail page displays the saved gallery.
 
 Admin sessions use signed HTTP-only cookies. Admin write endpoints require a configured allowed origin and an active administrator session. The first version uses one environment-configured administrator account.
 
@@ -151,7 +162,7 @@ INTERNAL_API_URL=http://localhost:3002
 NEXT_PUBLIC_API_BASE_URL=http://localhost:3002
 ```
 
-Initialize the database by executing **all** SQL files in `database/init` against the `autonation` database in filename order: `001_schema.sql`, `002_vehicle_admin_gallery.sql`, `003_inquiry_management.sql`, `004_vehicle_identifier.sql`, `005_vehicle_sales.sql`, and `006_vehicle_installment_payments.sql`. Use `psql -v ON_ERROR_STOP=1` for each file so a failed statement stops the migration instead of being silently skipped. Then, in two terminals:
+Initialize the database by executing **all** SQL files in `database/init` against the `autonation` database in filename order: `001_schema.sql`, `002_vehicle_admin_gallery.sql`, `003_inquiry_management.sql`, `004_vehicle_identifier.sql`, `005_vehicle_sales.sql`, `006_vehicle_installment_payments.sql`, `007_financial_integrity.sql`, and `008_vehicle_chassis_and_sale_price_words.sql`. Use `psql -v ON_ERROR_STOP=1` for each file so a failed statement stops the migration instead of being silently skipped. Then, in two terminals:
 
 ```powershell
 cd backend
