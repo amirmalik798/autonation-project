@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import "./admin-navigation.css";
 
 type AdminSection = "inventory" | "inquiries" | "sales";
 
@@ -120,10 +121,13 @@ export function AdminNavigation({ active, adminEmail, onSignOut }: AdminNavigati
         aria-hidden={isMobile && !isOpen}
         onKeyDown={handleSidebarKeyDown}
       >
-        <a className="admin-navigation-brand" href="/" onClick={() => setIsOpen(false)}>
-          <span>AN<span>.</span></span>
-          <small>AUTONATION RWANDA</small>
-        </a>
+        <div className="admin-navigation-brand-row">
+          <a className="admin-navigation-brand" href="/" tabIndex={!isMobile || isOpen ? 0 : -1} onClick={() => setIsOpen(false)}>
+            <span>AN<span>.</span></span>
+            <small>AUTONATION RWANDA</small>
+          </a>
+          <button className="admin-navigation-close" type="button" aria-label="Close admin navigation" onClick={() => setIsOpen(false)} tabIndex={!isMobile || isOpen ? 0 : -1}>×</button>
+        </div>
 
         <div className="admin-navigation-caption">WORKSPACE</div>
         <nav className="admin-navigation-links" aria-label="Admin workspace">
@@ -143,7 +147,7 @@ export function AdminNavigation({ active, adminEmail, onSignOut }: AdminNavigati
           ))}
         </nav>
 
-        <a className="admin-navigation-public-link" href="/vehicles" onClick={() => setIsOpen(false)}>
+        <a className="admin-navigation-public-link" href="/vehicles" tabIndex={!isMobile || isOpen ? 0 : -1} onClick={() => setIsOpen(false)}>
           <span aria-hidden="true">↗</span>
           View public inventory
         </a>
@@ -153,7 +157,7 @@ export function AdminNavigation({ active, adminEmail, onSignOut }: AdminNavigati
             <span>{initials(adminEmail)}</span>
             <div><strong>Administrator</strong><small title={adminEmail}>{adminEmail}</small></div>
           </div>
-          <button type="button" onClick={() => void handleSignOut()} disabled={signingOut}>
+          <button type="button" onClick={() => void handleSignOut()} disabled={signingOut} tabIndex={!isMobile || isOpen ? 0 : -1}>
             {signingOut ? "Signing out…" : "Sign out"}
             <span aria-hidden="true">↗</span>
           </button>
