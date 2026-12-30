@@ -53,6 +53,7 @@ type AdminVehicle = {
   installment_frequency?: "weekly" | "biweekly" | "monthly" | null;
   installment_count?: number | null;
   first_installment_date?: string | null;
+  has_installment_payments?: boolean;
 };
 
 type InventoryStats = {
@@ -292,6 +293,7 @@ function VehicleEditor({
   }
 
   const existingImages = vehicle?.images || [];
+  const installmentTermsLocked = Boolean(vehicle?.has_installment_payments);
 
   function navigateToSection(event: MouseEvent<HTMLAnchorElement>, sectionId: string) {
     event.preventDefault();
@@ -401,17 +403,18 @@ function VehicleEditor({
                   <label><span>Buyer full name *</span><input name="sale_buyer_name" required maxLength={160} autoComplete="name" defaultValue={vehicle?.sale_buyer_name || ""} placeholder="Enter the buyer’s full name"/></label>
                   <label><span>Buyer contact number *</span><input name="sale_buyer_phone" type="tel" required maxLength={40} autoComplete="tel" defaultValue={vehicle?.sale_buyer_phone || ""} placeholder="+250 7XX XXX XXX"/></label>
                   <label><span>Buyer email address <small>Optional</small></span><input name="sale_buyer_email" type="email" maxLength={254} autoComplete="email" defaultValue={vehicle?.sale_buyer_email || ""} placeholder="buyer@example.com"/></label>
-                  <label><span>Date of sale *</span><input name="sale_date" type="date" required defaultValue={vehicle?.sale_date || new Date().toISOString().slice(0, 10)}/></label>
-                  <label><span>Agreed sale price * <small>Total contract amount payable for this vehicle</small></span><input name="sale_price_amount" type="number" min="0.01" step="0.01" required defaultValue={vehicle?.sale_price_amount ?? ""} placeholder="Enter the agreed total price"/></label>
-                  <label><span>Sale price currency *</span><select name="sale_price_currency" defaultValue={vehicle?.sale_price_currency || "RWF"}><option>RWF</option><option>USD</option><option>EUR</option><option>GBP</option></select></label>
+                  <label><span>Date of sale *</span><input name="sale_date" type="date" required readOnly={installmentTermsLocked} defaultValue={vehicle?.sale_date || new Date().toISOString().slice(0, 10)}/></label>
+                  <label><span>Agreed sale price * <small>Total contract amount payable for this vehicle</small></span><input name="sale_price_amount" type="number" min="0.01" step="0.01" required readOnly={installmentTermsLocked} defaultValue={vehicle?.sale_price_amount ?? ""} placeholder="Enter the agreed total price"/></label>
+                  <label><span>Sale price currency *</span><select name={installmentTermsLocked ? undefined : "sale_price_currency"} disabled={installmentTermsLocked} defaultValue={vehicle?.sale_price_currency || "RWF"}><option>RWF</option><option>USD</option><option>EUR</option><option>GBP</option></select>{installmentTermsLocked && <input type="hidden" name="sale_price_currency" value={vehicle?.sale_price_currency || "RWF"}/>}</label>
                 </div>
                 <div className="admin-sale-financing">
                   <label className="admin-sale-payment-mode">
                     <span>Payment arrangement *</span>
-                    <select name="sale_payment_mode" value={salePaymentMode} onChange={(event) => setSalePaymentMode(event.target.value as "paid_in_full" | "installments")}>
+                    <select name={installmentTermsLocked ? undefined : "sale_payment_mode"} value={salePaymentMode} disabled={installmentTermsLocked} onChange={(event) => setSalePaymentMode(event.target.value as "paid_in_full" | "installments")}>
                       <option value="paid_in_full">Paid in full</option>
                       <option value="installments">Pay by installments</option>
                     </select>
+                    {installmentTermsLocked && <input type="hidden" name="sale_payment_mode" value={salePaymentMode}/>} 
                   </label>
                   {salePaymentMode === "installments" && (
                     <div className="admin-installment-setup">
@@ -420,15 +423,15 @@ function VehicleEditor({
                         <span className="admin-installment-lock">PAYMENT TRACKED</span>
                       </div>
                       <div className="admin-form-grid">
-                        <label><span>Down payment amount *</span><input name="sale_down_payment_amount" type="number" min="0" step="0.01" required defaultValue={vehicle?.down_payment_amount ?? "0"} placeholder="0.00"/></label>
-                        <label><span>Down payment method *</span><select name="sale_down_payment_method" defaultValue="cash"><option value="cash">Cash</option><option value="mobile_money">Mobile Money</option><option value="bank_transfer">Bank transfer</option><option value="card">Card</option><option value="cheque">Cheque</option><option value="other">Other</option></select></label>
-                        <label><span>Down payment reference <small>Optional</small></span><input name="sale_down_payment_reference" maxLength={120} placeholder="Transaction ID / receipt no."/></label>
-                        <label><span>Installment frequency *</span><select name="sale_installment_frequency" defaultValue={vehicle?.installment_frequency || "monthly"}><option value="weekly">Weekly</option><option value="biweekly">Every two weeks</option><option value="monthly">Monthly</option></select></label>
-                        <label><span>Number of installments *</span><input name="sale_installment_count" type="number" min="1" max="120" step="1" required defaultValue={vehicle?.installment_count ?? 12}/></label>
-                        <label><span>First installment due *</span><input name="sale_first_installment_date" type="date" min={vehicle?.sale_date || undefined} required defaultValue={vehicle?.first_installment_date || vehicle?.sale_date || new Date().toISOString().slice(0, 10)}/></label>
+                        <label><span>Down payment amount *</span><input name="sale_down_payment_amount" type="number" min="0" step="0.01" required readOnly={installmentTermsLocked} defaultValue={vehicle?.down_payment_amount ?? "0"} placeholder="0.00"/></label>
+                        <label><span>Down payment method *</span><select name={installmentTermsLocked ? undefined : "sale_down_payment_method"} disabled={installmentTermsLocked} defaultValue="cash"><option value="cash">Cash</option><option value="mobile_money">Mobile Money</option><option value="bank_transfer">Bank transfer</option><option value="card">Card</option><option value="cheque">Cheque</option><option value="other">Other</option></select>{installmentTermsLocked && <input type="hidden" name="sale_down_payment_method" value="cash"/>}</label>
+                        <label><span>Down payment reference <small>Optional</small></span><input name="sale_down_payment_reference" maxLength={120} readOnly={installmentTermsLocked} placeholder="Transaction ID / receipt no."/></label>
+                        <label><span>Installment frequency *</span><select name={installmentTermsLocked ? undefined : "sale_installment_frequency"} disabled={installmentTermsLocked} defaultValue={vehicle?.installment_frequency || "monthly"}><option value="weekly">Weekly</option><option value="biweekly">Every two weeks</option><option value="monthly">Monthly</option></select>{installmentTermsLocked && <input type="hidden" name="sale_installment_frequency" value={vehicle?.installment_frequency || "monthly"}/>}</label>
+                        <label><span>Number of installments *</span><input name="sale_installment_count" type="number" min="1" max="120" step="1" required readOnly={installmentTermsLocked} defaultValue={vehicle?.installment_count ?? 12}/></label>
+                        <label><span>First installment due *</span><input name="sale_first_installment_date" type="date" min={vehicle?.sale_date || undefined} required readOnly={installmentTermsLocked} defaultValue={vehicle?.first_installment_date || vehicle?.sale_date || new Date().toISOString().slice(0, 10)}/></label>
                       </div>
                       <p className="admin-installment-explainer">The system creates each due date, records the down payment, accepts partial payments and automatically applies later payments to the oldest outstanding installment. Overdue balances are highlighted in the Installment tracking workspace.</p>
-                      {vehicle?.payment_mode === "installments" && <p className="admin-installment-terms-lock">This vehicle already has an installment plan. Once any payment is recorded, its agreed price and schedule are locked to protect the payment history. Record all subsequent payments in Installment tracking.</p>}
+                      {installmentTermsLocked && <p className="admin-installment-terms-lock">Payment history exists. The sale date, agreed price, down payment and repayment schedule are read-only to preserve the account ledger. Record all further collections in Installment tracking.</p>}
                     </div>
                   )}
                 </div>
