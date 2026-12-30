@@ -3,6 +3,7 @@ import type { PoolClient, QueryResultRow } from "pg";
 import { getPool, query } from "../../../../lib/db";
 import { isTrustedAdminOrigin, readAdminSession } from "../../../../lib/admin-auth";
 import { jsonResponse, optionsResponse } from "../../../../lib/http";
+import { centsToMoneyString, requireMoneyToCents } from "../../../../lib/money";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,10 +31,6 @@ function kigaliDate() {
   }).formatToParts(new Date());
   const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
   return values.year + "-" + values.month + "-" + values.day;
-}
-
-function cents(value: number) {
-  return Math.round((value + Number.EPSILON) * 100);
 }
 
 async function readPlan(vehicleId: string) {
@@ -75,30 +72,71 @@ async function readPlan(vehicleId: string) {
   );
 
   const sale = planResult.rows[0];
-  const totalPaid = paymentsResult.rows.reduce((sum, payment) => sum + Number(payment.amount), 0);
-  const outstanding = Math.max(0, Number(sale.sale_price_amount) - totalPaid);
-  const overdueAmount = installmentsResult.rows
-    .filter((row) => row.status === "overdue")
-    .reduce((sum, row) => sum + Number(row.balance), 0);
-  const dueAmount = installmentsResult.rows
-    .filter((row) => row.status === "due")
-    .reduce((sum, row) => sum + Number(row.balance), 0);
-  const upcomingAmount = installmentsResult.rows
-    .filter((row) => row.status === "upcoming")
-    .reduce((sum, row) => sum + Number(row.balance), 0);
-  const nextDue = installmentsResult.rows.find((row) => Number(row.balance) > 0);
+  const salePriceCents = requireMoneyToCents(sale.sale_price_amount, "Agreed sale price");
+  const downPaymentCents = requireMoneyToCents(sale.down_payment_amount, "Down payment");
+  const totalPaidCents = paymentsResult.rows.reduce(
+    (sum, payment) => sum + requireMoneyToCents(payment.amount, "Recorded payment"),
+    0,
+  );
+  const scheduleTotalCents = installmentsResult.rows.reduce(
+    (sum, installment) => sum + requireMoneyToCents(installment.amount, "Scheduled installment"),
+    0,
+  );
+  const scheduledBalanceCents = installmentsResult.rows.reduce(
+    (sum, installment) => sum + requireMoneyToCents(installment.balance, "Installment balance"),
+    0,
+  );
+  const installmentPaymentsCents = paymentsResult.rows
+    .filter((payment) => payment.payment_type === "installment")
+    .reduce((sum, payment) => sum + requireMoneyToCents(payment.amount, "Installment payment"), 0);
+  const allocatedPaymentsCents = paymentsResult.rows.reduce((sum, payment) => {
+    const allocations = Array.isArray(payment.allocations)
+      ? payment.allocations as Array<{ amount: string }>
+      : [];
+    return sum + allocations.reduce(
+      (allocationSum, allocation) => allocationSum + requireMoneyToCents(allocation.amount, "Payment allocation"),
+      0,
+    );
+  }, 0);
+
+  const expectedScheduleCents = salePriceCents - downPaymentCents;
+  const outstandingCents = Math.max(0, salePriceCents - totalPaidCents);
+  const financialWarnings: string[] = [];
+  if (downPaymentCents > salePriceCents) {
+    financialWarnings.push("The recorded down payment is greater than the agreed sale price.");
+  }
+  if (scheduleTotalCents !== expectedScheduleCents) {
+    financialWarnings.push("The repayment schedule does not equal the agreed sale price less the down payment.");
+  }
+  if (allocatedPaymentsCents !== installmentPaymentsCents) {
+    financialWarnings.push("Recorded installment payments do not match the amounts allocated to scheduled installments.");
+  }
+  if (totalPaidCents > salePriceCents) {
+    financialWarnings.push("Recorded payments exceed the agreed sale price.");
+  }
+  if (scheduledBalanceCents !== outstandingCents) {
+    financialWarnings.push("The scheduled remaining balance does not match the sale balance after recorded payments.");
+  }
+
+  const totalByStatus = (status: string) => installmentsResult.rows
+    .filter((row) => row.status === status)
+    .reduce((sum, row) => sum + requireMoneyToCents(row.balance, "Installment balance"), 0);
+  const nextDue = installmentsResult.rows.find(
+    (row) => requireMoneyToCents(row.balance, "Installment balance") > 0,
+  );
 
   return {
     plan: sale,
     installments: installmentsResult.rows,
     payments: paymentsResult.rows,
     asOfDate,
+    financialWarnings,
     summary: {
-      totalPaid: totalPaid.toFixed(2),
-      outstanding: outstanding.toFixed(2),
-      overdueAmount: overdueAmount.toFixed(2),
-      dueAmount: dueAmount.toFixed(2),
-      upcomingAmount: upcomingAmount.toFixed(2),
+      totalPaid: centsToMoneyString(totalPaidCents),
+      outstanding: centsToMoneyString(outstandingCents),
+      overdueAmount: centsToMoneyString(totalByStatus("overdue")),
+      dueAmount: centsToMoneyString(totalByStatus("due")),
+      upcomingAmount: centsToMoneyString(totalByStatus("upcoming")),
       nextDueDate: nextDue?.due_date || null,
       nextDueAmount: nextDue?.balance || "0.00",
       paidInstallments: installmentsResult.rows.filter((row) => row.status === "paid").length,
@@ -143,14 +181,16 @@ export async function POST(request: NextRequest, context: RouteContext) {
     return jsonResponse(request, { message: "Enter the payment details." }, 400);
   }
 
-  const amountRaw = typeof body.amount === "string" || typeof body.amount === "number" ? String(body.amount).trim() : "";
-  const amount = amountRaw ? Number(amountRaw) : Number.NaN;
+  const amountRaw = typeof body.amount === "string" || typeof body.amount === "number"
+    ? String(body.amount).trim()
+    : "";
+  const amountCents = amountRaw ? parseMoneyToCents(amountRaw) : null;
   const paidOn = typeof body.paidOn === "string" ? body.paidOn.trim() : "";
   const method = typeof body.method === "string" ? body.method : "";
   const reference = typeof body.reference === "string" ? body.reference.trim().slice(0, 120) : "";
   const notes = typeof body.notes === "string" ? body.notes.trim().slice(0, 1000) : "";
 
-  if (!Number.isFinite(amount) || amount <= 0 || cents(amount) !== amount * 100) {
+  if (amountCents === null || amountCents <= 0) {
     return jsonResponse(request, { message: "Enter a payment amount greater than zero with up to two decimal places." }, 400);
   }
   if (!isDateOnly(paidOn)) return jsonResponse(request, { message: "Choose a valid payment date." }, 400);
@@ -164,8 +204,10 @@ export async function POST(request: NextRequest, context: RouteContext) {
       payment_mode: string;
       sale_price_amount: string;
       sale_price_currency: string;
+      down_payment_amount: string;
     }>(
-      "SELECT payment_mode, sale_price_amount::text AS sale_price_amount, sale_price_currency " +
+      "SELECT payment_mode, sale_price_amount::text AS sale_price_amount, sale_price_currency, " +
+      "down_payment_amount::text AS down_payment_amount " +
       "FROM vehicle_sales WHERE vehicle_id=$1 FOR UPDATE",
       [vehicleId],
     );
@@ -179,26 +221,26 @@ export async function POST(request: NextRequest, context: RouteContext) {
       "SELECT COALESCE(SUM(amount),0)::text AS total FROM vehicle_sale_payments WHERE vehicle_id=$1",
       [vehicleId],
     );
-    const outstandingCents = cents(Number(sale.sale_price_amount)) - cents(Number(paidResult.rows[0]?.total || 0));
-    if (cents(amount) > outstandingCents) {
+    const salePriceCents = requireMoneyToCents(sale.sale_price_amount, "Agreed sale price");
+    const totalPaidCents = requireMoneyToCents(paidResult.rows[0]?.total || "0", "Recorded payments");
+    const outstandingCents = salePriceCents - totalPaidCents;
+    if (outstandingCents <= 0) {
+      await client.query("ROLLBACK");
+      return jsonResponse(request, { message: "This sale has no remaining balance to collect." }, 409);
+    }
+    if (amountCents > outstandingCents) {
       await client.query("ROLLBACK");
       return jsonResponse(request, {
-        message: "This payment exceeds the remaining balance of " + sale.sale_price_currency + " " + (Math.max(0, outstandingCents) / 100).toFixed(2) + ".",
+        message: "This payment exceeds the remaining balance of " + sale.sale_price_currency + " " + centsToMoneyString(outstandingCents) + ".",
       }, 400);
     }
 
-    // Lock all schedule rows while allocating this payment. The sale-row lock serializes payment posts for this vehicle.
+    // Lock the sale and schedule rows so concurrent payments cannot over-allocate the same balances.
     await client.query(
       "SELECT id FROM vehicle_sale_installments WHERE vehicle_id=$1 ORDER BY due_date, installment_number FOR UPDATE",
       [vehicleId],
     );
 
-    const inserted = await client.query<{ id: string }>(
-      "INSERT INTO vehicle_sale_payments (vehicle_id, payment_type, amount, currency, paid_on, method, reference, notes, recorded_by) " +
-      "VALUES ($1,'installment',$2,$3,$4,$5,$6,$7,$8) RETURNING id",
-      [vehicleId, amount.toFixed(2), sale.sale_price_currency, paidOn, method, reference || null, notes || null, session.email],
-    );
-    let remaining = cents(amount);
     const schedules = await client.query<{
       id: string;
       amount: string;
@@ -210,14 +252,39 @@ export async function POST(request: NextRequest, context: RouteContext) {
       [vehicleId],
     );
 
-    for (const installment of schedules.rows) {
+    let scheduleOutstandingCents = 0;
+    const scheduleBalances = schedules.rows.map((installment) => {
+      const scheduledCents = requireMoneyToCents(installment.amount, "Scheduled installment");
+      const paidCents = requireMoneyToCents(installment.paid, "Allocated installment payments");
+      const balanceCents = scheduledCents - paidCents;
+      if (balanceCents < 0) {
+        throw new Error("An installment has been over-allocated. Reconcile the payment schedule before recording another payment.");
+      }
+      scheduleOutstandingCents += balanceCents;
+      return { id: installment.id, balanceCents };
+    });
+
+    if (scheduleOutstandingCents !== outstandingCents) {
+      await client.query("ROLLBACK");
+      return jsonResponse(request, {
+        message: "The scheduled balance does not match the sale balance. No payment was recorded; reconcile this payment plan first.",
+      }, 409);
+    }
+
+    const inserted = await client.query<{ id: string }>(
+      "INSERT INTO vehicle_sale_payments (vehicle_id, payment_type, amount, currency, paid_on, method, reference, notes, recorded_by) " +
+      "VALUES ($1,'installment',$2,$3,$4,$5,$6,$7,$8) RETURNING id",
+      [vehicleId, centsToMoneyString(amountCents), sale.sale_price_currency, paidOn, method, reference || null, notes || null, session.email],
+    );
+
+    let remaining = amountCents;
+    for (const installment of scheduleBalances) {
       if (remaining <= 0) break;
-      const balance = cents(Number(installment.amount)) - cents(Number(installment.paid));
-      if (balance <= 0) continue;
-      const allocation = Math.min(remaining, balance);
+      if (installment.balanceCents <= 0) continue;
+      const allocation = Math.min(remaining, installment.balanceCents);
       await client.query(
         "INSERT INTO vehicle_sale_payment_allocations (payment_id, installment_id, vehicle_id, amount) VALUES ($1,$2,$3,$4)",
-        [inserted.rows[0].id, installment.id, vehicleId, (allocation / 100).toFixed(2)],
+        [inserted.rows[0].id, installment.id, vehicleId, centsToMoneyString(allocation)],
       );
       remaining -= allocation;
     }
@@ -234,7 +301,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
     return jsonResponse(request, {
       message: "Could not record this installment payment.",
       detail: process.env.NODE_ENV === "production" ? undefined : detail,
-    }, detail.includes("allocated") ? 400 : 503);
+    }, detail.includes("allocated") ? 409 : 503);
   } finally {
     client.release();
   }
