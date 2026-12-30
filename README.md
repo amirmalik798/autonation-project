@@ -9,8 +9,8 @@ A mobile-first automotive company website with **separate Next.js frontend and b
 | App | Technology | Local address | Responsibility |
 |---|---|---|---|
 | Frontend | Next.js 16.5.3, React, TypeScript | http://localhost:3001 | Responsive public homepage and enquiry form |
-| Backend | Next.js 16.5.3, React, TypeScript | http://localhost:3002 | REST API for health, featured vehicles, and enquiries |
-| Database | PostgreSQL 18 | localhost:5432 | Vehicle records and customer enquiries |
+| Backend | Next.js 16.5.3, React, TypeScript | http://localhost:3002 | Public API, protected admin API, and vehicle photo delivery |
+| Database | PostgreSQL 18 | localhost:5433 (host) | Vehicle records, photo gallery metadata, and customer enquiries |
 
 The frontend fetches inventory from the backend during server rendering. The enquiry form sends requests to the backend API. The backend validates inputs and stores enquiries in PostgreSQL.
 
@@ -31,14 +31,26 @@ Next.js 16 requires Node.js 20.9 or newer. This project uses Node 22 in Docker.
    ```
 
 3. Change `POSTGRES_PASSWORD` in `.env` to a strong private password. Use URL-safe letters and numbers unless you URL-encode reserved characters in the database connection string.
-4. Start the applications:
+4. Configure `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `ADMIN_SESSION_SECRET` in `.env`. The session secret must contain at least 32 random characters. Generate one in PowerShell:
+
+   ```powershell
+   $bytes = New-Object byte[] 48
+   $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+   $rng.GetBytes($bytes)
+   [Convert]::ToBase64String($bytes)
+   $rng.Dispose()
+   ```
+
+   Copy the generated value into `ADMIN_SESSION_SECRET`. Never commit the real `.env` file.
+5. Start the applications:
 
    ```powershell
    docker compose up --build -d
    ```
 
-5. Open:
+6. Open:
    - Website: http://localhost:3001
+   - Vehicle administration: http://localhost:3001/admin
    - Backend health: http://localhost:3002/api/health
    - Vehicle API: http://localhost:3002/api/vehicles?featured=true
 
@@ -59,6 +71,30 @@ Stop and delete the local database volume (destructive — removes local data):
 ```powershell
 docker compose down -v
 ```
+
+## Existing database migration
+
+For an existing database created before vehicle administration was added, apply the migration once. Do not delete the PostgreSQL volume.
+
+```powershell
+Get-Content .\\database\\init\\002_vehicle_admin_gallery.sql -Raw | docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+```
+
+This adds the vehicle gallery table and richer specifications, then registers each existing cover photo as its first gallery image. Fresh databases run the migration automatically during initial setup.
+
+After applying it, rebuild the applications:
+
+```powershell
+docker compose up --build -d
+```
+
+## Admin workspace
+
+Open http://localhost:3001/admin and sign in with the `ADMIN_EMAIL` and `ADMIN_PASSWORD` configured in the backend environment.
+
+The admin workspace supports vehicle creation, editing, search, deletion, pricing, availability, featured status, vehicle specifications, descriptions, feature highlights, and up to 10 uploaded photos per vehicle. Uploaded photos are stored in the persistent `autonation_vehicle_uploads` Docker volume. The public vehicle detail page displays the saved gallery.
+
+Admin sessions use signed HTTP-only cookies. Admin write endpoints require a configured allowed origin and an active administrator session. The first version uses one environment-configured administrator account.
 
 ## Run frontend and backend separately (without Docker for the apps)
 
@@ -137,10 +173,12 @@ The API validates required fields and limits input lengths before inserting into
 ```text
 autonation-rwanda/
 ├── backend/                 # Separate Next.js REST API
+│   ├── app/api/admin/       # Protected administration endpoints
+│   ├── app/api/uploads/     # Vehicle photo delivery
 │   ├── app/api/health/
 │   ├── app/api/inquiries/
 │   ├── app/api/vehicles/
-│   └── app/lib/db.ts
+│   └── app/lib/
 ├── frontend/                # Separate Next.js public website
 │   └── app/
 │       ├── components/
@@ -149,7 +187,7 @@ autonation-rwanda/
 │       │   └── [slug]/           # Individual vehicle detail pages
 │       ├── globals.css
 │       └── page.tsx
-├── database/init/            # PostgreSQL schema and demo seed data
+├── database/init/            # PostgreSQL schema, migrations, and demo seed data
 ├── docker-compose.yml
 └── .env.example
 ```

@@ -28,7 +28,13 @@ services:
       NODE_ENV: production
       PORT: 3002
       DATABASE_URL: postgresql://${POSTGRES_USER:-autonation_app}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-autonation}
-      APP_ORIGINS: http://localhost:3001,http://127.0.0.1:3001
+      APP_ORIGINS: "${APP_ORIGINS:-http://localhost:3001,http://127.0.0.1:3001}"
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:-}
+      UPLOAD_DIR: /app/uploads/vehicles
+    volumes:
+      - autonation_vehicle_uploads:/app/uploads/vehicles
     ports:
       - "3002:3002"
     depends_on:
@@ -54,3 +60,4 @@ services:
 
 volumes:
   autonation_pgdata:
+  autonation_vehicle_uploads:
