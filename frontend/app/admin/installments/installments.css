@@ -644,3 +644,320 @@
   outline-offset: 3px;
   border-radius: 3px;
 }
+
+
+/* Exact-payment confirmation dialog */
+.installment-confirm-backdrop {
+  position: fixed;
+  z-index: 1400;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  overflow-y: auto;
+  background: rgba(2, 8, 16, .82);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+}
+.installment-confirm-dialog {
+  width: min(820px, 100%);
+  max-height: min(92dvh, 940px);
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  border: 1px solid rgba(197, 215, 236, .2);
+  border-radius: 14px;
+  background: linear-gradient(155deg, #152235 0%, #0b1522 58%, #09121d 100%);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, .6);
+  color: #f3f6fa;
+}
+.installment-confirm-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 22px 24px 18px;
+  border-bottom: 1px solid rgba(203, 218, 236, .12);
+}
+.installment-confirm-kicker {
+  color: #e1b66f;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .16em;
+}
+.installment-confirm-header h2 {
+  margin: 8px 0 5px;
+  color: #fff;
+  font-family: "Manrope", sans-serif;
+  font-size: clamp(19px, 2.6vw, 25px);
+  font-weight: 900;
+  letter-spacing: -.035em;
+}
+.installment-confirm-header p {
+  max-width: 600px;
+  margin: 0;
+  color: #b8c6d6;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.installment-confirm-close {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(203, 218, 236, .18);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .04);
+  color: #e8eef5;
+  font-size: 22px;
+  cursor: pointer;
+}
+.installment-confirm-close:disabled { opacity: .45; cursor: not-allowed; }
+.installment-confirm-parties {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px 24px;
+}
+.installment-confirm-parties > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 13px;
+  border: 1px solid rgba(203, 218, 236, .12);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .025);
+}
+.installment-confirm-parties small,
+.installment-confirm-totals small,
+.installment-confirm-details small {
+  color: #9eafc1;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .09em;
+}
+.installment-confirm-parties strong {
+  overflow-wrap: anywhere;
+  color: #f5f7fb;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.installment-confirm-parties span {
+  overflow-wrap: anywhere;
+  color: #b3c0cf;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.installment-confirm-totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  padding: 0 24px 16px;
+}
+.installment-confirm-totals article {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px;
+  border: 1px solid rgba(203, 218, 236, .13);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .035);
+}
+.installment-confirm-totals article.is-payment {
+  border-color: rgba(219, 172, 96, .45);
+  background: linear-gradient(145deg, rgba(177, 126, 55, .2), rgba(255, 255, 255, .025));
+}
+.installment-confirm-totals article.is-payment small { color: #e8c58e; }
+.installment-confirm-totals strong {
+  overflow-wrap: anywhere;
+  color: #fff;
+  font-family: "Manrope", sans-serif;
+  font-size: clamp(13px, 2vw, 18px);
+  font-weight: 900;
+  line-height: 1.35;
+}
+.installment-confirm-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  margin: 0 24px 17px;
+  padding: 14px;
+  border: 1px solid rgba(203, 218, 236, .11);
+  border-radius: 9px;
+  background: rgba(3, 10, 18, .25);
+}
+.installment-confirm-details > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.installment-confirm-details > div.is-wide { grid-column: 1 / -1; }
+.installment-confirm-details strong {
+  overflow-wrap: anywhere;
+  color: #edf2f8;
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+.installment-confirm-allocation {
+  padding: 0 24px 16px;
+}
+.installment-confirm-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.installment-confirm-section-heading h3 {
+  margin: 0 0 4px;
+  color: #f4f7fb;
+  font-size: 13px;
+  font-weight: 900;
+}
+.installment-confirm-section-heading p {
+  margin: 0;
+  color: #aebdcd;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.installment-confirm-section-heading > span {
+  flex: 0 0 auto;
+  color: #e0bc83;
+  font-size: 10px;
+  font-weight: 850;
+}
+.installment-confirm-table-wrap {
+  overflow-x: auto;
+  border: 1px solid rgba(203, 218, 236, .13);
+  border-radius: 9px;
+}
+.installment-confirm-table-wrap table {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  text-align: left;
+}
+.installment-confirm-table-wrap th {
+  padding: 10px 11px;
+  background: rgba(255, 255, 255, .045);
+  color: #aebdcd;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.installment-confirm-table-wrap td {
+  padding: 10px 11px;
+  border-top: 1px solid rgba(203, 218, 236, .09);
+  color: #e5ebf3;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.installment-confirm-table-wrap td:first-child {
+  color: #fff;
+  font-weight: 850;
+}
+.installment-confirm-table-wrap td:first-child small {
+  display: block;
+  margin-top: 3px;
+  color: #9eafc1;
+  font-size: 8px;
+  font-weight: 500;
+}
+.installment-confirm-table-wrap td.is-applied {
+  color: #a8e0bd;
+  font-weight: 900;
+}
+.installment-confirm-ledger {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 24px 16px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .035);
+}
+.installment-confirm-ledger > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.installment-confirm-ledger span {
+  color: #aebdcd;
+  font-size: 9px;
+}
+.installment-confirm-ledger strong {
+  color: #f4f7fb;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.installment-confirm-error { margin: 0 24px 14px; }
+.installment-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  padding: 15px 24px 20px;
+  border-top: 1px solid rgba(203, 218, 236, .12);
+}
+.installment-confirm-actions button {
+  min-height: 43px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 0 15px;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 850;
+  cursor: pointer;
+}
+.installment-confirm-cancel {
+  border: 1px solid rgba(203, 218, 236, .2);
+  background: rgba(255, 255, 255, .035);
+  color: #d8e1eb;
+}
+.installment-confirm-submit {
+  border: 1px solid #bd8c49;
+  background: linear-gradient(135deg, #c99a59, #9d6c31);
+  color: #101722;
+}
+.installment-confirm-actions button:disabled { opacity: .55; cursor: not-allowed; }
+.installment-confirm-actions button:focus-visible,
+.installment-confirm-close:focus-visible {
+  outline: 2px solid #f1c77f;
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .installment-confirm-backdrop { align-items: end; padding: 0; }
+  .installment-confirm-dialog {
+    width: 100%;
+    max-height: 94dvh;
+    border-radius: 14px 14px 0 0;
+  }
+  .installment-confirm-header { padding: 18px 16px 14px; }
+  .installment-confirm-header p { font-size: 11px; }
+  .installment-confirm-parties { grid-template-columns: minmax(0, 1fr); padding: 12px 16px; gap: 8px; }
+  .installment-confirm-totals { grid-template-columns: minmax(0, 1fr); padding: 0 16px 13px; gap: 7px; }
+  .installment-confirm-totals article { padding: 10px 12px; }
+  .installment-confirm-totals strong { font-size: 15px; }
+  .installment-confirm-details { margin: 0 16px 14px; padding: 11px; gap: 10px; }
+  .installment-confirm-allocation { padding: 0 16px 14px; }
+  .installment-confirm-ledger { margin: 0 16px 14px; padding: 11px; }
+  .installment-confirm-actions { padding: 12px 16px 18px; }
+  .installment-confirm-actions button { flex: 1; padding-inline: 10px; font-size: 10px; }
+}
+@media (max-width: 360px) {
+  .installment-confirm-details { grid-template-columns: minmax(0, 1fr); }
+  .installment-confirm-details > div.is-wide { grid-column: auto; }
+  .installment-confirm-actions { flex-direction: column-reverse; }
+  .installment-confirm-actions button { width: 100%; min-height: 46px; }
+}
