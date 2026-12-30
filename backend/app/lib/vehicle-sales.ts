@@ -1,3 +1,5 @@
+import { centsToMoneyString, parseMoneyToCents } from "./money";
+
 export type PaymentMethod =
   | "cash"
   | "bank_transfer"
@@ -10,11 +12,11 @@ export type VehicleSaleInput = {
   buyerName: string;
   buyerPhone: string;
   buyerEmail: string | null;
-  salePriceAmount: number;
+  salePriceAmount: string;
   salePriceCurrency: string;
   saleDate: string;
   paymentMode: "paid_in_full" | "installments";
-  downPaymentAmount: number;
+  downPaymentAmount: string;
   downPaymentMethod: PaymentMethod;
   downPaymentReference: string | null;
   installmentFrequency: "weekly" | "biweekly" | "monthly" | null;
@@ -43,12 +45,14 @@ export function parseVehicleSale(form: FormData, status: string): Omit<VehicleSa
   const buyerPhone = field(form, "sale_buyer_phone", 40);
   const buyerEmail = field(form, "sale_buyer_email", 254);
   const priceRaw = field(form, "sale_price_amount", 20);
-  const salePriceAmount = priceRaw ? Number(priceRaw) : Number.NaN;
+  const salePriceCents = priceRaw ? parseMoneyToCents(priceRaw) : null;
   const salePriceCurrency = (field(form, "sale_price_currency", 3) || "RWF").toUpperCase();
   const saleDate = field(form, "sale_date", 10);
   const paymentMode = field(form, "sale_payment_mode", 20) || "paid_in_full";
   const downPaymentRaw = field(form, "sale_down_payment_amount", 20);
-  const downPaymentAmount = paymentMode === "installments" ? (downPaymentRaw ? Number(downPaymentRaw) : 0) : 0;
+  const downPaymentCents = paymentMode === "installments"
+    ? (downPaymentRaw ? parseMoneyToCents(downPaymentRaw) : 0)
+    : 0;
   const downPaymentMethod = (field(form, "sale_down_payment_method", 24) || "cash") as PaymentMethod;
   const downPaymentReference = field(form, "sale_down_payment_reference", 120) || null;
   const installmentFrequencyRaw = field(form, "sale_installment_frequency", 16);
@@ -65,8 +69,7 @@ export function parseVehicleSale(form: FormData, status: string): Omit<VehicleSa
   if (buyerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(buyerEmail)) {
     throw new Error("Enter a valid buyer email address or leave it empty.");
   }
-  if (!priceRaw || !Number.isFinite(salePriceAmount) || salePriceAmount <= 0 ||
-    salePriceAmount > 999999999999.99 || Math.round(salePriceAmount * 100) !== salePriceAmount * 100) {
+  if (!priceRaw || salePriceCents === null || salePriceCents <= 0) {
     throw new Error("Enter a valid agreed sale price with up to two decimal places.");
   }
   if (!/^[A-Z]{3}$/.test(salePriceCurrency)) throw new Error("Choose a valid sale price currency.");
@@ -76,13 +79,11 @@ export function parseVehicleSale(form: FormData, status: string): Omit<VehicleSa
   }
 
   if (paymentMode === "installments") {
-    if (!Number.isFinite(downPaymentAmount) || downPaymentAmount < 0 ||
-      downPaymentAmount > 999999999999.99 ||
-      Math.round(downPaymentAmount * 100) !== downPaymentAmount * 100 ||
-      downPaymentAmount >= salePriceAmount) {
+    if (downPaymentCents === null || downPaymentCents < 0 ||
+      downPaymentCents >= salePriceCents) {
       throw new Error("The down payment must be at least zero and less than the agreed sale price.");
     }
-    const remainingCents = Math.round((salePriceAmount - downPaymentAmount) * 100);
+    const remainingCents = salePriceCents - downPaymentCents;
     if (installmentCount === null || !Number.isInteger(installmentCount) || remainingCents < installmentCount) {
       throw new Error("The remaining balance must be at least 0.01 per scheduled installment. Reduce the installment count or down payment.");
     }
@@ -102,11 +103,11 @@ export function parseVehicleSale(form: FormData, status: string): Omit<VehicleSa
     buyerName,
     buyerPhone,
     buyerEmail: buyerEmail || null,
-    salePriceAmount,
+    salePriceAmount: centsToMoneyString(salePriceCents),
     salePriceCurrency,
     saleDate,
     paymentMode,
-    downPaymentAmount,
+    downPaymentAmount: centsToMoneyString(downPaymentCents),
     downPaymentMethod,
     downPaymentReference,
     installmentFrequency,
