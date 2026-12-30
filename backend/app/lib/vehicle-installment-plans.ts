@@ -32,12 +32,15 @@ function dueDateFor(startDate: string, frequency: VehicleSaleInput["installmentF
 export function buildInstallmentSchedule(sale: VehicleSaleInput) {
   if (sale.paymentMode !== "installments") return [];
   const remainingCents = toCents(sale.salePriceAmount) - toCents(sale.downPaymentAmount);
-  const baseCents = Math.floor(remainingCents / sale.installmentCount);
-  const extraCents = remainingCents % sale.installmentCount;
+  const installmentCount = sale.installmentCount || 0;
+  const frequency = sale.installmentFrequency || "monthly";
+  const firstDueDate = sale.firstInstallmentDate || sale.saleDate;
+  const baseCents = Math.floor(remainingCents / installmentCount);
+  const extraCents = remainingCents % installmentCount;
 
-  return Array.from({ length: sale.installmentCount }, (_, index) => ({
+  return Array.from({ length: installmentCount }, (_, index) => ({
     installmentNumber: index + 1,
-    dueDate: dueDateFor(sale.firstInstallmentDate, sale.installmentFrequency, index),
+    dueDate: dueDateFor(firstDueDate, frequency, index),
     amount: fromCents(baseCents + (index < extraCents ? 1 : 0)),
   }));
 }
