@@ -33,10 +33,33 @@ export type Vehicle = {
   images?: VehicleImage[];
 };
 
+export type VehicleFacets = {
+  makes: string[];
+  bodyTypes: string[];
+  transmissions: string[];
+  fuelTypes: string[];
+  years: number[];
+};
+
 export type VehicleInventory = {
   vehicles: Vehicle[];
   count: number;
+  facets: VehicleFacets;
 };
+
+function buildVehicleFacets(vehicles: Vehicle[]): VehicleFacets {
+  const uniqueText = (values: Array<string | null | undefined>) =>
+    Array.from(new Set(values.map((value) => (value || "").trim()).filter(Boolean)))
+      .sort((a, b) => a.localeCompare(b));
+
+  return {
+    makes: uniqueText(vehicles.map((vehicle) => vehicle.make)),
+    bodyTypes: uniqueText(vehicles.map((vehicle) => vehicle.body_type)),
+    transmissions: uniqueText(vehicles.map((vehicle) => vehicle.transmission)),
+    fuelTypes: uniqueText(vehicles.map((vehicle) => vehicle.fuel_type)),
+    years: Array.from(new Set(vehicles.map((vehicle) => vehicle.model_year))).sort((a, b) => b - a),
+  };
+}
 
 export const fallbackVehicles: Vehicle[] = [
   {
@@ -113,17 +136,18 @@ export async function getInventoryVehicles(): Promise<VehicleInventory> {
       signal: AbortSignal.timeout(3000),
     });
 
-    if (!response.ok) return { vehicles: fallbackVehicles, count: fallbackVehicles.length };
+    if (!response.ok) return { vehicles: fallbackVehicles, count: fallbackVehicles.length, facets: buildVehicleFacets(fallbackVehicles) };
 
-    const payload = (await response.json()) as { vehicles?: Vehicle[]; count?: number };
+    const payload = (await response.json()) as { vehicles?: Vehicle[]; count?: number; facets?: VehicleFacets };
     const vehicles = Array.isArray(payload.vehicles) ? payload.vehicles : [];
     return {
       vehicles,
       count: Number.isFinite(payload.count) ? Number(payload.count) : vehicles.length,
+      facets: payload.facets || buildVehicleFacets(vehicles),
     };
   } catch {
     // Demo inventory keeps the public page useful while the API is unavailable.
-    return { vehicles: fallbackVehicles, count: fallbackVehicles.length };
+    return { vehicles: fallbackVehicles, count: fallbackVehicles.length, facets: buildVehicleFacets(fallbackVehicles) };
   }
 }
 
