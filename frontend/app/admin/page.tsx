@@ -637,7 +637,7 @@ export default function AdminPage() {
   return (
     <>
     <main className="admin-shell">
-      <AdminNavigation active="inventory" adminEmail={adminEmail} onSignOut={handleLogout}/>
+      <AdminNavigation active="inventory" adminEmail={adminEmail} onSignOut={handleLogout} disabled={editorOpen || Boolean(pendingDeleteVehicle)}/>
 
       <section className="admin-main">
         <header className="admin-topbar">
