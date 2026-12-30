@@ -175,7 +175,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     await client.query("ROLLBACK").catch(() => undefined);
     await Promise.all(saved.map((item) => deleteVehicleImage(item.imageUrl)));
     if (savedAgreement) await deleteSaleAgreement(savedAgreement.filename);
-    const message = error instanceof Error ? error.message : "Unable to update vehicle.
+    const message = error instanceof Error ? error.message : "Unable to update vehicle.";
     return jsonResponse(request, { message }, message.includes("required") || message.includes("valid") || message.includes("keep") || message.includes("smaller") || message.includes("Upload") ? 400 : 503);
   } finally {
     client.release();
