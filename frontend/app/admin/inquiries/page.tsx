@@ -104,6 +104,7 @@ export default function AdminInquiriesPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [priorityFilter, setPriorityFilter] = useState("all");
+  const [sortOrder, setSortOrder] = useState("newest");
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
   const [total, setTotal] = useState(0);
@@ -114,18 +115,19 @@ export default function AdminInquiriesPage() {
   const [error, setError] = useState("");
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
   const inquiryRequestRef = useRef(0);
-  const appliedInquiryFiltersRef = useRef({ search: "", status: "all", priority: "all" });
+  const appliedInquiryFiltersRef = useRef({ search: "", status: "all", priority: "all", sort: "newest" });
 
   async function loadInquiries(
     nextPage = page,
     term = search,
     status = statusFilter,
     priority = priorityFilter,
+    sort = sortOrder,
   ) {
     const requestId = ++inquiryRequestRef.current;
     setLoading(true);
     setError("");
-    const params = new URLSearchParams({ page: String(nextPage) });
+    const params = new URLSearchParams({ page: String(nextPage), sort });
     if (term.trim()) params.set("q", term.trim());
     if (status !== "all") params.set("status", status);
     if (priority !== "all") params.set("priority", priority);
@@ -166,13 +168,13 @@ export default function AdminInquiriesPage() {
   useEffect(() => {
     if (authState !== "logged-in") return;
     const previous = appliedInquiryFiltersRef.current;
-    if (previous.search === search && previous.status === statusFilter && previous.priority === priorityFilter) return;
-    appliedInquiryFiltersRef.current = { search, status: statusFilter, priority: priorityFilter };
+    if (previous.search === search && previous.status === statusFilter && previous.priority === priorityFilter && previous.sort === sortOrder) return;
+    appliedInquiryFiltersRef.current = { search, status: statusFilter, priority: priorityFilter, sort: sortOrder };
     const timeout = window.setTimeout(() => {
-      void loadInquiries(1, search, statusFilter, priorityFilter);
+      void loadInquiries(1, search, statusFilter, priorityFilter, sortOrder);
     }, 350);
     return () => window.clearTimeout(timeout);
-  }, [search, statusFilter, priorityFilter, authState]);
+  }, [search, statusFilter, priorityFilter, sortOrder, authState]);
 
   async function loadDetail(id: string) {
     setDetailLoading(true);
@@ -342,6 +344,9 @@ export default function AdminInquiriesPage() {
                 <select value={priorityFilter} onChange={(event) => applyPriority(event.target.value)} aria-label="Filter by priority">
                   <option value="all">All priorities</option><option value="urgent">Urgent</option><option value="high">High</option><option value="normal">Normal</option><option value="low">Low</option>
                 </select>
+                <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)} aria-label="Sort customer enquiries">
+                  <option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="updated">Recently updated</option><option value="priority">Highest priority</option>
+                </select>
               </div>
 
               <div className="crm-filter-tabs" role="group" aria-label="Filter by enquiry status">
@@ -393,7 +398,7 @@ export default function AdminInquiriesPage() {
                 itemLabel="enquiries"
                 isLoading={loading}
                 ariaLabel="Customer enquiry pagination"
-                onPageChange={(nextPage) => void loadInquiries(nextPage, search, statusFilter, priorityFilter)}
+                onPageChange={(nextPage) => void loadInquiries(nextPage, search, statusFilter, priorityFilter, sortOrder)}
               />
             </section>
 
