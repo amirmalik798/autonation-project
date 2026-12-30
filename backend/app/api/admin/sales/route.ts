@@ -121,7 +121,10 @@ export async function GET(request: NextRequest) {
       ),
     ]);
 
-    const offset = (page - 1) * pageSize;
+    const count = Number(countResult.rows[0]?.count || 0);
+    const pages = Math.max(1, Math.ceil(count / pageSize));
+    const currentPage = Math.min(page, pages);
+    const offset = (currentPage - 1) * pageSize;
     const listValues = [...values, pageSize, offset];
     const limitParameter = values.length + 1;
     const offsetParameter = values.length + 2;
@@ -137,7 +140,6 @@ export async function GET(request: NextRequest) {
       listValues,
     );
 
-    const count = Number(countResult.rows[0]?.count || 0);
     const stats = statsResult.rows[0] || {
       total: "0",
       this_month: "0",
@@ -148,8 +150,8 @@ export async function GET(request: NextRequest) {
     return jsonResponse(request, {
       sales: salesResult.rows,
       count,
-      page,
-      pages: Math.max(1, Math.ceil(count / pageSize)),
+      page: currentPage,
+      pages,
       pageSize,
       stats: {
         total: Number(stats.total),
