@@ -334,13 +334,12 @@ export default function AdminInquiriesPage() {
                 <button className="crm-refresh" type="button" onClick={() => void loadInquiries()} disabled={loading}>↻ <span>Refresh</span></button>
               </div>
 
-              <form className="crm-search-row" onSubmit={(event) => { event.preventDefault(); void loadInquiries(1, search, statusFilter, priorityFilter); }}>
+              <div className="crm-search-row">
                 <label className="crm-search-box"><span>⌕</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search name, email, phone or message" aria-label="Search customer enquiries" autoComplete="off"/><small className="crm-live-search-hint">LIVE</small></label>
                 <select value={priorityFilter} onChange={(event) => applyPriority(event.target.value)} aria-label="Filter by priority">
                   <option value="all">All priorities</option><option value="urgent">Urgent</option><option value="high">High</option><option value="normal">Normal</option><option value="low">Low</option>
                 </select>
-                <button className="crm-search-submit" type="submit">Search now</button>
-              </form>
+              </div>
 
               <div className="crm-filter-tabs" role="group" aria-label="Filter by enquiry status">
                 {[
