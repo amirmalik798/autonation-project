@@ -385,6 +385,7 @@ export default function AdminPage() {
         <a className="admin-sidebar-brand" href="/"><span>AN<span>.</span></span><small>AUTONATION RWANDA</small></a>
         <span className="admin-sidebar-label">WORKSPACE</span>
         <a className="admin-side-link active" href="/admin"><span>▦</span> Vehicle inventory <b>01</b></a>
+        <a className="admin-side-link" href="/admin/inquiries"><span>✉</span> Customer enquiries <b>02</b></a>
         <a className="admin-side-link" href="/vehicles"><span>↗</span> View public inventory</a>
         <div className="admin-sidebar-bottom">
           <div className="admin-user-chip"><span>{(adminEmail[0] || "A").toUpperCase()}</span><div><strong>Administrator</strong><small>{adminEmail}</small></div></div>

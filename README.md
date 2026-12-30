@@ -191,3 +191,35 @@ autonation-rwanda/
 ├── docker-compose.yml
 └── .env.example
 ```
+
+
+## Customer enquiry management
+
+The admin Customer enquiries workspace is available at `http://localhost:3001/admin/inquiries`. Sign in at `/admin` first using the configured administrator account.
+
+The private inbox includes:
+- Search across customer name, email, phone number, enquiry type and message.
+- Status and priority filters, summary metrics and paginated results.
+- Customer contact details with email and phone actions.
+- Lead status, priority and assignee updates.
+- Private internal notes and a timestamped activity timeline.
+
+Customer notes and workflow history are stored separately from the public enquiry message and are never returned by the public API. New public submissions automatically create a received event in the timeline.
+
+### Apply the enquiry management migration to an existing database
+
+Fresh databases apply all SQL files in `database/init` during initial setup. If your database already existed before the enquiry management feature, apply migration 003 once from the project root in PowerShell:
+
+```powershell
+Get-Content .\database\init\003_inquiry_management.sql -Raw | docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+```
+
+This adds priority, assignment and last-contacted fields, creates the activity timeline, and backfills a received event for existing enquiries. It does not delete or recreate existing data. Do not run `docker compose down -v`.
+
+### Protected enquiry API
+
+- `GET /api/admin/inquiries` — authenticated, searchable and filterable lead list with overview metrics.
+- `GET /api/admin/inquiries/:id` — one customer record and its latest activity events.
+- `PATCH /api/admin/inquiries/:id` — update status, priority, assignment or add a private note.
+
+All admin endpoints require the signed administrator session. Admin updates also require an allowed request origin.
