@@ -298,7 +298,7 @@ export default function AdminSalesPage() {
   return (
     <>
     <main id="main-content" className="crm-shell sales-shell" tabIndex={-1}>
-      <AdminNavigation active="sales" adminEmail={adminEmail} onSignOut={handleLogout}/>
+      <AdminNavigation active="sales" adminEmail={adminEmail} onSignOut={handleLogout} disabled={mobileDetailOpen}/>
 
       <section className="crm-main">
         <header className="crm-topbar">
