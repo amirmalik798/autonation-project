@@ -341,12 +341,13 @@ export default function AdminCompaniesPage() {
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (busyRef.current) return;
     if (!name.trim() || !address.trim() || !contact.trim() || !email.trim()) {
       setFormError("Complete the company name, business address, contact number and email address.");
       return;
     }
     const wasEditing = Boolean(editing);
+    busyRef.current = true;
     setBusy(true);
     setFormError("");
     setPageError("");
@@ -406,6 +407,7 @@ export default function AdminCompaniesPage() {
     } catch (caught) {
       setFormError(caught instanceof Error ? caught.message : "Unable to save company.");
     } finally {
+      busyRef.current = false;
       setBusy(false);
     }
   }
