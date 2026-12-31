@@ -40,6 +40,7 @@ function VehicleInventoryCard({ vehicle, index }: { vehicle: Vehicle; index: num
   const name = vehicle.model_year + " " + vehicle.make + " " + vehicle.model;
   const vehicleQuery = encodeURIComponent(name);
   const detailHref = "/vehicles/" + vehicle.slug;
+  const imageSrc = vehicleMediaUrl(vehicle.image_url);
 
   return (
     <article className="inventory-card">
@@ -49,12 +50,12 @@ function VehicleInventoryCard({ vehicle, index }: { vehicle: Vehicle; index: num
         aria-label={"View details for " + name}
       >
         <Image
-          src={vehicleMediaUrl(vehicle.image_url)}
+          src={imageSrc}
           alt={name}
           fill
           priority={index < 3}
           sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 31vw"
-          unoptimized
+          unoptimized={!imageSrc.startsWith("/")}
         />
         <span className={"inventory-badge" + (vehicle.is_demo ? " inventory-badge-demo" : "")}>
           {vehicle.is_demo ? "Sample preview" : "Available"}
