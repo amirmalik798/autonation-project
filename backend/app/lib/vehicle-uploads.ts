@@ -2,7 +2,7 @@ import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 
-const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 50 * 1024 * 1024;
 const ALLOWED_TYPES = new Map([
   ["image/jpeg", { extension: "jpg", contentType: "image/jpeg" }],
   ["image/png", { extension: "png", contentType: "image/png" }],
@@ -38,7 +38,7 @@ export async function saveVehicleImage(file: File) {
   const type = ALLOWED_TYPES.get(file.type);
   if (!type) throw new Error("Upload JPG, PNG, WebP or AVIF images only.");
   if (file.size <= 0 || file.size > MAX_IMAGE_BYTES) {
-    throw new Error("Each vehicle image must be smaller than 8 MB.");
+    throw new Error("Each vehicle image must be 50 MB or smaller.");
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
