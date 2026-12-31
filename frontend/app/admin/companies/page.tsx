@@ -220,6 +220,14 @@ export default function AdminCompaniesPage() {
     closeDrawer();
   }, [closeDrawer]);
 
+  // Declare this callback before the confirmation-dialog effect that uses it.
+  const closeCompanyAction = useCallback(() => {
+    if (actionBusyRef.current) return;
+    setPendingCompanyAction(null);
+    setActionPassword("");
+    setActionError("");
+  }, []);
+
   useEffect(() => {
     if (!drawerOpen) return;
     const returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -442,13 +450,6 @@ export default function AdminCompaniesPage() {
     setActionError("");
     setPendingCompanyAction({ company, action });
   }
-
-  const closeCompanyAction = useCallback(() => {
-    if (actionBusyRef.current) return;
-    setPendingCompanyAction(null);
-    setActionPassword("");
-    setActionError("");
-  }, []);
 
   async function toggle(company: Company) {
     if (company.is_active) {
