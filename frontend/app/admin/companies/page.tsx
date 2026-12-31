@@ -338,7 +338,7 @@ export default function AdminCompaniesPage() {
       window.removeEventListener("keydown", handleKeyDown);
       if (returnFocus?.isConnected) returnFocus.focus();
     };
-  }, [pendingCompanyAction]);
+  }, [pendingCompanyAction, closeCompanyAction]);
 
   useEffect(() => {
     if (pendingCompanyAction) {
@@ -443,12 +443,12 @@ export default function AdminCompaniesPage() {
     setPendingCompanyAction({ company, action });
   }
 
-  function closeCompanyAction() {
+  const closeCompanyAction = useCallback(() => {
     if (actionBusyRef.current) return;
     setPendingCompanyAction(null);
     setActionPassword("");
     setActionError("");
-  }
+  }, []);
 
   async function toggle(company: Company) {
     if (company.is_active) {
@@ -502,6 +502,10 @@ export default function AdminCompaniesPage() {
   async function confirmCompanyAction() {
     const pending = pendingCompanyAction;
     if (!pending || actionBusyRef.current) return;
+    if (!actionPassword) {
+      setActionError("Enter your administrator password to continue.");
+      return;
+    }
 
     actionBusyRef.current = true;
     setActionBusy(true);
@@ -719,7 +723,7 @@ export default function AdminCompaniesPage() {
                       <button
                         type="button"
                         onClick={() => void toggle(company)}
-                        disabled={Boolean(updatingId) || deleteBusy}
+                        disabled={Boolean(updatingId) || actionBusy}
                         className={company.is_active ? "is-danger" : ""}
                         title="Inactive companies cannot be selected for new sales. Existing sale documents remain unchanged."
                       >
@@ -729,7 +733,7 @@ export default function AdminCompaniesPage() {
                         type="button"
                         className="is-delete"
                         onClick={() => { requestCompanyAction(company, "delete"); }}
-                        disabled={Boolean(updatingId) || deleteBusy}
+                        disabled={Boolean(updatingId) || actionBusy}
                         title="Deletion is allowed only when no saved sales reference this company."
                       >
                         Delete
