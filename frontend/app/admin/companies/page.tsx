@@ -73,12 +73,14 @@ export default function AdminCompaniesPage() {
   const formDirtyRef = useRef(false);
   const discardOpenRef = useRef(false);
   const deleteBusyRef = useRef(false);
+  const listRequestRef = useRef(0);
   busyRef.current = busy;
   formDirtyRef.current = formDirty;
   discardOpenRef.current = discardConfirmOpen;
   deleteBusyRef.current = deleteBusy;
 
   const load = useCallback(async () => {
+    const requestId = ++listRequestRef.current;
     setLoading(true);
     setPageError("");
     try {
@@ -87,11 +89,15 @@ export default function AdminCompaniesPage() {
         cache: "no-store",
       });
       const result = await response.json() as Result;
+      if (requestId !== listRequestRef.current) return;
       if (!response.ok) throw new Error(result.message || "Unable to load companies.");
       setCompanies(result.companies || []);
       setHasLoaded(true);
+    } catch (caught) {
+      if (requestId !== listRequestRef.current) return;
+      throw caught;
     } finally {
-      setLoading(false);
+      if (requestId === listRequestRef.current) setLoading(false);
     }
   }, []);
 
