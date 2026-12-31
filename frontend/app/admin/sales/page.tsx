@@ -267,12 +267,12 @@ export default function AdminSalesPage() {
   }
 
   if (authState === "checking") {
-    return <main id="main-content" className="crm-gate"><div className="crm-gate-card"><span className="crm-wordmark">AN<span>.</span></span><h1>Loading sales records…</h1></div></main>;
+    return <main id="main-content" className="crm-gate" tabIndex={-1}><div className="crm-gate-card"><span className="crm-wordmark">AN<span>.</span></span><h1>Loading sales records…</h1></div></main>;
   }
 
   if (authState === "unconfigured") {
     return (
-      <main id="main-content" className="crm-gate">
+      <main id="main-content" className="crm-gate" tabIndex={-1}>
         <div className="crm-gate-card">
           <span className="crm-wordmark">AN<span>.</span></span>
           <h1>Admin access not configured.</h1>
@@ -285,7 +285,7 @@ export default function AdminSalesPage() {
 
   if (authState === "logged-out") {
     return (
-      <main id="main-content" className="crm-gate">
+      <main id="main-content" className="crm-gate" tabIndex={-1}>
         <div className="crm-gate-card">
           <span className="crm-wordmark">AN<span>.</span></span>
           <h1>Sign in to view sales records.</h1>
