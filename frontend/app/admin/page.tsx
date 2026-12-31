@@ -113,6 +113,42 @@ function formatPrice(vehicle: AdminVehicle) {
 }
 
 
+// Reference-counted document scroll lock shared by the vehicle drawer and
+// nested confirmation dialogs. Independent snapshot/restore effects can race
+// when both overlays unmount in the same React commit and leave the page locked.
+let documentScrollLockCount = 0;
+let previousDocumentBodyOverflow: string | null = null;
+let previousDocumentRootOverflow: string | null = null;
+
+function acquireDocumentScrollLock() {
+  if (typeof document === "undefined" || !document.body || !document.documentElement) {
+    return () => undefined;
+  }
+
+  if (documentScrollLockCount === 0) {
+    previousDocumentBodyOverflow = document.body.style.overflow;
+    previousDocumentRootOverflow = document.documentElement.style.overflow;
+  }
+
+  documentScrollLockCount += 1;
+  document.body.style.overflow = "hidden";
+  document.documentElement.style.overflow = "hidden";
+
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    documentScrollLockCount = Math.max(0, documentScrollLockCount - 1);
+
+    if (documentScrollLockCount === 0) {
+      document.body.style.overflow = previousDocumentBodyOverflow ?? "";
+      document.documentElement.style.overflow = previousDocumentRootOverflow ?? "";
+      previousDocumentBodyOverflow = null;
+      previousDocumentRootOverflow = null;
+    }
+  };
+}
+
 function AdminConfirmDialog({
   eyebrow,
   title,
@@ -143,10 +179,7 @@ function AdminConfirmDialog({
 
   useEffect(() => {
     const returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const previousBodyOverflow = document.body.style.overflow;
-    const previousRootOverflow = document.documentElement.style.overflow;
-    document.body.style.overflow = "hidden";
-    document.documentElement.style.overflow = "hidden";
+    const releaseScrollLock = acquireDocumentScrollLock();
 
     const initialFocus = requiresPassword
       ? dialogRef.current?.querySelector<HTMLInputElement>("[data-admin-password]")
@@ -154,8 +187,7 @@ function AdminConfirmDialog({
     initialFocus?.focus();
 
     return () => {
-      document.body.style.overflow = previousBodyOverflow;
-      document.documentElement.style.overflow = previousRootOverflow;
+      releaseScrollLock();
       if (returnFocus?.isConnected) returnFocus.focus();
     };
   }, [requiresPassword]);
@@ -295,18 +327,14 @@ function VehicleEditor({
 
   useEffect(() => {
     const returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const previousBodyOverflow = document.body.style.overflow;
-    const previousRootOverflow = document.documentElement.style.overflow;
-    document.body.style.overflow = "hidden";
-    document.documentElement.style.overflow = "hidden";
+    const releaseScrollLock = acquireDocumentScrollLock();
     const firstField = modalRef.current?.querySelector<HTMLElement>(
       'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled])'
     );
     firstField?.focus();
     return () => {
-      document.body.style.overflow = previousBodyOverflow;
-      document.documentElement.style.overflow = previousRootOverflow;
-      returnFocus?.focus();
+      releaseScrollLock();
+      if (returnFocus?.isConnected) returnFocus.focus();
     };
   }, []);
 
