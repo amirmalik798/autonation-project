@@ -263,7 +263,11 @@ export default function AdminInstallmentsPage() {
   const isMobileDetailViewport = useMobileDetailDialog(
     mobileDetailOpen,
     detailPanelRef,
-    () => setMobileDetailOpen(false),
+    () => {
+      setMobileDetailOpen(false);
+      setSelected(null);
+      setDetail(null);
+    },
     !paymentConfirmationOpen,
     !paymentConfirmationOpen,
   );
