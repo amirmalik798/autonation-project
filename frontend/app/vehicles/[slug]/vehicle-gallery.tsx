@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useMemo, useState, type KeyboardEvent } from "react";
 import type { VehicleImage } from "../../lib/data";
-import { vehicleMediaUrl } from "../../lib/media";
+import { shouldUnoptimizeVehicleImage, vehicleMediaUrl } from "../../lib/media";
 
 export function VehicleGallery({
   vehicleName,
@@ -48,7 +48,7 @@ export function VehicleGallery({
           src={activeImageSrc}
           alt={activeImage?.alt_text || vehicleName}
           fill
-          unoptimized={!activeImageSrc.startsWith("/")}
+          unoptimized={shouldUnoptimizeVehicleImage(activeImageSrc)}
           priority
           sizes="(max-width: 980px) 100vw, 62vw"
         />
@@ -83,7 +83,7 @@ export function VehicleGallery({
                 src={vehicleMediaUrl(image.image_url)}
                 alt={image.alt_text || vehicleName + " photo " + (index + 1)}
                 fill
-                unoptimized={!vehicleMediaUrl(image.image_url).startsWith("/")}
+                unoptimized={shouldUnoptimizeVehicleImage(vehicleMediaUrl(image.image_url))}
                 sizes="120px"
               />
             </button>
