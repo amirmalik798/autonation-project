@@ -350,7 +350,7 @@ export default function AdminInquiriesPage() {
               </div>
 
               <div className="crm-search-row">
-                <label className="crm-search-box"><span>⌕</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search name, email, phone or message" aria-label="Search customer enquiries" autoComplete="off"/><small className="crm-live-search-hint">LIVE</small></label>
+                <label className="crm-search-box"><span>⌕</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search name, email, phone or message" aria-label="Search customer enquiries" autoComplete="off"/></label>
                 <select value={priorityFilter} onChange={(event) => applyPriority(event.target.value)} aria-label="Filter by priority">
                   <option value="all">All priorities</option><option value="urgent">Urgent</option><option value="high">High</option><option value="normal">Normal</option><option value="low">Low</option>
                 </select>
