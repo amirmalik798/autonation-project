@@ -16,9 +16,9 @@ export default async function VehiclesPage() {
   const inventory = await getInventoryVehicles();
 
   return (
-    <main className="vehicles-page">
+    <>
       <SiteHeader />
-
+      <main className="vehicles-page">
       <section id="main-content" tabIndex={-1} className="vehicles-hero">
         <div className="vehicles-hero-shade" />
         <div className="container vehicles-hero-content">
@@ -53,7 +53,8 @@ export default async function VehiclesPage() {
         </div>
       </section>
 
+      </main>
       <SiteFooter />
-    </main>
+    </>
   );
 }
