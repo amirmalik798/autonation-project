@@ -336,7 +336,7 @@ export function InventoryBrowser({ initialVehicles, initialCount, initialFacets 
         )}
 
         {isLoading && vehicles.length === 0 ? (
-          <div id="vehicle-results" className="inventory-grid inventory-grid-skeleton" aria-label="Loading vehicle results" aria-busy="true">
+          <div id="vehicle-results" className="inventory-grid inventory-grid-skeleton" role="status" aria-label="Loading vehicle results" aria-busy="true">
             {Array.from({ length: 6 }, (_, index) => (
               <article className="inventory-card inventory-card-skeleton" key={index} aria-hidden="true">
                 <span className="inventory-skeleton-image" />
