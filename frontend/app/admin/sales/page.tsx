@@ -347,7 +347,7 @@ export default function AdminSalesPage() {
               </div>
 
               <div className="crm-search-row sales-search-row">
-                <label className="crm-search-box"><span>⌕</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search buyer, contact, vehicle, plate or chassis #" aria-label="Search sales records" autoComplete="off"/><small className="crm-live-search-hint">LIVE</small></label>
+                <label className="crm-search-box"><span>⌕</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search buyer, contact, vehicle, plate or chassis #" aria-label="Search sales records" autoComplete="off"/></label>
                 <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)} aria-label="Sort sales records">
                   <option value="newest_sale">Newest sale date</option><option value="oldest_sale">Oldest sale date</option><option value="recently_recorded">Recently recorded</option><option value="buyer_asc">Buyer: A–Z</option><option value="vehicle_asc">Vehicle: A–Z</option>
                 </select>
