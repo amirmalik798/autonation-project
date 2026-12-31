@@ -610,7 +610,7 @@ export async function generatePaymentReceiptPdf(data: PaymentReceiptPdfData) {
       });
     doc.y = amountCardY + amountCardHeight + 13;
 
-    const seller = { name: data.company_name, address: data.company_address, phone: data.company_contact_number, email: data.company_email };
+    const seller = { name: data.company_name, address: data.company_address, phone: data.company_contact_number, email: data.company_email, registration: "", taxId: "" };
     sectionHeading(doc, "01  Receipt details", documentTitle);
     keyValueGrid(doc, [
       { label: "Receipt number", value: data.receipt_number },
