@@ -27,7 +27,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
 
   try {
     const result = await getPool().query(
-      "SELECT COALESCE(c.name, 'AutoNation Rwanda') AS company_name, COALESCE(c.address, 'Not configured') AS company_address, COALESCE(c.contact_number, 'Not configured') AS company_contact_number, COALESCE(c.email, 'Not configured') AS company_email, c.logo_url AS company_logo_url, " +
+      "SELECT COALESCE(s.company_name_snapshot, 'AutoNation Rwanda') AS company_name, COALESCE(s.company_address_snapshot, 'Not configured') AS company_address, COALESCE(s.company_contact_snapshot, 'Not configured') AS company_contact_number, COALESCE(s.company_email_snapshot, 'Not configured') AS company_email, s.company_logo_snapshot AS company_logo_url, " +
       "s.vehicle_id::text AS vehicle_id, s.buyer_name, s.buyer_phone, s.buyer_email, " +
       "s.sale_price_amount::text AS sale_price_amount, s.sale_price_words, s.sale_price_currency, " +
       "s.sale_date::text AS sale_date, s.payment_mode, s.down_payment_amount::text AS down_payment_amount, " +
@@ -38,7 +38,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
       "(SELECT p.reference FROM vehicle_sale_payments p WHERE p.vehicle_id=s.vehicle_id AND p.payment_type='down_payment' ORDER BY p.created_at, p.id LIMIT 1) AS down_payment_reference, " +
       "COALESCE((SELECT json_agg(json_build_object('installment_number', i.installment_number, 'due_date', i.due_date::text, 'amount', i.amount::text) ORDER BY i.installment_number) " +
       "FROM vehicle_sale_installments i WHERE i.vehicle_id=s.vehicle_id), '[]'::json) AS schedule " +
-      "FROM vehicle_sales s INNER JOIN vehicles v ON v.id=s.vehicle_id LEFT JOIN companies c ON c.id=s.company_id WHERE s.vehicle_id=$1 LIMIT 1",
+      "FROM vehicle_sales s INNER JOIN vehicles v ON v.id=s.vehicle_id WHERE s.vehicle_id=$1 LIMIT 1",
       [id],
     );
     if (!result.rowCount) return jsonResponse(request, { message: "Sale agreement not found." }, 404);
