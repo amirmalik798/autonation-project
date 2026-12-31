@@ -32,11 +32,11 @@ export function InquiryForm() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = event.currentTarget;
+    const formData = new FormData(form);
     setStatus(null);
     setIsSubmitting(true);
 
-    const form = event.currentTarget;
-    const formData = new FormData(form);
     const payload = {
       fullName: String(formData.get("fullName") || "").trim(),
       email: String(formData.get("email") || "").trim(),
