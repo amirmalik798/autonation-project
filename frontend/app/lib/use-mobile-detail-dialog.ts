@@ -36,7 +36,18 @@ export function useMobileDetailDialog(
   }, []);
 
   useEffect(() => {
-    if (!isOpen || !isMobileViewport) return;
+    if (!isOpen) return;
+
+    if (!isMobileViewport) {
+      const handleDesktopEscape = (event: KeyboardEvent) => {
+        if (event.key !== "Escape" || !closeOnEscapeRef.current) return;
+        event.preventDefault();
+        event.stopPropagation();
+        onCloseRef.current();
+      };
+      window.addEventListener("keydown", handleDesktopEscape);
+      return () => window.removeEventListener("keydown", handleDesktopEscape);
+    }
 
     const panel = panelRef.current;
     if (!panel) return;
@@ -63,6 +74,7 @@ export function useMobileDetailDialog(
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape" && closeOnEscapeRef.current) {
         event.preventDefault();
+        event.stopPropagation();
         onCloseRef.current();
         return;
       }
