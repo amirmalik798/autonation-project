@@ -74,6 +74,7 @@ export function InquiryForm() {
 
   return (
     <form ref={formRef} className="inquiry-form" onSubmit={handleSubmit} aria-busy={isSubmitting}>
+      <fieldset className="inquiry-form-fields" disabled={isSubmitting}>
       <div className="form-grid">
         <label>
           <span>Your name</span>
@@ -112,7 +113,7 @@ export function InquiryForm() {
         <button className="button button-primary" type="submit" disabled={isSubmitting}>
           {isSubmitting ? "Sending..." : "Send enquiry"} <span aria-hidden="true">↗</span>
         </button>
-      </div>
+      </fieldset>
       {status && <p className={`form-status ${status.type}`} role={status.type === "error" ? "alert" : "status"} aria-live={status.type === "error" ? "assertive" : "polite"}>{status.message}</p>}
     </form>
   );
