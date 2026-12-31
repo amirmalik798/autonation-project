@@ -155,7 +155,7 @@ export default function AdminCompaniesPage() {
     });
   }, [companies, search, sortOrder, statusFilter]);
 
-  function clearForm() {
+  const clearForm = useCallback(() => {
     setEditing(null);
     setName("");
     setAddress("");
@@ -169,7 +169,7 @@ export default function AdminCompaniesPage() {
     setFormDirty(false);
     discardOpenRef.current = false;
     setDiscardConfirmOpen(false);
-  }
+  }, []);
 
   function markFormDirty() {
     formDirtyRef.current = true;
@@ -201,7 +201,7 @@ export default function AdminCompaniesPage() {
   const closeDrawer = useCallback(() => {
     setDrawerOpen(false);
     clearForm();
-  }, []);
+  }, [clearForm]);
 
   const requestCloseDrawer = useCallback(() => {
     if (busyRef.current) return;
