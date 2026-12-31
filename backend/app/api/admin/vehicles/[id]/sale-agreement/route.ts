@@ -38,7 +38,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
       "(SELECT p.reference FROM vehicle_sale_payments p WHERE p.vehicle_id=s.vehicle_id AND p.payment_type='down_payment' ORDER BY p.created_at, p.id LIMIT 1) AS down_payment_reference, " +
       "COALESCE((SELECT json_agg(json_build_object('installment_number', i.installment_number, 'due_date', i.due_date::text, 'amount', i.amount::text) ORDER BY i.installment_number) " +
       "FROM vehicle_sale_installments i WHERE i.vehicle_id=s.vehicle_id), '[]'::json) AS schedule " +
-      "FROM vehicle_sales s INNER JOIN vehicles v ON v.id=s.vehicle_id INNER JOIN companies c ON c.id=s.company_id WHERE s.vehicle_id=$1 LIMIT 1",
+      "FROM vehicle_sales s INNER JOIN vehicles v ON v.id=s.vehicle_id LEFT JOIN companies c ON c.id=s.company_id WHERE s.vehicle_id=$1 LIMIT 1",
       [id],
     );
     if (!result.rowCount) return jsonResponse(request, { message: "Sale agreement not found." }, 404);
