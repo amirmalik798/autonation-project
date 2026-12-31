@@ -173,7 +173,12 @@ export async function PUT(request: NextRequest) {
 
     await client.query("COMMIT");
     transactionOpen = false;
-    return jsonResponse(request, { company: result.rows[0], message: active ? "Company updated." : "Company deactivated." });
+    const message = current.rows[0].is_active && !active
+      ? "Company deactivated."
+      : !current.rows[0].is_active && active
+        ? "Company activated."
+        : "Company updated.";
+    return jsonResponse(request, { company: result.rows[0], message });
   } catch (error) {
     if (transactionOpen && client) await client.query("ROLLBACK").catch(() => undefined);
     if (newLogo) await deleteVehicleImage(newLogo.imageUrl);
