@@ -118,3 +118,17 @@
     height: 40px;
   }
 }
+
+
+/* Keep the page position readable at narrow widths. */
+.app-pagination-page-label {
+  color: #b8c5d3;
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: .04em;
+}
+@media (max-width: 420px) {
+  .app-pagination-page-label {
+    font-size: 11px;
+  }
+}
