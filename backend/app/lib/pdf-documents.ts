@@ -19,6 +19,9 @@ export type AgreementScheduleItem = {
   installment_number: number;
   due_date: string;
   amount: string;
+  amount_paid: string;
+  balance: string;
+  status: "paid" | "partially_paid" | "unpaid";
 };
 
 export type SaleAgreementPdfData = {
@@ -440,70 +443,100 @@ function paragraph(doc: PdfDoc, text: string, documentTitle: string, options?: {
 
 function scheduleTable(doc: PdfDoc, rows: AgreementScheduleItem[], currency: string, documentTitle: string) {
   const x = 44;
-  const widths = [38, 143, 175, doc.page.width - 88 - 38 - 143 - 175];
-  const headings = ["NO.", "DUE DATE", "SCHEDULED AMOUNT", "STATUS"];
+  const widths = [28, 80, 95, 95, 95, doc.page.width - 88 - 28 - 80 - 95 - 95 - 95];
+  const headings = ["NO.", "DUE DATE", "SCHEDULED", "RECEIVED", "BALANCE", "PAYMENT STATUS"];
   const tableWidth = widths.reduce((sum, item) => sum + item, 0);
+  const statusLabels: Record<AgreementScheduleItem["status"], string> = {
+    paid: "Paid",
+    partially_paid: "Part-paid",
+    unpaid: "Unpaid",
+  };
   const drawHeader = () => {
     const y = doc.y;
-    doc.roundedRect(x, y, tableWidth, 24, 3).fill(COLORS.navySoft);
+    doc.roundedRect(x, y, tableWidth, 25, 3).fill(COLORS.navySoft);
     let cursor = x;
     headings.forEach((heading, index) => {
-      doc.font("Helvetica-Bold").fontSize(6.8).fillColor(COLORS.white)
-        .text(heading, cursor + 7, y + 8, { width: widths[index] - 12, lineBreak: false });
+      doc.font("Helvetica-Bold").fontSize(6.2).fillColor(COLORS.white)
+        .text(heading, cursor + 4, y + 9, {
+          width: widths[index] - 8,
+          lineBreak: false,
+          align: index >= 2 && index <= 4 ? "right" : "left",
+        });
       cursor += widths[index];
     });
-    doc.y = y + 24;
+    doc.y = y + 25;
   };
 
   // Reserve the heading and first row together to avoid orphan table headers.
-  ensureRoom(doc, 49, documentTitle);
+  ensureRoom(doc, 51, documentTitle);
   drawHeader();
 
   rows.forEach((row, index) => {
     if (ensureRoom(doc, 25, documentTitle)) drawHeader();
     const y = doc.y;
-    if (index % 2 === 0) doc.rect(x, y, tableWidth, 24).fill("#F7F9FB");
+    if (index % 2 === 0) doc.rect(x, y, tableWidth, 25).fill("#F7F9FB");
     const values = [
       String(row.installment_number),
       formatDate(row.due_date),
       formatMoney(row.amount, currency),
-      "Scheduled",
+      formatMoney(row.amount_paid, currency),
+      formatMoney(row.balance, currency),
+      statusLabels[row.status] || "Unpaid",
     ];
     let cursor = x;
     values.forEach((value, column) => {
-      doc.font(column === 2 ? "Helvetica-Bold" : "Helvetica").fontSize(8.1).fillColor(COLORS.ink)
-        .text(value, cursor + 7, y + 7, {
-          width: widths[column] - 12,
+      const isAmount = column >= 2 && column <= 4;
+      const isEmphasized = column === 2 || column === 4 || column === 5;
+      const statusColor = row.status === "paid" ? COLORS.green
+        : row.status === "partially_paid" ? "#9A6A22" : COLORS.muted;
+      doc.font(isEmphasized ? "Helvetica-Bold" : "Helvetica")
+        .fontSize(7)
+        .fillColor(column === 5 ? statusColor : COLORS.ink)
+        .text(value, cursor + 4, y + 8, {
+          width: widths[column] - 8,
           lineBreak: false,
-          align: column === 2 ? "right" : "left",
+          align: isAmount ? "right" : "left",
         });
       cursor += widths[column];
     });
-    doc.moveTo(x, y + 24).lineTo(x + tableWidth, y + 24)
+    doc.moveTo(x, y + 25).lineTo(x + tableWidth, y + 25)
       .lineWidth(0.4).strokeColor(COLORS.line).stroke();
-    doc.y = y + 24;
+    doc.y = y + 25;
   });
 
-  const total = rows.reduce((sum, row) => {
-    const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(row.amount);
-    if (!match) return sum;
-    return sum + BigInt(match[1]) * BigInt(100) + BigInt((match[2] || "").padEnd(2, "0"));
-  }, BigInt(0));
-  if (ensureRoom(doc, 31, documentTitle)) drawHeader();
-  const totalY = doc.y;
-  doc.rect(x, totalY, tableWidth, 27).fill("#EEF2F6");
-  doc.font("Helvetica-Bold").fontSize(8).fillColor(COLORS.navy)
-    .text("TOTAL SCHEDULED", x + 7, totalY + 8, {
-      width: widths[0] + widths[1] - 14, lineBreak: false,
-    });
-  doc.font("Helvetica-Bold").fontSize(8).fillColor(COLORS.navy)
-    .text(formatMoney((total / BigInt(100)).toString() + "." + (total % BigInt(100)).toString().padStart(2, "0"), currency),
-      x + widths[0] + widths[1] + 7, totalY + 8, {
-        width: widths[2] + widths[3] - 14, align: "right", lineBreak: false,
-      });
-  doc.y = totalY + 34;
-}
+  const toCents = (value: string, label: string) => {
+    const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(String(value).trim());
+    if (!match) throw new Error("Invalid " + label + " in saved installment schedule.");
+    return BigInt(match[1]) * BigInt(100) + BigInt((match[2] || "").padEnd(2, "0"));
+  };
+  const totals = rows.reduce((sum, row) => ({
+    scheduled: sum.scheduled + toCents(row.amount, "scheduled amount"),
+    received: sum.received + toCents(row.amount_paid, "received amount"),
+    balance: sum.balance + toCents(row.balance, "remaining balance"),
+  }), { scheduled: BigInt(0), received: BigInt(0), balance: BigInt(0) });
+  const asMoney = (value: bigint) => formatMoney(centsToDecimalString(value), currency);
 
+  if (ensureRoom(doc, 33, documentTitle)) drawHeader();
+  const totalY = doc.y;
+  doc.rect(x, totalY, tableWidth, 29).fill("#EEF2F6");
+  doc.font("Helvetica-Bold").fontSize(7.2).fillColor(COLORS.navy)
+    .text("TOTALS", x + 5, totalY + 10, {
+      width: widths[0] + widths[1] - 10, lineBreak: false,
+    });
+  const totalColumns = [
+    { value: asMoney(totals.scheduled), index: 2 },
+    { value: asMoney(totals.received), index: 3 },
+    { value: asMoney(totals.balance), index: 4 },
+  ];
+  totalColumns.forEach(({ value, index }) => {
+    const columnX = x + widths.slice(0, index).reduce((sum, width) => sum + width, 0);
+    doc.font("Helvetica-Bold").fontSize(7).fillColor(COLORS.navy)
+      .text(value, columnX + 4, totalY + 10, {
+        width: widths[index] - 8, align: "right", lineBreak: false,
+      });
+  });
+  doc.y = totalY + 36;
+}
 function signatureBlocks(
   doc: PdfDoc,
   documentTitle: string,
@@ -609,7 +642,8 @@ export async function generateSaleAgreementPdf(data: SaleAgreementPdfData, refer
         { label: "Interest / additional charges", value: "No separate interest or late fee is recorded in this sale." },
       ], documentTitle);
       paragraph(doc, "The buyer agrees to pay the remaining balance in the scheduled instalments set out below. Each scheduled amount is part of the agreed total contract price. Payments received are to be supported by a separate AutoNation Rwanda payment receipt.", documentTitle);
-      sectionHeading(doc, "04A  Complete instalment repayment schedule", documentTitle);
+      sectionHeading(doc, "04A  Instalment schedule and collection status", documentTitle);
+      paragraph(doc, "The original due dates and scheduled amounts remain unchanged. The received and remaining amounts below reflect payment allocations recorded against each instalment.", documentTitle, { fontSize: 8.2 });
       if (data.schedule.length) {
         scheduleTable(doc, data.schedule, data.sale_price_currency, documentTitle);
       } else {
