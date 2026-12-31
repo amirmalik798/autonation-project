@@ -636,10 +636,6 @@ export async function generateSaleAgreementPdf(data: SaleAgreementPdfData, refer
     sectionHeading(doc, "06  Signatures", documentTitle);
     paragraph(doc, "By signing below, the parties confirm that the details above have been reviewed and that they intend to be bound by the terms they have agreed, subject to applicable law.", documentTitle);
     signatureBlocks(doc, documentTitle);
-    drawDocumentNotice(doc,
-      "IMPORTANT: This document is generated from information entered into the AutoNation Rwanda administration system. The parties must verify all identities, vehicle particulars, legal ownership, payment status and applicable transfer requirements before signing. Complete any missing seller registration/contact details and obtain independent legal advice where appropriate. This generated agreement does not replace statutory registration or transfer documents.",
-      documentTitle,
-    );
   });
 }
 
