@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { Vehicle } from "../lib/data";
-import { vehicleMediaUrl } from "../lib/media";
+import { shouldUnoptimizeVehicleImage, vehicleMediaUrl } from "../lib/media";
 
 function formatMileage(value?: number | null) {
   return value == null ? null : `${new Intl.NumberFormat("en-RW").format(value)} km`;
@@ -30,7 +30,7 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
           fill
           sizes="(max-width: 680px) 100vw, (max-width: 1000px) 50vw, 33vw"
           className="vehicle-image"
-          unoptimized={!imageSrc.startsWith("/")}
+          unoptimized={shouldUnoptimizeVehicleImage(imageSrc)}
         />
         <span className="vehicle-tag">{vehicle.is_demo ? "Sample listing" : "Featured vehicle"}</span>
         <span className="vehicle-image-arrow" aria-hidden="true">↗</span>
