@@ -924,3 +924,26 @@
     min-height: 44px;
   }
 }
+
+/* Better long-name wrapping and safe-area behavior on compact devices. */
+.admin-company-primary h3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.admin-company-primary > p {
+  overflow-wrap: anywhere;
+}
+
+.company-logo-upload-copy small {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 620px) {
+  .company-drawer-header {
+    padding-top: calc(21px + env(safe-area-inset-top));
+  }
+}
