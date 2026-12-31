@@ -464,12 +464,12 @@ function VehicleEditor({
               <span>01</span><div><strong>Vehicle identity</strong><small>Core identifiers, model details and classification.</small></div>
             </div>
             <div className="admin-form-grid">
-              <label><span>Make *</span><input name="make" required maxLength={80} defaultValue={vehicle?.make || ""} placeholder="e.g. Toyota"/></label>
-              <label><span>Model *</span><input name="model" required maxLength={100} defaultValue={vehicle?.model || ""} placeholder="e.g. Land Cruiser Prado"/></label>
+              <label><span>Make *</span><input name="make" required maxLength={80} defaultValue={vehicle?.make || ""} placeholder="Enter the vehicle make"/></label>
+              <label><span>Model *</span><input name="model" required maxLength={100} defaultValue={vehicle?.model || ""} placeholder="Enter the vehicle model"/></label>
               <label><span>Model year *</span><input name="model_year" type="number" min="1950" max="2100" required defaultValue={vehicle?.model_year || Number(todayInKigali().slice(0, 4))}/></label>
-              <label><span>IT # / Number Plate</span><input name="vehicle_identifier" type="text" maxLength={60} autoCapitalize="characters" spellCheck={false} defaultValue={vehicle?.vehicle_identifier || ""} placeholder="e.g. IT-0042 or RAB 123 A"/></label>
-              <label><span>Chassis #</span><input name="chassis_number" type="text" maxLength={80} autoCapitalize="characters" spellCheck={false} defaultValue={vehicle?.chassis_number || ""} placeholder="Enter the vehicle chassis number"/></label>
-              <label><span>Trim / variant</span><input name="trim" maxLength={120} defaultValue={vehicle?.trim === "Illustrative listing" ? "" : vehicle?.trim || ""} placeholder="e.g. TX-L, VX, Limited"/></label>
+              <label><span>IT # / Number Plate</span><input name="vehicle_identifier" type="text" maxLength={60} autoCapitalize="characters" spellCheck={false} defaultValue={vehicle?.vehicle_identifier || ""} placeholder="Enter the inventory number or registration plate"/></label>
+              <label><span>Chassis #</span><input name="chassis_number" type="text" maxLength={80} autoCapitalize="characters" spellCheck={false} defaultValue={vehicle?.chassis_number || ""} placeholder="Enter the chassis number from the vehicle documents"/></label>
+              <label><span>Trim / variant</span><input name="trim" maxLength={120} defaultValue={vehicle?.trim === "Illustrative listing" ? "" : vehicle?.trim || ""} placeholder="Enter the trim or model variant"/></label>
               <label><span>Body style</span><select name="body_type" defaultValue={vehicle?.body_type || "SUV"}><option value="">Select body style</option>{["SUV","Sedan","Hatchback","Pickup","Coupe","Van","Wagon","Convertible","Crossover","Other"].map((value) => <option key={value}>{value}</option>)}</select></label>
               <label><span>Condition</span><select name="condition" defaultValue={vehicle?.condition || "used"}><option value="new">New</option><option value="used">Used</option><option value="certified">Certified pre-owned</option></select></label>
             </div>
@@ -482,13 +482,13 @@ function VehicleEditor({
             <div className="admin-form-grid">
               <label><span>Transmission</span><select name="transmission" defaultValue={vehicle?.transmission || ""}><option value="">Select transmission</option><option>Automatic</option><option>Manual</option><option>CVT</option><option>Dual-clutch</option></select></label>
               <label><span>Fuel type</span><select name="fuel_type" defaultValue={vehicle?.fuel_type || ""}><option value="">Select fuel</option><option>Petrol</option><option>Diesel</option><option>Hybrid</option><option>Plug-in hybrid</option><option>Electric</option><option>LPG</option></select></label>
-              <label><span>Engine</span><input name="engine" maxLength={80} defaultValue={vehicle?.engine || ""} placeholder="e.g. 2.8L Turbo Diesel"/></label>
+              <label><span>Engine</span><input name="engine" maxLength={80} defaultValue={vehicle?.engine || ""} placeholder="Enter engine capacity and configuration"/></label>
               <label><span>Drivetrain</span><select name="drivetrain" defaultValue={vehicle?.drivetrain || ""}><option value="">Select drivetrain</option><option>FWD</option><option>RWD</option><option>AWD</option><option>4WD</option></select></label>
-              <label><span>Mileage (km)</span><input name="mileage_km" type="number" min="0" max="2000000" defaultValue={vehicle?.mileage_km ?? ""} placeholder="e.g. 42000"/></label>
-              <label><span>Seats</span><input name="seats" type="number" min="1" max="100" defaultValue={vehicle?.seats ?? ""} placeholder="e.g. 7"/></label>
-              <label><span>Doors</span><input name="doors" type="number" min="1" max="20" defaultValue={vehicle?.doors ?? ""} placeholder="e.g. 5"/></label>
-              <label><span>Exterior colour</span><input name="exterior_color" maxLength={50} defaultValue={vehicle?.exterior_color || ""} placeholder="e.g. Pearl white"/></label>
-              <label><span>Interior colour</span><input name="interior_color" maxLength={50} defaultValue={vehicle?.interior_color || ""} placeholder="e.g. Black leather"/></label>
+              <label><span>Mileage (km)</span><input name="mileage_km" type="number" min="0" max="2000000" defaultValue={vehicle?.mileage_km ?? ""} placeholder="Enter the current odometer reading in kilometres"/></label>
+              <label><span>Seats</span><input name="seats" type="number" min="1" max="100" defaultValue={vehicle?.seats ?? ""} placeholder="Enter the number of seats"/></label>
+              <label><span>Doors</span><input name="doors" type="number" min="1" max="20" defaultValue={vehicle?.doors ?? ""} placeholder="Enter the number of doors"/></label>
+              <label><span>Exterior colour</span><input name="exterior_color" maxLength={50} defaultValue={vehicle?.exterior_color || ""} placeholder="Enter the vehicle exterior colour"/></label>
+              <label><span>Interior colour</span><input name="interior_color" maxLength={50} defaultValue={vehicle?.interior_color || ""} placeholder="Enter the vehicle interior colour or material"/></label>
             </div>
           </div>
 
@@ -497,7 +497,7 @@ function VehicleEditor({
               <span>03</span><div><strong>Pricing & listing</strong><small>Set the advertised price and inventory availability.</small></div>
             </div>
             <div className="admin-form-grid">
-              <label><span>Price amount</span><input name="price_amount" type="number" min="0" step="0.01" defaultValue={vehicle?.price_amount ?? ""} placeholder="Leave empty for price on request"/></label>
+              <label><span>Price amount</span><input name="price_amount" type="number" min="0" step="0.01" defaultValue={vehicle?.price_amount ?? ""} placeholder="Enter the advertised price (leave blank for price on request)"/></label>
               <label><span>Currency</span><select name="price_currency" defaultValue={vehicle?.price_currency || "RWF"}><option>RWF</option><option>USD</option><option>EUR</option><option>GBP</option></select></label>
               <label><span>Listing status</span><select name="status" value={status} onChange={(event) => setStatus(event.target.value as AdminVehicle["status"])}><option value="available">Available</option><option value="reserved">Reserved</option><option value="sold">Sold</option><option value="hidden">Hidden from public</option></select></label>
               <label className="admin-featured-field"><span>Homepage visibility</span><span className="admin-checkbox-row"><input type="checkbox" name="is_featured" defaultChecked={vehicle?.is_featured ?? false}/><span>Feature this vehicle on the homepage</span></span></label>
@@ -514,11 +514,11 @@ function VehicleEditor({
                   <em>REQUIRED WHEN SOLD</em>
                 </div>
                 <div className="admin-form-grid">
-                  <label><span>Buyer full name *</span><input name="sale_buyer_name" required maxLength={160} autoComplete="name" defaultValue={vehicle?.sale_buyer_name || ""} placeholder="Enter the buyer’s full name"/></label>
-                  <label><span>Buyer contact number *</span><input name="sale_buyer_phone" type="tel" required maxLength={40} autoComplete="tel" defaultValue={vehicle?.sale_buyer_phone || ""} placeholder="+250 7XX XXX XXX"/></label>
-                  <label><span>Buyer email address <small>Optional</small></span><input name="sale_buyer_email" type="email" maxLength={254} autoComplete="email" defaultValue={vehicle?.sale_buyer_email || ""} placeholder="buyer@example.com"/></label>
+                  <label><span>Buyer full name *</span><input name="sale_buyer_name" required maxLength={160} autoComplete="name" defaultValue={vehicle?.sale_buyer_name || ""} placeholder="Enter the buyer’s full legal name"/></label>
+                  <label><span>Buyer contact number *</span><input name="sale_buyer_phone" type="tel" required maxLength={40} autoComplete="tel" defaultValue={vehicle?.sale_buyer_phone || ""} placeholder="Enter the buyer’s contact number"/></label>
+                  <label><span>Buyer email address <small>Optional</small></span><input name="sale_buyer_email" type="email" maxLength={254} autoComplete="email" defaultValue={vehicle?.sale_buyer_email || ""} placeholder="Enter the buyer’s email address"/></label>
                   <label><span>Date of sale *</span><input name="sale_date" type="date" required readOnly={saleTermsLocked} defaultValue={vehicle?.sale_date || todayInKigali()}/></label>
-                  <label><span>Agreed sale price * <small>Total contract amount payable for this vehicle</small></span><input name="sale_price_amount" type="number" min="0.01" step="0.01" required readOnly={saleTermsLocked} value={salePriceAmount} onChange={(event) => setSalePriceAmount(event.target.value)} placeholder="Enter the agreed total price"/></label>
+                  <label><span>Agreed sale price * <small>Total contract amount payable for this vehicle</small></span><input name="sale_price_amount" type="number" min="0.01" step="0.01" required readOnly={saleTermsLocked} value={salePriceAmount} onChange={(event) => setSalePriceAmount(event.target.value)} placeholder="Enter the total agreed sale price"/></label>
                   <label><span>Sale price currency *</span><select name={saleTermsLocked ? undefined : "sale_price_currency"} disabled={saleTermsLocked} value={salePriceCurrency} onChange={(event) => setSalePriceCurrency(event.target.value)}><option>RWF</option><option>USD</option><option>EUR</option><option>GBP</option></select>{saleTermsLocked && <input type="hidden" name="sale_price_currency" value={salePriceCurrency}/>}</label>
                   <label className="admin-full-field"><span>Sale price in words</span><input type="text" value={salePriceWords || "Enter the agreed sale price to generate its wording."} readOnly aria-label="Sale price in words"/></label>
                 </div>
@@ -539,9 +539,9 @@ function VehicleEditor({
                         <span className="admin-installment-lock">PAYMENT TRACKED</span>
                       </div>
                       <div className="admin-form-grid">
-                        <label><span>Down payment amount *</span><input name="sale_down_payment_amount" type="number" min="0" step="0.01" required readOnly={installmentTermsLocked} defaultValue={vehicle?.down_payment_amount ?? "0"} placeholder="0.00"/></label>
+                        <label><span>Down payment amount *</span><input name="sale_down_payment_amount" type="number" min="0" step="0.01" required readOnly={installmentTermsLocked} defaultValue={vehicle?.down_payment_amount ?? "0"} placeholder="Enter the down payment amount"/></label>
                         <label><span>Down payment method *</span><select name={installmentTermsLocked ? undefined : "sale_down_payment_method"} disabled={installmentTermsLocked} defaultValue={vehicle?.down_payment_method || "cash"}><option value="cash">Cash</option><option value="mobile_money">Mobile Money</option><option value="bank_transfer">Bank transfer</option><option value="card">Card</option><option value="cheque">Cheque</option><option value="other">Other</option></select>{installmentTermsLocked && <input type="hidden" name="sale_down_payment_method" value={vehicle?.down_payment_method || "cash"}/>}</label>
-                        <label><span>Down payment reference <small>Optional</small></span><input name="sale_down_payment_reference" maxLength={120} readOnly={installmentTermsLocked} defaultValue={vehicle?.down_payment_reference || ""} placeholder="Transaction ID / receipt no."/></label>
+                        <label><span>Down payment reference <small>Optional</small></span><input name="sale_down_payment_reference" maxLength={120} readOnly={installmentTermsLocked} defaultValue={vehicle?.down_payment_reference || ""} placeholder="Enter the payment transaction ID or receipt number"/></label>
                         <label><span>Installment frequency *</span><select name={installmentTermsLocked ? undefined : "sale_installment_frequency"} disabled={installmentTermsLocked} defaultValue={vehicle?.installment_frequency || "monthly"}><option value="weekly">Weekly</option><option value="biweekly">Every two weeks</option><option value="monthly">Monthly</option></select>{installmentTermsLocked && <input type="hidden" name="sale_installment_frequency" value={vehicle?.installment_frequency || "monthly"}/>}</label>
                         <label><span>Number of installments *</span><input name="sale_installment_count" type="number" min="1" max="120" step="1" required readOnly={installmentTermsLocked} defaultValue={vehicle?.installment_count ?? 12}/></label>
                         <label><span>First installment due *</span><input name="sale_first_installment_date" type="date" min={vehicle?.sale_date || undefined} required readOnly={installmentTermsLocked} defaultValue={vehicle?.first_installment_date || vehicle?.sale_date || todayInKigali()}/></label>
@@ -568,8 +568,8 @@ function VehicleEditor({
             <div className="admin-form-section-heading">
               <span>04</span><div><strong>Description & highlights</strong><small>Help customers understand the vehicle’s condition and value.</small></div>
             </div>
-            <label className="admin-full-field"><span>Vehicle description</span><textarea name="description" rows={4} maxLength={5000} defaultValue={vehicle?.description || ""} placeholder="Verified description of condition, history and equipment."/></label>
-            <label className="admin-full-field"><span>Key features <small>One per line · max 30.</small></span><textarea name="features" rows={5} maxLength={4000} defaultValue={(vehicle?.features || []).join("\n")} placeholder={"Leather interior\nParking sensors\nReverse camera\nCruise control"}/></label>
+            <label className="admin-full-field"><span>Vehicle description</span><textarea name="description" rows={4} maxLength={5000} defaultValue={vehicle?.description || ""} placeholder="Describe the vehicle’s actual condition, history and included equipment"/></label>
+            <label className="admin-full-field"><span>Key features <small>One per line · max 30.</small></span><textarea name="features" rows={5} maxLength={4000} defaultValue={(vehicle?.features || []).join("\n")} placeholder="Enter each actual vehicle feature on a separate line"/></label>
           </div>
 
           <div className="admin-form-section" id="vehicle-gallery">
