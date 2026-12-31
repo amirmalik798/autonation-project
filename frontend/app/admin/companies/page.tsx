@@ -254,7 +254,11 @@ export default function AdminCompaniesPage() {
         && getComputedStyle(element).visibility !== "hidden"
         && !element.closest('[aria-hidden="true"]'),
       );
-      if (!focusable.length) return;
+      if (!focusable.length) {
+        event.preventDefault();
+        focusScope?.focus();
+        return;
+      }
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
       if (event.shiftKey && document.activeElement === first) {
@@ -288,6 +292,10 @@ export default function AdminCompaniesPage() {
   }, [discardConfirmOpen, drawerOpen]);
 
   useEffect(() => {
+    if (drawerOpen && busy) drawerRef.current?.focus();
+  }, [drawerOpen, busy]);
+
+  useEffect(() => {
     if (!pendingDeleteCompany) return;
     const returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousBodyOverflow = document.body.style.overflow;
@@ -306,7 +314,11 @@ export default function AdminCompaniesPage() {
       const focusable = Array.from(
         deleteDialogRef.current?.querySelectorAll<HTMLElement>("button:not(:disabled)") || [],
       ).filter(element => element.getClientRects().length > 0);
-      if (!focusable.length) return;
+      if (!focusable.length) {
+        event.preventDefault();
+        deleteDialogRef.current?.focus();
+        return;
+      }
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
       if (event.shiftKey && document.activeElement === first) {
@@ -326,6 +338,10 @@ export default function AdminCompaniesPage() {
       if (returnFocus?.isConnected) returnFocus.focus();
     };
   }, [pendingDeleteCompany]);
+
+  useEffect(() => {
+    if (pendingDeleteCompany && deleteBusy) deleteDialogRef.current?.focus();
+  }, [pendingDeleteCompany, deleteBusy]);
 
   function chooseLogo(file: File | null) {
     if (!file) return;
@@ -669,6 +685,7 @@ export default function AdminCompaniesPage() {
         >
           <section
             ref={drawerRef}
+            tabIndex={-1}
             className="company-drawer"
             role="dialog"
             aria-modal="true"
@@ -797,6 +814,7 @@ export default function AdminCompaniesPage() {
         >
           <section
             ref={deleteDialogRef}
+            tabIndex={-1}
             className="company-confirm-dialog"
             role="alertdialog"
             aria-modal="true"
