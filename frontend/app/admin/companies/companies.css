@@ -658,11 +658,11 @@
   font-style: normal;
   line-height: 1;
 }
-.companies-stats .admin-stat-active .admin-stat-top > i {
+.companies-stats .admin-stat-available .admin-stat-top > i {
   border-color: rgba(112,214,155,.25);
   color: #7be0a5;
 }
-.companies-stats .admin-stat-inactive .admin-stat-top > i {
+.companies-stats .admin-stat-reserved .admin-stat-top > i {
   border-color: rgba(255,196,107,.25);
   color: #f2b46d;
 }
