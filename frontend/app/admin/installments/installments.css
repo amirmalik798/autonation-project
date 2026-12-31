@@ -961,3 +961,33 @@
   .installment-confirm-actions { flex-direction: column-reverse; }
   .installment-confirm-actions button { width: 100%; min-height: 46px; }
 }
+
+
+/* Financial confirmation table readability */
+.installment-confirm-table-wrap th {
+  font-size: 11px;
+  line-height: 1.45;
+}
+.installment-confirm-table-wrap td {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.installment-confirm-table-wrap td:first-child small {
+  font-size: 10px;
+  line-height: 1.45;
+}
+.installment-confirm-ledger span {
+  font-size: 11px;
+  line-height: 1.45;
+}
+.installment-confirm-section-heading > span {
+  font-size: 11px;
+}
+.installment-confirm-actions button {
+  font-size: 13px;
+}
+@media (max-width: 600px) {
+  .installment-confirm-table-wrap th { font-size: 11px; }
+  .installment-confirm-table-wrap td { font-size: 12px; }
+  .installment-confirm-actions button { font-size: 13px; }
+}
