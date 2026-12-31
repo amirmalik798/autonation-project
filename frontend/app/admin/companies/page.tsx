@@ -685,6 +685,7 @@ export default function AdminCompaniesPage() {
             </header>
 
             <form className="company-drawer-form" onSubmit={save} aria-busy={busy}>
+              <fieldset className="company-drawer-fieldset" disabled={busy}>
               <div className="company-drawer-body">
                 <div className="company-form-section-heading">
                   <span>01</span>
@@ -743,6 +744,7 @@ export default function AdminCompaniesPage() {
                 </div>
                 {formError && <div className="admin-form-error" role="alert">{formError}</div>}
               </div>
+              </fieldset>
 
               <footer className="company-drawer-footer">
                 <button className="admin-button admin-button-quiet" type="button" onClick={requestCloseDrawer} disabled={busy}>Cancel</button>
