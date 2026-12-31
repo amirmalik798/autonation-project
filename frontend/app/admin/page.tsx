@@ -266,6 +266,7 @@ function VehicleEditor({
   const remainingExistingPhotoCount = Math.max(0, existingPhotoCount - removedImageIds.length);
   const photoCountAfterSave = remainingExistingPhotoCount + selectedPhotos.length;
   const photoLimitExceeded = photoCountAfterSave > 10;
+  const photoMissing = photoCountAfterSave === 0;
 
   useEffect(() => () => {
     photoPreviewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
@@ -541,7 +542,7 @@ function VehicleEditor({
                   <label><span>Date of sale *</span><input name="sale_date" type="date" required readOnly={saleTermsLocked} defaultValue={vehicle?.sale_date || todayInKigali()}/></label>
                   <label className="admin-sale-price-field"><span>Agreed sale price *</span><input name="sale_price_amount" type="number" min="0.01" step="0.01" required readOnly={saleTermsLocked} value={salePriceAmount} onChange={(event) => setSalePriceAmount(event.target.value)} placeholder="Enter the total agreed sale price"/><small className="admin-sale-price-hint">Total contract amount payable for this vehicle</small></label>
                   <label><span>Sale price currency *</span><select name={saleTermsLocked ? undefined : "sale_price_currency"} disabled={saleTermsLocked} value={salePriceCurrency} onChange={(event) => setSalePriceCurrency(event.target.value)}><option>RWF</option><option>USD</option><option>EUR</option><option>GBP</option></select>{saleTermsLocked && <input type="hidden" name="sale_price_currency" value={salePriceCurrency}/>}</label>
-                  <label className="admin-full-field"><span>Sale price in words</span><input type="text" value={salePriceWords || "Enter the agreed sale price to generate its wording."} readOnly aria-label="Sale price in words"/></label>
+                  <label className="admin-full-field"><span>Sale price in words</span><input type="text" value={salePriceWords} placeholder="Generated automatically from the agreed sale price" readOnly aria-label="Sale price in words"/></label>
                 </div>
                 <div className="admin-sale-financing">
                   <label className="admin-sale-payment-mode">
@@ -595,7 +596,7 @@ function VehicleEditor({
 
           <div className="admin-form-section" id="vehicle-gallery">
             <div className="admin-form-section-heading">
-              <span>05</span><div><strong>Vehicle photo gallery</strong><small>Up to 10 photos · JPG, PNG, WebP or AVIF · 50 MB max each.</small></div>
+              <span>05</span><div><strong>Vehicle photo gallery *</strong><small>Required · 1–10 photos · JPG, PNG, WebP or AVIF · 50 MB max each.</small></div>
             </div>
             {existingImages.length > 0 && (
               <div className="admin-existing-gallery">
@@ -655,7 +656,7 @@ function VehicleEditor({
               >
                 Browse photos
               </button>
-              <span className="admin-upload-limit">{photoCountAfterSave}/10 total photos after save</span>
+              <span className="admin-upload-limit">{photoCountAfterSave}/10 photos after save{photoMissing ? " · add at least one photo" : ""}</span>
             </div>
 
             {photoError && <p className="admin-photo-error" role="alert">{photoError}</p>}
@@ -710,7 +711,7 @@ function VehicleEditor({
           </div>
           <div className="admin-editor-actions">
             <button className="admin-button admin-button-quiet" type="button" onClick={requestClose} disabled={saving}>Cancel</button>
-            <button className="admin-button admin-button-primary" type="submit" disabled={saving || photoLimitExceeded}>
+            <button className="admin-button admin-button-primary" type="submit" disabled={saving || photoLimitExceeded || photoMissing}>
               {saving ? "Saving vehicle…" : vehicle ? "Save changes" : "Create vehicle"} <span aria-hidden="true">↗</span>
             </button>
           </div>
