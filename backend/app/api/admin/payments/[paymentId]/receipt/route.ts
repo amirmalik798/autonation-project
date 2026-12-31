@@ -65,7 +65,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
       "FROM vehicle_sale_payments p " +
       "INNER JOIN vehicle_sales s ON s.vehicle_id=p.vehicle_id " +
       "INNER JOIN vehicles v ON v.id=p.vehicle_id " +
-      "INNER JOIN companies c ON c.id=s.company_id " +
+      "LEFT JOIN companies c ON c.id=s.company_id " +
       "WHERE p.id=$1 LIMIT 1",
       [paymentId],
     );
