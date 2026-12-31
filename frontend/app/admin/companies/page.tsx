@@ -279,6 +279,46 @@ export default function AdminCompaniesPage() {
     }
   }, [discardConfirmOpen, drawerOpen]);
 
+  useEffect(() => {
+    if (!pendingDeleteCompany) return;
+    const returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousRootOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    deleteCancelRef.current?.focus();
+
+    const handleKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        if (!deleteBusyRef.current) setPendingDeleteCompany(null);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = Array.from(
+        deleteDialogRef.current?.querySelectorAll<HTMLElement>("button:not(:disabled)") || [],
+      ).filter(element => element.getClientRects().length > 0);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousRootOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+      if (returnFocus?.isConnected) returnFocus.focus();
+    };
+  }, [pendingDeleteCompany]);
+
   function chooseLogo(file: File | null) {
     if (!file) return;
     const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
