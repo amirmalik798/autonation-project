@@ -937,3 +937,6 @@ export default function AdminCompaniesPage() {
           </section>
         </div>
       )}
+    </main>
+  );
+}
