@@ -243,34 +243,112 @@ function drawFooters(doc: PdfDoc) {
   }
 }
 
-function drawMainHeader(doc: PdfDoc, title: string, subtitle: string, reference: string, company?: { name: string; address: string; logo: Buffer | null }) {
+function drawMainHeader(
+  doc: PdfDoc,
+  title: string,
+  subtitle: string,
+  reference: string,
+  company?: { name: string; address: string; logo: Buffer | null },
+) {
   const width = doc.page.width;
+  const pageRight = width - 44;
+  const referenceWidth = 158;
+  const referenceX = pageRight - referenceWidth;
+  const brandX = 112;
+  const brandWidth = referenceX - brandX - 16;
+  const companyName = safeText(company?.name || "AutoNation Rwanda").toUpperCase().slice(0, 52);
+  const initials = companyName.replace(/[^A-Z0-9]/g, "").slice(0, 2) || "AN";
+  const rawAddress = typeof company?.address === "string" ? company.address.trim() : "";
+  const companyDetail = !rawAddress || /^not configured$/i.test(rawAddress)
+    ? "OFFICIAL SELLER PROFILE"
+    : safeText(rawAddress).slice(0, 62);
+
   doc.save();
-  doc.rect(0, 0, width, 138).fill(COLORS.navy);
-  doc.rect(0, 134, width, 4).fill(COLORS.gold);
-  doc.roundedRect(44, 25, 46, 46, 8).fill("#FFFFFF");
+
+  // A taller, quieter masthead gives the issuer, document title and reference
+  // distinct visual zones instead of compressing them into one narrow strip.
+  doc.rect(0, 0, width, 166).fill("#102238");
+  doc.rect(0, 0, width, 4).fill(COLORS.gold);
+  doc.rect(referenceX - 8, 4, width - referenceX + 8, 162).fill("#142B43");
+  doc.rect(0, 162, width, 4).fill(COLORS.gold);
+
+  // Seller identity.
+  doc.roundedRect(44, 25, 54, 54, 10)
+    .fillAndStroke("#FFFFFF", "#D9E2EA");
+
   if (company?.logo) {
-    try { doc.image(company.logo, 48, 29, { fit: [38, 38], align: "center", valign: "center" }); }
-    catch { doc.font("Helvetica-Bold").fontSize(18).fillColor(COLORS.navy).text(safeText(company.name).slice(0, 2).toUpperCase(), 44, 40, { width: 46, align: "center", lineBreak: false }); }
+    try {
+      doc.image(company.logo, 49, 30, {
+        fit: [44, 44],
+        align: "center",
+        valign: "center",
+      });
+    } catch {
+      doc.font("Helvetica-Bold").fontSize(19).fillColor(COLORS.navy)
+        .text(initials, 44, 43, { width: 54, align: "center", lineBreak: false });
+    }
   } else {
-    doc.font("Helvetica-Bold").fontSize(18).fillColor(COLORS.navy).text(safeText(company?.name || "AN").slice(0, 2).toUpperCase(), 44, 40, { width: 46, align: "center", lineBreak: false });
+    doc.font("Helvetica-Bold").fontSize(19).fillColor(COLORS.navy)
+      .text(initials, 44, 43, { width: 54, align: "center", lineBreak: false });
   }
-  doc.font("Helvetica-Bold").fontSize(9.2).fillColor(COLORS.white)
-    .text(safeText(company?.name || "AutoNation Rwanda").toUpperCase(), 102, 27, { width: 300, characterSpacing: 1.1, lineBreak: false });
-  doc.font("Helvetica").fontSize(7.4).fillColor("#C4D0DB")
-    .text(safeText(company?.address || "VEHICLE SALES  |  KIGALI, RWANDA"), 102, 43, { width: 300, lineBreak: false });
-  doc.roundedRect(width - 158, 25, 114, 47, 6)
-    .lineWidth(0.75).strokeColor("#718195").stroke();
-  doc.font("Helvetica-Bold").fontSize(6.3).fillColor("#C4D0DB")
-    .text("DOCUMENT REFERENCE", width - 148, 34, { width: 94, align: "right", lineBreak: false });
-  doc.font("Helvetica-Bold").fontSize(7.7).fillColor(COLORS.white)
-    .text(reference, width - 148, 49, { width: 94, align: "right", lineBreak: false });
-  doc.font("Helvetica-Bold").fontSize(title.length > 27 ? 16.5 : 19).fillColor(COLORS.white)
-    .text(title, 44, 82, { width: 420, lineBreak: false });
-  doc.font("Helvetica").fontSize(8.2).fillColor("#D1DAE2")
-    .text(subtitle, 44, 108, { width: width - 88, lineBreak: false });
+
+  doc.font("Helvetica-Bold").fontSize(6.8).fillColor("#D6B879")
+    .text("SELLER / DEALER", brandX, 26, {
+      width: brandWidth,
+      characterSpacing: 1.15,
+      lineBreak: false,
+    });
+
+  const companyNameSize = companyName.length > 36 ? 8 : companyName.length > 26 ? 9 : 10.2;
+  doc.font("Helvetica-Bold").fontSize(companyNameSize).fillColor(COLORS.white)
+    .text(companyName, brandX, 42, {
+      width: brandWidth,
+      characterSpacing: 0.55,
+      lineBreak: false,
+    });
+
+  doc.font("Helvetica").fontSize(7.5).fillColor("#B9C8D8")
+    .text(companyDetail, brandX, 62, {
+      width: brandWidth,
+      lineBreak: false,
+    });
+
+  // Document reference is presented as a clear, self-contained metadata card.
+  doc.roundedRect(referenceX, 23, referenceWidth, 62, 8)
+    .fillAndStroke("#1A344F", "#536C84");
+  doc.font("Helvetica-Bold").fontSize(6.3).fillColor("#BFCEDC")
+    .text("DOCUMENT REFERENCE", referenceX + 11, 34, {
+      width: referenceWidth - 22,
+      align: "center",
+      characterSpacing: 0.75,
+      lineBreak: false,
+    });
+  doc.moveTo(referenceX + 13, 48)
+    .lineTo(referenceX + referenceWidth - 13, 48)
+    .lineWidth(0.55).strokeColor("#50677E").stroke();
+  doc.font("Helvetica-Bold").fontSize(reference.length > 24 ? 7.2 : 8).fillColor(COLORS.white)
+    .text(safeText(reference), referenceX + 9, 58, {
+      width: referenceWidth - 18,
+      align: "center",
+      lineBreak: false,
+    });
+
+  // Main document title and context sit on their own line beneath the brand.
+  const titleSize = title.length > 30 ? 16.8 : title.length > 24 ? 18 : 20;
+  doc.font("Helvetica-Bold").fontSize(titleSize).fillColor(COLORS.white)
+    .text(title, 44, 104, {
+      width: width - 88,
+      characterSpacing: 0.15,
+      lineBreak: false,
+    });
+  doc.font("Helvetica").fontSize(8.3).fillColor("#CFD9E3")
+    .text(subtitle, 44, 132, {
+      width: width - 88,
+      lineBreak: false,
+    });
+
   doc.restore();
-  doc.y = 157;
+  doc.y = 184;
 }
 
 function drawContinuationHeader(doc: PdfDoc, title: string) {
