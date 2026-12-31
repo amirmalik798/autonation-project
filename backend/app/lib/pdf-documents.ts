@@ -657,10 +657,17 @@ function paymentMethodLabel(method: string) {
 
 export async function generatePaymentReceiptPdf(data: PaymentReceiptPdfData) {
   return collectPdf((doc) => {
-    const documentTitle = "PAYMENT RECEIPT";
+    const isInstallmentReceipt = data.payment_type === "installment";
+    const documentTitle = isInstallmentReceipt ? "INSTALLMENT PAYMENT RECEIPT" : "PAYMENT RECEIPT";
     const amountWords = amountToWords(data.amount, data.currency);
     const vehicle = [data.model_year, data.make, data.model, data.trim].filter(Boolean).join(" ");
-    drawMainHeader(doc, documentTitle, "Acknowledgement of a payment recorded against a vehicle sale", data.receipt_number, { name: data.company_name, address: data.company_address, logo: data.company_logo });
+    drawMainHeader(
+      doc,
+      documentTitle,
+      isInstallmentReceipt ? "" : "Acknowledgement of a payment recorded against a vehicle sale",
+      data.receipt_number,
+      { name: data.company_name, address: data.company_address, logo: data.company_logo },
+    );
 
     const cardX = 44;
     const cardWidth = doc.page.width - 88;
@@ -686,7 +693,7 @@ export async function generatePaymentReceiptPdf(data: PaymentReceiptPdfData) {
       });
     doc.y = amountCardY + amountCardHeight + 13;
 
-    const seller = { name: data.company_name, address: data.company_address, phone: data.company_contact_number, email: data.company_email, registration: "", taxId: "" };
+    const seller = { name: data.company_name, address: data.company_address, phone: data.company_contact_number, email: data.company_email };
     sectionHeading(doc, "01  Receipt details", documentTitle);
     keyValueGrid(doc, [
       { label: "Receipt number", value: data.receipt_number },
@@ -699,8 +706,6 @@ export async function generatePaymentReceiptPdf(data: PaymentReceiptPdfData) {
       { label: "Business address", value: seller.address },
       { label: "Seller telephone", value: seller.phone || "Not configured" },
       { label: "Seller email", value: seller.email || "Not configured" },
-      { label: "Registration number", value: seller.registration || "Not configured" },
-      { label: "Tax identification number", value: seller.taxId || "Not configured" },
     ], documentTitle);
 
     sectionHeading(doc, "02  Customer details", documentTitle);
@@ -800,7 +805,9 @@ export async function generatePaymentReceiptPdf(data: PaymentReceiptPdfData) {
       "AutoNation Rwanda acknowledges that the amount stated on this receipt has been entered as a payment received against the vehicle sale account identified above. This receipt relates only to the specific payment record shown and does not replace the sale agreement or confirm settlement of any other amount.",
       documentTitle,
     );
-    signatureBlocks(doc, documentTitle, ["CUSTOMER / PAYER", "RECEIVED BY / AUTHORISED REPRESENTATIVE"]);
+    if (!isInstallmentReceipt) {
+      signatureBlocks(doc, documentTitle, ["CUSTOMER / PAYER", "RECEIVED BY / AUTHORISED REPRESENTATIVE"]);
+    }
     drawDocumentNotice(doc,
       "Retain this receipt with the sale agreement and the customer's transaction evidence. For bank transfer or Mobile Money payments, verify the transaction reference against the relevant provider statement. This receipt is generated from the saved payment ledger.",
       documentTitle,
