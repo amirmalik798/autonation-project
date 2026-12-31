@@ -128,7 +128,10 @@ export default function AdminSalesPage() {
   const isMobileDetailViewport = useMobileDetailDialog(
     mobileDetailOpen,
     detailPanelRef,
-    () => setMobileDetailOpen(false),
+    () => {
+      setMobileDetailOpen(false);
+      setSelected(null);
+    },
   );
 
   async function loadSales(
