@@ -618,7 +618,9 @@ export default function AdminCompaniesPage() {
                 <span>▣</span>
                 <h3>{companies.length === 0 ? "No companies added yet." : "No matching companies."}</h3>
                 <p>{companies.length === 0 ? "Create a company profile before recording a sale. Its details and logo will appear on generated agreements and payment receipts." : "Try another search term or change the status filter."}</p>
-                {companies.length === 0 && <button type="button" className="admin-button admin-button-primary" onClick={openCreate}>＋ Add your first company</button>}
+                {companies.length === 0
+                  ? <button type="button" className="admin-button admin-button-primary" onClick={openCreate}>＋ Add your first company</button>
+                  : <button type="button" className="admin-button admin-button-quiet" onClick={() => { setSearch(""); setStatusFilter("all"); }}>Clear search and filters</button>}
               </div>
             ) : (
               <div className="admin-company-list">
