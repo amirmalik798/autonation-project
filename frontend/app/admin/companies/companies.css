@@ -608,3 +608,106 @@
     animation: none;
   }
 }
+
+/* Company summary cards intentionally mirror the Vehicle Inventory metric cards. */
+.companies-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+  margin-bottom: 22px;
+}
+.companies-stats .admin-stat-card {
+  min-width: 0;
+  min-height: 122px;
+  display: block;
+  padding: 17px 18px 15px;
+  border: 1px solid var(--an-admin-line);
+  border-radius: 11px;
+  background: linear-gradient(145deg, rgba(19,31,48,.96), rgba(13,22,35,.95));
+  box-shadow: 0 14px 35px rgba(0,0,0,.09);
+}
+.companies-stats .admin-stat-total {
+  border-color: rgba(255,102,112,.27);
+  background: linear-gradient(145deg, rgba(73,26,37,.55), rgba(16,26,41,.96) 70%);
+}
+.companies-stats .admin-stat-top {
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #c3cfdd;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: .1em;
+}
+.companies-stats .admin-stat-top > span {
+  min-width: 0;
+}
+.companies-stats .admin-stat-top > i {
+  width: 27px;
+  height: 27px;
+  flex: 0 0 27px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--an-admin-line);
+  border-radius: 50%;
+  color: #ff7a83;
+  font-size: 12px;
+  font-style: normal;
+  line-height: 1;
+}
+.companies-stats .admin-stat-active .admin-stat-top > i {
+  border-color: rgba(112,214,155,.25);
+  color: #7be0a5;
+}
+.companies-stats .admin-stat-inactive .admin-stat-top > i {
+  border-color: rgba(255,196,107,.25);
+  color: #f2b46d;
+}
+.companies-stats .admin-stat-card > strong {
+  display: block;
+  margin-top: 8px;
+  color: #fff;
+  font-family: "Manrope", Arial, sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -.05em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 1100px) {
+  .companies-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 650px) {
+  .companies-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .companies-stats .admin-stat-card {
+    min-height: 105px;
+    padding: 13px;
+  }
+  .companies-stats .admin-stat-top {
+    font-size: 10px;
+    letter-spacing: .07em;
+  }
+  .companies-stats .admin-stat-top > i {
+    width: 23px;
+    height: 23px;
+    flex-basis: 23px;
+  }
+  .companies-stats .admin-stat-card > strong {
+    margin-top: 7px;
+    font-size: 26px;
+  }
+}
+@media (max-width: 360px) {
+  .companies-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
