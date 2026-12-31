@@ -110,6 +110,7 @@ export function InventoryBrowser({ initialVehicles, initialCount, initialFacets 
   const [page, setPage] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [retryVersion, setRetryVersion] = useState(0);
   const firstRender = useRef(true);
 
   const makes = facets.makes;
@@ -134,10 +135,9 @@ export function InventoryBrowser({ initialVehicles, initialCount, initialFacets 
     }
 
     const controller = new AbortController();
+    setIsLoading(true);
+    setError("");
     const timer = window.setTimeout(async () => {
-      setIsLoading(true);
-      setError("");
-
       const params = new URLSearchParams({
         featured: "false",
         page: String(page),
@@ -159,7 +159,9 @@ export function InventoryBrowser({ initialVehicles, initialCount, initialFacets 
           signal: controller.signal,
           cache: "no-store",
         });
+        if (controller.signal.aborted) return;
         const payload = (await response.json()) as InventoryResponse;
+        if (controller.signal.aborted) return;
 
         if (!response.ok) {
           throw new Error(payload.message || "We could not load the vehicle collection.");
@@ -183,7 +185,7 @@ export function InventoryBrowser({ initialVehicles, initialCount, initialFacets 
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [search, bodyType, make, transmission, fuelType, yearFrom, sort, page]);
+  }, [search, bodyType, make, transmission, fuelType, yearFrom, sort, page, retryVersion]);
 
   function clearFilters() {
     setSearch("");
@@ -327,11 +329,37 @@ export function InventoryBrowser({ initialVehicles, initialCount, initialFacets 
           {activeFilterCount > 0 && <button type="button" onClick={clearFilters}>Clear filters <span aria-hidden="true">×</span></button>}
         </div>
 
-        {error && <div className="inventory-error" role="status">{error} Your current results are still available.</div>}
+        {error && vehicles.length > 0 && (
+          <div className="inventory-error" role="alert">
+            {error} Your previously loaded results are still available.
+          </div>
+        )}
 
-        {vehicles.length > 0 ? (
+        {isLoading && vehicles.length === 0 ? (
+          <div id="vehicle-results" className="inventory-grid inventory-grid-skeleton" aria-label="Loading vehicle results" aria-busy="true">
+            {Array.from({ length: 6 }, (_, index) => (
+              <article className="inventory-card inventory-card-skeleton" key={index} aria-hidden="true">
+                <span className="inventory-skeleton-image" />
+                <span className="inventory-skeleton-body">
+                  <i className="inventory-skeleton-line is-short" />
+                  <i className="inventory-skeleton-line is-title" />
+                  <i className="inventory-skeleton-line" />
+                </span>
+              </article>
+            ))}
+          </div>
+        ) : vehicles.length > 0 ? (
           <div id="vehicle-results" className={"inventory-grid" + (isLoading ? " is-refreshing" : "")} aria-busy={isLoading}>
             {vehicles.map((vehicle, index) => <VehicleInventoryCard key={vehicle.id} vehicle={vehicle} index={index} />)}
+          </div>
+        ) : error ? (
+          <div id="vehicle-results" className="inventory-empty inventory-load-error" role="alert">
+            <span aria-hidden="true">!</span>
+            <h3>We couldn&apos;t load these vehicles.</h3>
+            <p>{error}</p>
+            <button type="button" className="button button-primary" onClick={() => setRetryVersion((value) => value + 1)}>
+              Try again
+            </button>
           </div>
         ) : (
           <div id="vehicle-results" className="inventory-empty" aria-live="polite">
