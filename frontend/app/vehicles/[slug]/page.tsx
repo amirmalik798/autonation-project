@@ -101,7 +101,7 @@ export default async function VehicleDetailsPage({ params }: PageProps) {
   return (
     <>
       <SiteHeader />
-      <main className="vehicle-details-page">
+      <main id="main-content" className="vehicle-details-page" tabIndex={-1}>
       <div className="container vehicle-detail-breadcrumbs">
         <Link href="/">Home</Link>
         <span aria-hidden="true">/</span>
@@ -110,7 +110,7 @@ export default async function VehicleDetailsPage({ params }: PageProps) {
         <span aria-current="page">{vehicle.make} {vehicle.model}</span>
       </div>
 
-      <section id="main-content" tabIndex={-1} className="vehicle-detail-main">
+      <section className="vehicle-detail-main">
         <div className="container vehicle-detail-layout">
           <div className="vehicle-detail-visual-column">
             <VehicleGallery
