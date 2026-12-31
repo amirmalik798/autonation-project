@@ -19,17 +19,18 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
   const detailHref = "/vehicles/" + vehicle.slug;
   const name = vehicle.model_year + " " + vehicle.make + " " + vehicle.model;
   const mileage = formatMileage(vehicle.mileage_km);
+  const imageSrc = vehicleMediaUrl(vehicle.image_url);
 
   return (
     <article className="vehicle-card">
       <a className="vehicle-image-wrap" href={detailHref} aria-label={`View ${name} details`}>
         <Image
-          src={vehicleMediaUrl(vehicle.image_url)}
+          src={imageSrc}
           alt={name}
           fill
           sizes="(max-width: 680px) 100vw, (max-width: 1000px) 50vw, 33vw"
           className="vehicle-image"
-          unoptimized
+          unoptimized={!imageSrc.startsWith("/")}
         />
         <span className="vehicle-tag">{vehicle.is_demo ? "Sample listing" : "Featured vehicle"}</span>
         <span className="vehicle-image-arrow" aria-hidden="true">↗</span>
