@@ -156,12 +156,18 @@ function AdminConfirmDialog({
     };
   }, [requiresPassword]);
 
-  function handleDialogKeyDown(event: KeyboardEvent<HTMLElement>) {
-    if (event.key === "Escape") {
+  useEffect(() => {
+    const handleGlobalKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== "Escape") return;
       event.preventDefault();
+      event.stopPropagation();
       if (!busy) onCancel();
-      return;
-    }
+    };
+    window.addEventListener("keydown", handleGlobalKeyDown);
+    return () => window.removeEventListener("keydown", handleGlobalKeyDown);
+  }, [busy, onCancel]);
+
+  function handleDialogKeyDown(event: KeyboardEvent<HTMLElement>) {
     if (event.key !== "Tab") return;
     const focusable = dialogRef.current?.querySelectorAll<HTMLElement>("button:not([disabled]), input:not([disabled])");
     if (!focusable?.length) return;
@@ -247,6 +253,7 @@ function VehicleEditor({
   const [isDirty, setIsDirty] = useState(false);
   const [discardDialogOpen, setDiscardDialogOpen] = useState(false);
   const modalRef = useRef<HTMLElement>(null);
+  const requestCloseRef = useRef<() => void>(() => undefined);
   const photoInputRef = useRef<HTMLInputElement>(null);
   const photoPreviewUrlsRef = useRef<Set<string>>(new Set());
   const photoIdRef = useRef(0);
@@ -381,12 +388,22 @@ function VehicleEditor({
     onClose();
   }
 
-  function handleModalKeyDown(event: KeyboardEvent<HTMLElement>) {
-    if (event.key === "Escape" && !saving) {
+  requestCloseRef.current = requestClose;
+
+  useEffect(() => {
+    // The discard confirmation owns Escape while it is open.
+    if (discardDialogOpen) return;
+    const handleGlobalKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== "Escape") return;
       event.preventDefault();
-      requestClose();
-      return;
-    }
+      event.stopPropagation();
+      requestCloseRef.current();
+    };
+    window.addEventListener("keydown", handleGlobalKeyDown);
+    return () => window.removeEventListener("keydown", handleGlobalKeyDown);
+  }, [discardDialogOpen]);
+
+  function handleModalKeyDown(event: KeyboardEvent<HTMLElement>) {
     if (event.key !== "Tab") return;
     const focusable = Array.from(
       modalRef.current?.querySelectorAll<HTMLElement>(
