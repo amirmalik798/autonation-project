@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import "./admin-navigation.css";
 import "./admin-experience.css";
 
-type AdminSection = "inventory" | "inquiries" | "sales" | "installments";
+type AdminSection = "inventory" | "inquiries" | "sales" | "installments" | "companies";
 
 type AdminNavigationProps = {
   active: AdminSection;
@@ -18,6 +18,7 @@ const items: Array<{ id: AdminSection; href: string; label: string; icon: string
   { id: "inquiries", href: "/admin/inquiries", label: "Customer enquiries", icon: "✉" },
   { id: "sales", href: "/admin/sales", label: "Sales records", icon: "▤" },
   { id: "installments", href: "/admin/installments", label: "Installment tracking", icon: "◷" },
+  { id: "companies", href: "/admin/companies", label: "Companies", icon: "▣" },
 ];
 
 function initials(value: string) {
