@@ -6,7 +6,7 @@ import { SiteHeader } from "../../components/site-header";
 import { SiteFooter } from "../../components/site-footer";
 import { VehicleGallery } from "./vehicle-gallery";
 import { getInventoryVehicles, getVehicleBySlug, type Vehicle } from "../../lib/data";
-import { vehicleMediaUrl } from "../../lib/media";
+import { shouldUnoptimizeVehicleImage, vehicleMediaUrl } from "../../lib/media";
 import "./vehicle-detail.css";
 import "../../public-experience.css";
 
@@ -69,7 +69,7 @@ function RelatedVehicle({ vehicle }: { vehicle: Vehicle }) {
   return (
     <Link className="vehicle-related-card" href={"/vehicles/" + vehicle.slug}>
       <span className="vehicle-related-image">
-        <Image src={imageSrc} alt={vehicle.model_year + " " + vehicle.make + " " + vehicle.model} fill sizes="(max-width: 720px) 80vw, 30vw" unoptimized={!imageSrc.startsWith("/")} />
+        <Image src={imageSrc} alt={vehicle.model_year + " " + vehicle.make + " " + vehicle.model} fill sizes="(max-width: 720px) 80vw, 30vw" unoptimized={shouldUnoptimizeVehicleImage(imageSrc)} />
       </span>
       <span className="vehicle-related-info">
         <span>{vehicle.model_year} · {vehicle.body_type || "Vehicle"}</span>
