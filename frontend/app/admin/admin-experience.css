@@ -828,3 +828,35 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* Responsive inventory filter toolbar: give search its own full-width row. */
+@media (max-width: 900px) {
+  .admin-list-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .admin-list-search {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+  }
+  .admin-list-search input {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+  }
+  .admin-list-toolbar > select {
+    width: 100%;
+    min-width: 0;
+  }
+}
+@media (max-width: 520px) {
+  .admin-list-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-list-search,
+  .admin-list-toolbar > select {
+    grid-column: 1;
+  }
+}
