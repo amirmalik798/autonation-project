@@ -397,16 +397,6 @@
   line-height: 1.45;
 }
 
-.company-logo-upload-copy em {
-  margin-top: 5px;
-  padding: 7px 10px;
-  border: 1px solid rgba(207,218,232,.2);
-  color: #ffffff;
-  font-size: 10px;
-  font-style: normal;
-  font-weight: 750;
-}
-
 .company-logo-upload input {
   position: absolute;
   width: 1px;
@@ -911,5 +901,26 @@
   .company-confirm-backdrop {
     animation: none;
     transition: none;
+  }
+}
+
+.company-logo-upload {
+  cursor: default;
+}
+.company-logo-choose {
+  min-height: 42px;
+}
+.admin-company-actions button {
+  min-height: 40px;
+}
+@media (max-width: 650px) {
+  .companies-stats .admin-stat-card:last-child {
+    grid-column: 1 / -1;
+  }
+  .admin-company-actions button {
+    min-height: 44px;
+  }
+  .company-logo-choose {
+    min-height: 44px;
   }
 }
