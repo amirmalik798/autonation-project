@@ -46,7 +46,9 @@ export function AdminNavigation({ active, adminEmail, onSignOut, disabled = fals
     if (!isOpen || !isMobile) return;
     const returnFocus = menuToggleRef.current;
     const previousOverflow = document.body.style.overflow;
+    const previousRootOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
     sidebarRef.current?.querySelector<HTMLAnchorElement>('.admin-navigation-link[aria-current="page"]')?.focus();
 
     const handleKeyDown = (event: globalThis.KeyboardEvent) => {
@@ -72,6 +74,7 @@ export function AdminNavigation({ active, adminEmail, onSignOut, disabled = fals
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
+      document.documentElement.style.overflow = previousRootOverflow;
       window.removeEventListener("keydown", handleKeyDown);
       if (returnFocus?.isConnected) returnFocus.focus();
     };
