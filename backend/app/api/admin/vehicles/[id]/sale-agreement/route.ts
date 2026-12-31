@@ -27,7 +27,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
 
   try {
     const result = await getPool().query(
-      "SELECT c.name AS company_name, c.address AS company_address, c.contact_number AS company_contact_number, c.email AS company_email, c.logo_url AS company_logo_url, " +
+      "SELECT COALESCE(c.name, 'AutoNation Rwanda') AS company_name, COALESCE(c.address, 'Not configured') AS company_address, COALESCE(c.contact_number, 'Not configured') AS company_contact_number, COALESCE(c.email, 'Not configured') AS company_email, c.logo_url AS company_logo_url, " +
       "s.vehicle_id::text AS vehicle_id, s.buyer_name, s.buyer_phone, s.buyer_email, " +
       "s.sale_price_amount::text AS sale_price_amount, s.sale_price_words, s.sale_price_currency, " +
       "s.sale_date::text AS sale_date, s.payment_mode, s.down_payment_amount::text AS down_payment_amount, " +
