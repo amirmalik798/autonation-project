@@ -3281,3 +3281,31 @@
     transition: none;
   }
 }
+
+
+/* Sale agreement guidance readability */
+.admin-agreement-field > span {
+  display: block;
+  color: #e5edf6;
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 800;
+}
+.admin-agreement-field > span small {
+  display: inline;
+  color: #bfcbd9;
+  font-size: 13px;
+  line-height: 1.6;
+  font-weight: 550;
+}
+.admin-sale-privacy-note {
+  max-width: 70ch;
+  margin-top: 12px;
+  color: #c1cedc;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.admin-agreement-current {
+  font-size: 13px;
+  line-height: 1.6;
+}
