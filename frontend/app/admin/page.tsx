@@ -281,7 +281,7 @@ function VehicleEditor({
         if (active) {
           const available = (result.companies || []).filter(company => company.is_active);
           setCompanies(available);
-          if (!saleCompanyId && available.length === 1) setSaleCompanyId(available[0].id);
+          if (available.length === 1) setSaleCompanyId(current => current || available[0].id);
         }
       })
       .catch(() => { if (active) setError("Could not load companies. Add or activate a company before recording a sale."); });
