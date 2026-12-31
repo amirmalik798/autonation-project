@@ -946,12 +946,24 @@ export default function AdminPage() {
             <button type="button" className="admin-button admin-button-primary" onClick={() => { setEditingVehicle(null); setEditorOpen(true); }}>＋ Add vehicle</button>
           </div>
 
-          <div className="admin-stats-grid">
-            <div className="admin-stat-card"><span className="admin-stat-icon">▦</span><div><small>TOTAL LISTINGS</small><strong>{stats.total}</strong></div></div>
-            <div className="admin-stat-card"><span className="admin-stat-icon is-green">●</span><div><small>AVAILABLE</small><strong>{stats.available}</strong></div></div>
-            <div className="admin-stat-card"><span className="admin-stat-icon is-amber">◷</span><div><small>RESERVED</small><strong>{stats.reserved}</strong></div></div>
-            <div className="admin-stat-card"><span className="admin-stat-icon is-blue">✓</span><div><small>SOLD</small><strong>{stats.sold}</strong></div></div>
-          </div>
+          <section className="admin-stats-grid admin-inventory-stats" aria-label="Vehicle inventory overview">
+            <article className="admin-stat-card admin-stat-total">
+              <div className="admin-stat-top"><span>TOTAL LISTINGS</span><i aria-hidden="true">▦</i></div>
+              <strong>{stats.total.toLocaleString("en-RW")}</strong>
+            </article>
+            <article className="admin-stat-card admin-stat-available">
+              <div className="admin-stat-top"><span>AVAILABLE</span><i aria-hidden="true">●</i></div>
+              <strong>{stats.available.toLocaleString("en-RW")}</strong>
+            </article>
+            <article className="admin-stat-card admin-stat-reserved">
+              <div className="admin-stat-top"><span>RESERVED</span><i aria-hidden="true">◷</i></div>
+              <strong>{stats.reserved.toLocaleString("en-RW")}</strong>
+            </article>
+            <article className="admin-stat-card admin-stat-sold">
+              <div className="admin-stat-top"><span>SOLD</span><i aria-hidden="true">✓</i></div>
+              <strong>{stats.sold.toLocaleString("en-RW")}</strong>
+            </article>
+          </section>
 
           <section className="admin-inventory-panel">
             <div className="admin-panel-heading">
