@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import type { PoolClient } from "pg";
 import { getPool } from "../../../lib/db";
 import { isTrustedAdminOrigin, readAdminSession, verifyAdminCredentials } from "../../../lib/admin-auth";
 import { jsonResponse, optionsResponse } from "../../../lib/http";
@@ -110,10 +111,11 @@ export async function PUT(request: NextRequest) {
   if (!session) return jsonResponse(request, { message: "Admin authentication required." }, 401);
 
   let newLogo: { imageUrl: string } | null = null;
-  const client = await getPool().connect();
+  let client: PoolClient | null = null;
   let transactionOpen = false;
 
   try {
+    client = await getPool().connect();
     const form = await request.formData();
     const id = clean(form.get("id"), 36);
     const name = clean(form.get("name"), 160);
@@ -173,14 +175,14 @@ export async function PUT(request: NextRequest) {
     transactionOpen = false;
     return jsonResponse(request, { company: result.rows[0], message: active ? "Company updated." : "Company deactivated." });
   } catch (error) {
-    if (transactionOpen) await client.query("ROLLBACK").catch(() => undefined);
+    if (transactionOpen && client) await client.query("ROLLBACK").catch(() => undefined);
     if (newLogo) await deleteVehicleImage(newLogo.imageUrl);
     const db = error as { code?: string };
     if (db.code === "23505") return jsonResponse(request, { message: "A company with this name already exists." }, 409);
     const message = error instanceof Error ? error.message : "Unable to update company.";
     return jsonResponse(request, { message }, 400);
   } finally {
-    client.release();
+    client?.release();
   }
 }
 
