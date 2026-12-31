@@ -22,6 +22,11 @@ export type AgreementScheduleItem = {
 };
 
 export type SaleAgreementPdfData = {
+  company_name: string;
+  company_address: string;
+  company_contact_number: string;
+  company_email: string;
+  company_logo: Buffer | null;
   vehicle_id: string;
   buyer_name: string;
   buyer_phone: string;
@@ -65,6 +70,11 @@ export type ReceiptAllocation = {
 };
 
 export type PaymentReceiptPdfData = {
+  company_name: string;
+  company_address: string;
+  company_contact_number: string;
+  company_email: string;
+  company_logo: Buffer | null;
   payment_id: string;
   payment_type: "down_payment" | "installment";
   amount: string;
@@ -233,18 +243,22 @@ function drawFooters(doc: PdfDoc) {
   }
 }
 
-function drawMainHeader(doc: PdfDoc, title: string, subtitle: string, reference: string) {
+function drawMainHeader(doc: PdfDoc, title: string, subtitle: string, reference: string, company?: { name: string; address: string; logo: Buffer | null }) {
   const width = doc.page.width;
   doc.save();
   doc.rect(0, 0, width, 138).fill(COLORS.navy);
   doc.rect(0, 134, width, 4).fill(COLORS.gold);
-  doc.roundedRect(44, 25, 46, 46, 8).fill(COLORS.gold);
-  doc.font("Helvetica-Bold").fontSize(18).fillColor(COLORS.navy)
-    .text("AN", 44, 40, { width: 46, align: "center", lineBreak: false });
+  doc.roundedRect(44, 25, 46, 46, 8).fill("#FFFFFF");
+  if (company?.logo) {
+    try { doc.image(company.logo, 48, 29, { fit: [38, 38], align: "center", valign: "center" }); }
+    catch { doc.font("Helvetica-Bold").fontSize(18).fillColor(COLORS.navy).text(safeText(company.name).slice(0, 2).toUpperCase(), 44, 40, { width: 46, align: "center", lineBreak: false }); }
+  } else {
+    doc.font("Helvetica-Bold").fontSize(18).fillColor(COLORS.navy).text(safeText(company?.name || "AN").slice(0, 2).toUpperCase(), 44, 40, { width: 46, align: "center", lineBreak: false });
+  }
   doc.font("Helvetica-Bold").fontSize(9.2).fillColor(COLORS.white)
-    .text("AUTONATION RWANDA", 102, 27, { characterSpacing: 1.45, lineBreak: false });
-  doc.font("Helvetica").fontSize(7.8).fillColor("#C4D0DB")
-    .text("VEHICLE SALES  |  KIGALI, RWANDA", 102, 43, { lineBreak: false });
+    .text(safeText(company?.name || "AutoNation Rwanda").toUpperCase(), 102, 27, { width: 300, characterSpacing: 1.1, lineBreak: false });
+  doc.font("Helvetica").fontSize(7.4).fillColor("#C4D0DB")
+    .text(safeText(company?.address || "VEHICLE SALES  |  KIGALI, RWANDA"), 102, 43, { width: 300, lineBreak: false });
   doc.roundedRect(width - 158, 25, 114, 47, 6)
     .lineWidth(0.75).strokeColor("#718195").stroke();
   doc.font("Helvetica-Bold").fontSize(6.3).fillColor("#C4D0DB")
@@ -450,9 +464,9 @@ function drawDocumentNotice(doc: PdfDoc, text: string, documentTitle: string) {
 export async function generateSaleAgreementPdf(data: SaleAgreementPdfData, reference: string) {
   return collectPdf((doc) => {
     const documentTitle = "MOTOR VEHICLE SALE AGREEMENT";
-    const seller = sellerProfile();
+    const seller = { name: data.company_name, address: data.company_address, phone: data.company_contact_number, email: data.company_email, registration: "", taxId: "" };
     const vehicle = [data.model_year, data.make, data.model, data.trim].filter(Boolean).join(" ");
-    drawMainHeader(doc, documentTitle, "Prepared from the saved sale record and vehicle details", reference);
+    drawMainHeader(doc, documentTitle, "Prepared from the saved sale record and vehicle details", reference, { name: seller.name, address: seller.address, logo: data.company_logo });
 
     paragraph(doc,
       "This Motor Vehicle Sale Agreement records the terms agreed between the seller and buyer identified below for the purchase and sale of the motor vehicle described in this document.",
@@ -596,7 +610,8 @@ export async function generatePaymentReceiptPdf(data: PaymentReceiptPdfData) {
       });
     doc.y = amountCardY + amountCardHeight + 13;
 
-    const seller = sellerProfile();
+    const seller = { name: data.company_name, address: data.company_address, phone: data.company_contact_number, email: data.company_email };
+    drawMainHeader(doc, documentTitle, "Acknowledgement of a payment recorded against a vehicle sale", data.receipt_number, { name: seller.name, address: seller.address, logo: data.company_logo });
     sectionHeading(doc, "01  Receipt details", documentTitle);
     keyValueGrid(doc, [
       { label: "Receipt number", value: data.receipt_number },
