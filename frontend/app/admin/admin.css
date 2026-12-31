@@ -3309,3 +3309,30 @@
   font-size: 13px;
   line-height: 1.6;
 }
+
+
+/* Responsive vehicle editor header and overlay stacking fix */
+.admin-modal-backdrop {
+  z-index: 90;
+}
+.admin-editor-header {
+  gap: 16px;
+  padding: 18px 28px;
+}
+.admin-editor-header > div:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.admin-editor-header h2 {
+  margin: 0;
+  line-height: 1.2;
+}
+@media (max-width: 640px) {
+  .admin-editor-header {
+    gap: 12px;
+    padding: 15px 16px;
+  }
+  .admin-editor-header h2 {
+    font-size: 22px;
+  }
+}
