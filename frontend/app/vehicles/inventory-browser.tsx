@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { Vehicle, VehicleFacets } from "../lib/data";
 import { RecordPagination } from "../components/record-pagination";
-import { vehicleMediaUrl } from "../lib/media";
+import { shouldUnoptimizeVehicleImage, vehicleMediaUrl } from "../lib/media";
 
 type InventoryResponse = {
   vehicles?: Vehicle[];
@@ -55,7 +55,7 @@ function VehicleInventoryCard({ vehicle, index }: { vehicle: Vehicle; index: num
           fill
           priority={index < 3}
           sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 31vw"
-          unoptimized={!imageSrc.startsWith("/")}
+          unoptimized={shouldUnoptimizeVehicleImage(imageSrc)}
         />
         <span className={"inventory-badge" + (vehicle.is_demo ? " inventory-badge-demo" : "")}>
           {vehicle.is_demo ? "Sample preview" : "Available"}
