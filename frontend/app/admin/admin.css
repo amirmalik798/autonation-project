@@ -3329,15 +3329,150 @@
 }
 
 
-/* Align sale agreement price and currency controls */
-.admin-sale-price-field {
-  align-self: start;
+
+
+/* Structured seller, buyer and agreed-price layout in the Sold vehicle form. */
+.admin-sale-panel {
+  display: grid;
+  gap: 17px;
 }
-.admin-sale-price-field .admin-sale-price-hint {
-  display: block;
-  margin: -1px 0 0;
+.admin-sale-panel-heading {
+  margin-bottom: 0;
+}
+.admin-sale-details-block {
+  min-width: 0;
+  display: grid;
+  gap: 15px;
+  padding: 17px 18px;
+  border: 1px solid rgba(173,194,219,.16);
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(17,31,49,.78), rgba(7,16,28,.72));
+}
+.admin-sale-details-heading {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.admin-sale-details-heading > span {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,126,134,.3);
+  border-radius: 9px;
+  background: linear-gradient(145deg, rgba(213,53,64,.18), rgba(213,53,64,.045));
+  color: #ff929a;
+  font-size: 11px;
+  font-weight: 900;
+}
+.admin-sale-details-heading > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.admin-sale-details-heading strong {
+  color: #f7f9fc;
+  font-family: "Manrope", sans-serif;
+  font-size: 14px;
+  font-weight: 850;
+  line-height: 1.4;
+}
+.admin-sale-details-heading small {
   color: #b9c7d7;
-  font-size: 12px;
-  font-weight: 550;
+  font-size: 11px;
   line-height: 1.5;
+}
+.admin-sale-details-grid {
+  min-width: 0;
+  column-gap: 18px;
+  row-gap: 16px;
+}
+.admin-sale-details-grid > label {
+  min-width: 0;
+}
+.admin-sale-details-grid .admin-sale-words-field {
+  grid-column: 1 / -1;
+  margin-top: 0;
+  padding: 13px 14px;
+  border: 1px solid rgba(173,194,219,.15);
+  border-radius: 10px;
+  background: rgba(3,10,19,.48);
+}
+.admin-sale-words-field input {
+  width: 100%;
+  font-weight: 650;
+  letter-spacing: .01em;
+}
+.admin-sale-words-field input[readonly] {
+  color: #e4edf7;
+  -webkit-text-fill-color: #e4edf7;
+  background: rgba(12,25,41,.78);
+}
+.admin-sale-panel > .admin-sale-financing {
+  margin-top: 0;
+}
+.admin-sale-document-block {
+  min-width: 0;
+  display: grid;
+  gap: 11px;
+  margin-top: 0;
+  padding: 17px 18px;
+  border: 1px solid rgba(173,194,219,.16);
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(17,31,49,.68), rgba(7,16,28,.65));
+}
+.admin-sale-document-block .admin-sale-details-heading {
+  margin-bottom: 1px;
+}
+.admin-sale-document-block .admin-sale-privacy-note {
+  margin: 0;
+}
+.admin-sale-document-block .admin-agreement-current {
+  justify-self: start;
+  padding: 10px 12px;
+  border: 1px solid rgba(255,126,134,.28);
+  border-radius: 8px;
+  background: rgba(213,53,64,.08);
+}
+.admin-sale-document-block .admin-agreement-current:hover {
+  border-color: rgba(255,126,134,.6);
+  background: rgba(213,53,64,.15);
+  text-decoration: none;
+}
+@media (max-width: 640px) {
+  .admin-sale-panel {
+    gap: 13px;
+  }
+  .admin-sale-details-block,
+  .admin-sale-document-block {
+    gap: 13px;
+    padding: 14px 12px;
+  }
+  .admin-sale-details-heading {
+    align-items: flex-start;
+  }
+  .admin-sale-details-heading > span {
+    width: 31px;
+    height: 31px;
+    flex-basis: 31px;
+  }
+  .admin-sale-details-heading strong {
+    font-size: 14px;
+  }
+  .admin-sale-details-heading small {
+    font-size: 12px;
+  }
+  .admin-sale-details-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-sale-details-grid .admin-sale-words-field {
+    grid-column: 1;
+  }
+  .admin-sale-document-block .admin-agreement-current {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
 }
