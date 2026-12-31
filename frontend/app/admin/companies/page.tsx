@@ -57,9 +57,10 @@ export default function AdminCompaniesPage() {
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [formDirty, setFormDirty] = useState(false);
   const [discardConfirmOpen, setDiscardConfirmOpen] = useState(false);
-  const [pendingDeleteCompany, setPendingDeleteCompany] = useState<Company | null>(null);
-  const [deleteBusy, setDeleteBusy] = useState(false);
-  const [deleteError, setDeleteError] = useState("");
+  const [pendingCompanyAction, setPendingCompanyAction] = useState<{ company: Company; action: "deactivate" | "delete" } | null>(null);
+  const [actionPassword, setActionPassword] = useState("");
+  const [actionBusy, setActionBusy] = useState(false);
+  const [actionError, setActionError] = useState("");
   const [failedLogoIds, setFailedLogoIds] = useState<Record<string, boolean>>({});
   const [logoPreviewFailed, setLogoPreviewFailed] = useState(false);
   const drawerRef = useRef<HTMLElement>(null);
@@ -72,12 +73,12 @@ export default function AdminCompaniesPage() {
   const busyRef = useRef(false);
   const formDirtyRef = useRef(false);
   const discardOpenRef = useRef(false);
-  const deleteBusyRef = useRef(false);
+  const actionBusyRef = useRef(false);
   const listRequestRef = useRef(0);
   busyRef.current = busy;
   formDirtyRef.current = formDirty;
   discardOpenRef.current = discardConfirmOpen;
-  deleteBusyRef.current = deleteBusy;
+  actionBusyRef.current = actionBusy;
 
   const load = useCallback(async () => {
     const requestId = ++listRequestRef.current;
@@ -296,7 +297,7 @@ export default function AdminCompaniesPage() {
   }, [drawerOpen, busy]);
 
   useEffect(() => {
-    if (!pendingDeleteCompany) return;
+    if (!pendingCompanyAction) return;
     const returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousBodyOverflow = document.body.style.overflow;
     const previousRootOverflow = document.documentElement.style.overflow;
@@ -307,12 +308,12 @@ export default function AdminCompaniesPage() {
     const handleKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        if (!deleteBusyRef.current) setPendingDeleteCompany(null);
+        if (!actionBusyRef.current) closeCompanyAction();
         return;
       }
       if (event.key !== "Tab") return;
       const focusable = Array.from(
-        deleteDialogRef.current?.querySelectorAll<HTMLElement>("button:not(:disabled)") || [],
+        deleteDialogRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)') || [],
       ).filter(element => element.getClientRects().length > 0);
       if (!focusable.length) {
         event.preventDefault();
@@ -337,11 +338,13 @@ export default function AdminCompaniesPage() {
       window.removeEventListener("keydown", handleKeyDown);
       if (returnFocus?.isConnected) returnFocus.focus();
     };
-  }, [pendingDeleteCompany]);
+  }, [pendingCompanyAction, closeCompanyAction]);
 
   useEffect(() => {
-    if (pendingDeleteCompany && deleteBusy) deleteDialogRef.current?.focus();
-  }, [pendingDeleteCompany, deleteBusy]);
+    if (pendingCompanyAction) {
+      deleteDialogRef.current?.querySelector<HTMLInputElement>('input[type="password"]')?.focus();
+    }
+  }, [pendingCompanyAction]);
 
   function chooseLogo(file: File | null) {
     if (!file) return;
@@ -434,7 +437,24 @@ export default function AdminCompaniesPage() {
     }
   }
 
+  function requestCompanyAction(company: Company, action: "deactivate" | "delete") {
+    setActionPassword("");
+    setActionError("");
+    setPendingCompanyAction({ company, action });
+  }
+
+  const closeCompanyAction = useCallback(() => {
+    if (actionBusyRef.current) return;
+    setPendingCompanyAction(null);
+    setActionPassword("");
+    setActionError("");
+  }, []);
+
   async function toggle(company: Company) {
+    if (company.is_active) {
+      requestCompanyAction(company, "deactivate");
+      return;
+    }
     if (updatingId) return;
     setUpdatingId(company.id);
     setPageError("");
@@ -479,34 +499,84 @@ export default function AdminCompaniesPage() {
     }
   }
 
-  async function deleteCompany() {
-    const company = pendingDeleteCompany;
-    if (!company || deleteBusy) return;
-    deleteBusyRef.current = true;
-    setDeleteBusy(true);
-    setDeleteError("");
-    try {
-      const response = await fetch(API_BASE + "/api/admin/companies?id=" + encodeURIComponent(company.id), {
-        method: "DELETE",
-        credentials: "include",
-      });
-      const result = await response.json() as Result;
-      if (!response.ok) throw new Error(result.message || "Unable to delete company.");
+  async function confirmCompanyAction() {
+    const pending = pendingCompanyAction;
+    if (!pending || actionBusyRef.current) return;
+    if (!actionPassword) {
+      setActionError("Enter your administrator password to continue.");
+      return;
+    }
 
-      setCompanies(current => current.filter(item => item.id !== company.id));
+    actionBusyRef.current = true;
+    setActionBusy(true);
+    setActionError("");
+
+    try {
+      let response: Response;
+      if (pending.action === "deactivate") {
+        const form = new FormData();
+        form.set("id", pending.company.id);
+        form.set("name", pending.company.name);
+        form.set("address", pending.company.address);
+        form.set("contact_number", pending.company.contact_number);
+        form.set("email", pending.company.email);
+        form.set("logo_url", pending.company.logo_url || "");
+        form.set("is_active", "false");
+        form.set("confirm_password", actionPassword);
+
+        response = await fetch(API_BASE + "/api/admin/companies", {
+          method: "PUT",
+          credentials: "include",
+          body: form,
+        });
+      } else {
+        response = await fetch(API_BASE + "/api/admin/companies?id=" + encodeURIComponent(pending.company.id), {
+          method: "DELETE",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password: actionPassword }),
+        });
+      }
+
+      const result = await response.json() as Result;
+      if (!response.ok) throw new Error(result.message || "The company action could not be completed.");
+
+      if (pending.action === "deactivate") {
+        if (result.company) {
+          const updatedCompany = result.company;
+          setCompanies(current => current.map(company => company.id === pending.company.id
+            ? {
+                ...updatedCompany,
+                created_at: updatedCompany.created_at || company.created_at,
+                updated_at: updatedCompany.updated_at || new Date().toISOString(),
+              }
+            : company));
+        }
+        setNotice(result.message || "Company deactivated.");
+      } else {
+        setCompanies(current => current.filter(company => company.id !== pending.company.id));
+        setNotice(result.message || "Company deleted.");
+      }
+
       setHasLoaded(true);
-      setPendingDeleteCompany(null);
-      setNotice(result.message || "Company deleted.");
+      setPendingCompanyAction(null);
+      setActionPassword("");
+      setActionError("");
+
       try {
         await load();
       } catch {
-        setPageError("Company deleted successfully, but the list could not refresh. Use Refresh to reload the latest records.");
+        setPageError(
+          pending.action === "deactivate"
+            ? "Company deactivated successfully, but the list could not refresh. Use Refresh to reload the latest records."
+            : "Company deleted successfully, but the list could not refresh. Use Refresh to reload the latest records.",
+        );
       }
     } catch (caught) {
-      setDeleteError(caught instanceof Error ? caught.message : "Unable to delete company.");
+      setActionError(caught instanceof Error ? caught.message : "The company action could not be completed.");
     } finally {
-      deleteBusyRef.current = false;
-      setDeleteBusy(false);
+      actionBusyRef.current = false;
+      setActionBusy(false);
     }
   }
 
@@ -649,11 +719,11 @@ export default function AdminCompaniesPage() {
                       <span className={"admin-status " + (company.is_active ? "status-available" : "status-hidden")}>{company.is_active ? "Active" : "Inactive"}</span>
                     </div>
                     <div className="admin-company-actions">
-                      <button type="button" onClick={() => openEdit(company)} disabled={Boolean(updatingId) || deleteBusy}>Edit company</button>
+                      <button type="button" onClick={() => openEdit(company)} disabled={Boolean(updatingId) || actionBusy}>Edit company</button>
                       <button
                         type="button"
                         onClick={() => void toggle(company)}
-                        disabled={Boolean(updatingId) || deleteBusy}
+                        disabled={Boolean(updatingId) || actionBusy}
                         className={company.is_active ? "is-danger" : ""}
                         title="Inactive companies cannot be selected for new sales. Existing sale documents remain unchanged."
                       >
@@ -662,8 +732,8 @@ export default function AdminCompaniesPage() {
                       <button
                         type="button"
                         className="is-delete"
-                        onClick={() => { setDeleteError(""); setPendingDeleteCompany(company); }}
-                        disabled={Boolean(updatingId) || deleteBusy}
+                        onClick={() => { requestCompanyAction(company, "delete"); }}
+                        disabled={Boolean(updatingId) || actionBusy}
                         title="Deletion is allowed only when no saved sales reference this company."
                       >
                         Delete
@@ -806,12 +876,12 @@ export default function AdminCompaniesPage() {
         </div>
       )}
 
-      {pendingDeleteCompany && (
+      {pendingCompanyAction && (
         <div
           className="company-confirm-backdrop"
           role="presentation"
           onMouseDown={event => {
-            if (event.target === event.currentTarget && !deleteBusyRef.current) setPendingDeleteCompany(null);
+            if (event.target === event.currentTarget) closeCompanyAction();
           }}
         >
           <section
@@ -820,22 +890,50 @@ export default function AdminCompaniesPage() {
             className="company-confirm-dialog"
             role="alertdialog"
             aria-modal="true"
-            aria-labelledby="company-delete-title"
-            aria-describedby="company-delete-description"
+            aria-labelledby="company-action-title"
+            aria-describedby="company-action-description"
           >
-            <span className="company-confirm-eyebrow">PERMANENT ACTION</span>
-            <h3 id="company-delete-title">Delete {pendingDeleteCompany.name}?</h3>
-            <p id="company-delete-description">This permanently removes the company profile and its logo. Companies linked to saved sales cannot be deleted; deactivate those companies instead.</p>
-            {deleteError && <div className="admin-form-error" role="alert">{deleteError}</div>}
+            <span className="company-confirm-eyebrow">
+              {pendingCompanyAction.action === "delete" ? "PERMANENT ACTION" : "ADMINISTRATOR CONFIRMATION"}
+            </span>
+            <h3 id="company-action-title">
+              {pendingCompanyAction.action === "delete"
+                ? `Delete ${pendingCompanyAction.company.name}?`
+                : `Deactivate ${pendingCompanyAction.company.name}?`}
+            </h3>
+            <p id="company-action-description">
+              {pendingCompanyAction.action === "delete"
+                ? "This permanently removes the company profile and its logo. Companies linked to saved sales cannot be deleted; deactivate those companies instead."
+                : "This company will no longer be available when recording new sales. Existing sales and issued documents will remain unchanged."}
+            </p>
+            <label className="company-confirm-password-field">
+              <span>Administrator password *</span>
+              <input
+                type="password"
+                value={actionPassword}
+                onChange={event => setActionPassword(event.target.value)}
+                autoComplete="current-password"
+                maxLength={512}
+                required
+                disabled={actionBusy}
+                placeholder="Enter your administrator password"
+                onKeyDown={event => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    void confirmCompanyAction();
+                  }
+                }}
+              />
+            </label>
+            {actionError && <div className="admin-form-error" role="alert">{actionError}</div>}
             <div className="company-confirm-actions">
-              <button ref={deleteCancelRef} type="button" className="admin-button admin-button-quiet" onClick={() => setPendingDeleteCompany(null)} disabled={deleteBusy}>Cancel</button>
-              <button type="button" className="admin-button company-danger-button" onClick={() => void deleteCompany()} disabled={deleteBusy}>
-                {deleteBusy ? "Deleting…" : "Delete company"}
+              <button ref={deleteCancelRef} type="button" className="admin-button admin-button-quiet" onClick={closeCompanyAction} disabled={actionBusy}>Cancel</button>
+              <button type="button" className="admin-button company-danger-button" onClick={() => void confirmCompanyAction()} disabled={actionBusy || !actionPassword}>
+                {actionBusy
+                  ? pendingCompanyAction.action === "delete" ? "Deleting…" : "Deactivating…"
+                  : pendingCompanyAction.action === "delete" ? "Confirm deletion" : "Confirm deactivation"}
               </button>
             </div>
           </section>
         </div>
       )}
-    </main>
-  );
-}
