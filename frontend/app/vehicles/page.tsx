@@ -18,8 +18,8 @@ export default async function VehiclesPage() {
   return (
     <>
       <SiteHeader />
-      <main className="vehicles-page">
-      <section id="main-content" tabIndex={-1} className="vehicles-hero">
+      <main id="main-content" className="vehicles-page" tabIndex={-1}>
+      <section className="vehicles-hero">
         <div className="vehicles-hero-shade" />
         <div className="container vehicles-hero-content">
           <nav className="vehicles-breadcrumbs" aria-label="Breadcrumb">
