@@ -122,7 +122,11 @@ export default function AdminInquiriesPage() {
   const isMobileDetailViewport = useMobileDetailDialog(
     mobileDetailOpen,
     detailPanelRef,
-    () => setMobileDetailOpen(false),
+    () => {
+      setMobileDetailOpen(false);
+      setSelected(null);
+      setActivities([]);
+    },
   );
 
   async function loadInquiries(
