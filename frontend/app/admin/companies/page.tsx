@@ -552,7 +552,7 @@ export default function AdminCompaniesPage() {
             </article>
           </section>
 
-          <section className="admin-inventory-panel companies-list-panel">
+          <section className="admin-inventory-panel companies-list-panel" aria-busy={loading}>
             <div className="admin-panel-heading">
               <div><h2>Registered companies <span>{companies.length.toLocaleString("en-RW")}</span></h2></div>
               <button type="button" className="admin-refresh-button" onClick={() => void refreshCompanies()} disabled={loading}>
@@ -676,7 +676,7 @@ export default function AdminCompaniesPage() {
               <button ref={closeButtonRef} className="admin-icon-button" type="button" onClick={requestCloseDrawer} disabled={busy} aria-label="Close company editor">×</button>
             </header>
 
-            <form className="company-drawer-form" onSubmit={save}>
+            <form className="company-drawer-form" onSubmit={save} aria-busy={busy}>
               <div className="company-drawer-body">
                 <div className="company-form-section-heading">
                   <span>01</span>
@@ -714,8 +714,8 @@ export default function AdminCompaniesPage() {
                       : <span aria-hidden="true">＋</span>}
                   </span>
                   <span className="company-logo-upload-copy">
-                    <strong>{logoPreview ? "Company logo selected" : "No company logo selected"}</strong>
-                    <small>{logo?.name || "JPG, PNG, WebP or AVIF · maximum 50 MB"}</small>
+                    <strong>{logoPreviewFailed ? "Logo preview unavailable" : logoPreview ? "Company logo selected" : "No company logo selected"}</strong>
+                    <small>{logo?.name || (logoPreviewFailed ? "Choose a replacement image or verify the stored logo." : "JPG, PNG, WebP or AVIF · maximum 50 MB")}</small>
                     <button type="button" className="company-logo-choose" onClick={() => logoInputRef.current?.click()}>
                       {logoPreview ? "Change logo" : "Choose image"}
                     </button>
