@@ -44,12 +44,16 @@ export function NetworkStatus() {
         headers: { Accept: "application/json" },
       });
 
+      // A newer probe may have replaced this one while the request was in flight.
+      if (activeProbe.current !== controller) return;
+
       if (!response.ok) {
         updateState("service-unavailable");
         return;
       }
 
       const payload = (await response.json().catch(() => ({}))) as HealthPayload;
+      if (activeProbe.current !== controller) return;
       if (payload.status !== "ok" || (payload.database && payload.database !== "connected")) {
         updateState("service-unavailable");
         return;
