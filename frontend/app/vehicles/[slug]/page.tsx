@@ -65,10 +65,11 @@ function DetailSpec({ label, value, icon }: { label: string; value: string; icon
 }
 
 function RelatedVehicle({ vehicle }: { vehicle: Vehicle }) {
+  const imageSrc = vehicleMediaUrl(vehicle.image_url);
   return (
     <Link className="vehicle-related-card" href={"/vehicles/" + vehicle.slug}>
       <span className="vehicle-related-image">
-        <Image src={vehicleMediaUrl(vehicle.image_url)} alt={vehicle.model_year + " " + vehicle.make + " " + vehicle.model} fill sizes="(max-width: 720px) 80vw, 30vw" unoptimized />
+        <Image src={imageSrc} alt={vehicle.model_year + " " + vehicle.make + " " + vehicle.model} fill sizes="(max-width: 720px) 80vw, 30vw" unoptimized={!imageSrc.startsWith("/")} />
       </span>
       <span className="vehicle-related-info">
         <span>{vehicle.model_year} · {vehicle.body_type || "Vehicle"}</span>
