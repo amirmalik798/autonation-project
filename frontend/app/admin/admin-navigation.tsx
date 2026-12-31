@@ -86,6 +86,10 @@ export function AdminNavigation({ active, adminEmail, onSignOut, disabled = fals
     };
   }, [isOpen, isMobile]);
 
+  useEffect(() => {
+    if (disabled && isOpen) setIsOpen(false);
+  }, [disabled, isOpen]);
+
   async function handleSignOut() {
     if (signingOut) return;
     setSigningOut(true);
