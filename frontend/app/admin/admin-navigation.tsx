@@ -58,8 +58,14 @@ export function AdminNavigation({ active, adminEmail, onSignOut, disabled = fals
         return;
       }
       if (event.key !== "Tab") return;
-      const focusable = sidebarRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])');
-      if (!focusable?.length) return;
+      const focusable = Array.from(
+        sidebarRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])') || [],
+      ).filter((element) =>
+        element.getClientRects().length > 0 &&
+        getComputedStyle(element).visibility !== "hidden" &&
+        !element.closest('[aria-hidden="true"]'),
+      );
+      if (!focusable.length) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
       if (event.shiftKey && document.activeElement === first) {
@@ -93,6 +99,7 @@ export function AdminNavigation({ active, adminEmail, onSignOut, disabled = fals
 
   return (
     <>
+      <a href="#main-content" className="skip-link">Skip to main content</a>
       <button
         ref={menuToggleRef}
         className={"admin-navigation-toggle" + (isOpen ? " is-open" : "")}
