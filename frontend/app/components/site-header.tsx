@@ -34,8 +34,21 @@ export function SiteHeader() {
     if (!isOpen) return;
     const returnFocus = menuToggleRef.current;
     const previousOverflow = document.body.style.overflow;
+    const previousRootOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
-    headerRef.current?.querySelector<HTMLElement>('#primary-navigation a[href]')?.focus();
+    document.documentElement.style.overflow = "hidden";
+
+    const getFocusable = () => Array.from(
+      headerRef.current?.querySelectorAll<HTMLElement>(
+        '#primary-navigation a[href], .menu-toggle:not([disabled])',
+      ) || [],
+    ).filter((element) =>
+      element.getClientRects().length > 0 &&
+      getComputedStyle(element).visibility !== "hidden" &&
+      !element.closest('[aria-hidden="true"]'),
+    );
+
+    getFocusable()[0]?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -44,8 +57,8 @@ export function SiteHeader() {
         return;
       }
       if (event.key !== "Tab") return;
-      const focusable = headerRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])');
-      if (!focusable?.length) return;
+      const focusable = getFocusable();
+      if (!focusable.length) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
       if (event.shiftKey && document.activeElement === first) {
@@ -60,6 +73,7 @@ export function SiteHeader() {
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
+      document.documentElement.style.overflow = previousRootOverflow;
       window.removeEventListener("keydown", handleKeyDown);
       if (returnFocus?.isConnected) returnFocus.focus();
     };
@@ -67,6 +81,7 @@ export function SiteHeader() {
 
   return (
     <>
+    <a href="#main-content" className="skip-link">Skip to main content</a>
     <header ref={headerRef} className="site-header">
       <div className="container nav-row">
         <BrandMark />
