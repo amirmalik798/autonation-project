@@ -711,3 +711,205 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* Interaction and accessibility fixes from the Companies workspace audit. */
+.company-drawer {
+  position: relative;
+  border-radius: 15px 0 0 15px;
+  scrollbar-gutter: stable;
+}
+
+.company-form-grid input,
+.company-form-grid textarea {
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.company-logo-upload {
+  position: relative;
+  border-radius: 9px;
+}
+
+.company-logo-upload:focus-within {
+  outline: 3px solid rgba(255,144,151,.95);
+  outline-offset: 3px;
+  border-color: #ff929a;
+}
+
+.company-logo-choose {
+  min-height: 36px;
+  margin-top: 5px;
+  padding: 0 12px;
+  border: 1px solid rgba(207,218,232,.24);
+  border-radius: 7px;
+  background: rgba(255,255,255,.035);
+  color: #ffffff;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease;
+}
+
+.company-logo-choose:hover {
+  border-color: rgba(255,126,134,.7);
+  background: rgba(213,53,64,.14);
+}
+
+.company-logo-choose:focus-visible {
+  outline: 3px solid #ff9097;
+  outline-offset: 3px;
+}
+
+.company-logo-upload .company-logo-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.admin-company-actions button.is-delete {
+  color: #ff9298;
+}
+
+.admin-company-actions button.is-delete:hover:not(:disabled) {
+  border-color: rgba(255,117,128,.72);
+  background: rgba(190,42,54,.16);
+}
+
+.company-discard-backdrop {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(2,5,10,.78);
+  backdrop-filter: blur(7px);
+}
+
+.company-confirm-backdrop {
+  position: fixed;
+  z-index: 101;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(2,5,10,.78);
+  backdrop-filter: blur(8px);
+  animation: company-drawer-fade .18s ease both;
+}
+
+.company-confirm-dialog {
+  width: min(100%, 480px);
+  padding: 26px;
+  border: 1px solid rgba(192,209,229,.24);
+  border-radius: 15px;
+  background: linear-gradient(155deg, #142238, #0a1421 72%);
+  box-shadow: 0 30px 100px rgba(0,0,0,.58);
+}
+
+.company-confirm-eyebrow {
+  color: #ff969d;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .15em;
+}
+
+.company-confirm-dialog h3 {
+  margin: 9px 0 8px;
+  color: #ffffff;
+  font-family: "Manrope", Arial, sans-serif;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -.035em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.company-confirm-dialog p {
+  margin: 0;
+  color: #bdc9d7;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.company-confirm-dialog .admin-form-error {
+  margin-top: 14px;
+}
+
+.company-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 23px;
+}
+
+.company-confirm-actions .admin-button {
+  min-width: 116px;
+}
+
+.company-danger-button {
+  border: 1px solid #d3434e;
+  background: #bd2b38;
+  color: #ffffff;
+  box-shadow: 0 7px 20px rgba(201,46,57,.18);
+}
+
+.company-danger-button:hover:not(:disabled) {
+  background: #a92330;
+}
+
+.company-danger-button:disabled {
+  cursor: wait;
+  opacity: .58;
+}
+
+@media (max-width: 640px) {
+  .company-drawer {
+    border-radius: 0;
+  }
+
+  .company-form-grid input,
+  .company-form-grid textarea {
+    font-size: 16px;
+  }
+
+  .company-confirm-dialog {
+    padding: 21px 18px;
+  }
+
+  .company-confirm-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .company-confirm-actions .admin-button {
+    min-width: 0;
+    width: 100%;
+    padding-inline: 9px;
+  }
+}
+
+@media (max-width: 360px) {
+  .company-confirm-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .company-logo-choose,
+  .company-confirm-backdrop {
+    animation: none;
+    transition: none;
+  }
+}
