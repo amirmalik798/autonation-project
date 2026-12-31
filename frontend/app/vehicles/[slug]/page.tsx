@@ -113,6 +113,7 @@ export default async function VehicleDetailsPage({ params }: PageProps) {
         <div className="container vehicle-detail-layout">
           <div className="vehicle-detail-visual-column">
             <VehicleGallery
+              key={vehicle.slug}
               vehicleName={vehicleName}
               bodyType={vehicle.body_type}
               modelYear={vehicle.model_year}
