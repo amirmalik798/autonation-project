@@ -2020,16 +2020,7 @@
 }
 
 
-.admin-live-search-hint {
-  flex: 0 0 auto;
-  padding: 3px 6px;
-  border: 1px solid rgba(93,214,154,.25);
-  border-radius: 999px;
-  color: #8bdab2;
-  font-size: 8px;
-  font-weight: 900;
-  letter-spacing: .1em;
-}
+
 .admin-list-search:focus-within {
   border-color: rgba(255,119,128,.65);
   box-shadow: 0 0 0 3px rgba(213,53,64,.1);
