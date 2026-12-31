@@ -26,6 +26,7 @@ export function VehicleGallery({
   );
   const [activeIndex, setActiveIndex] = useState(0);
   const activeImage = gallery[activeIndex];
+  const activeImageSrc = vehicleMediaUrl(activeImage?.image_url || "");
   const showPrevious = () => setActiveIndex((index) => (index - 1 + gallery.length) % gallery.length);
   const showNext = () => setActiveIndex((index) => (index + 1) % gallery.length);
 
@@ -44,10 +45,10 @@ export function VehicleGallery({
     <>
       <div className="vehicle-detail-image-stage" role="group" aria-label={vehicleName + " photo gallery"} tabIndex={0} onKeyDown={handleGalleryKeyDown}>
         <Image
-          src={vehicleMediaUrl(activeImage?.image_url || "")}
+          src={activeImageSrc}
           alt={activeImage?.alt_text || vehicleName}
           fill
-          unoptimized
+          unoptimized={!activeImageSrc.startsWith("/")}
           priority
           sizes="(max-width: 980px) 100vw, 62vw"
         />
@@ -82,7 +83,7 @@ export function VehicleGallery({
                 src={vehicleMediaUrl(image.image_url)}
                 alt={image.alt_text || vehicleName + " photo " + (index + 1)}
                 fill
-                unoptimized
+                unoptimized={!vehicleMediaUrl(image.image_url).startsWith("/")}
                 sizes="120px"
               />
             </button>
