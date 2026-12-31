@@ -3393,6 +3393,10 @@
 .admin-sale-details-grid > label {
   min-width: 0;
 }
+.admin-sale-details-grid .admin-sale-company-field {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
 .admin-sale-details-grid .admin-sale-words-field {
   grid-column: 1 / -1;
   margin-top: 0;

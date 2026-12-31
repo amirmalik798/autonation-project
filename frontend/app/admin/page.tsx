@@ -564,7 +564,7 @@ function VehicleEditor({
                     </div>
                   </div>
                   <div className="admin-form-grid admin-sale-details-grid">
-                    <label>
+                    <label className="admin-sale-company-field">
                       <span>Company issuing this sale agreement *</span>
                       <select name={companyTermsLocked ? undefined : "sale_company_id"} value={saleCompanyId} onChange={(event) => setSaleCompanyId(event.target.value)} required disabled={companyTermsLocked}>
                         <option value="">Select the selling company</option>
