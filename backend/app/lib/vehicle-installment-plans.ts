@@ -47,6 +47,7 @@ export async function persistVehicleSale(
 ) {
   const existingResult = await client.query<{
     payment_mode: string;
+    company_id: string | null;
     sale_price_amount: string;
     sale_price_currency: string;
     down_payment_amount: string;
@@ -55,7 +56,7 @@ export async function persistVehicleSale(
     first_installment_date: string | null;
     sale_date: string;
   }>(
-    "SELECT payment_mode, sale_price_amount::text AS sale_price_amount, sale_price_currency, " +
+    "SELECT payment_mode, company_id::text AS company_id, sale_price_amount::text AS sale_price_amount, sale_price_currency, " +
     "down_payment_amount::text AS down_payment_amount, installment_frequency, installment_count, " +
     "first_installment_date::text AS first_installment_date, sale_date::text AS sale_date " +
     "FROM vehicle_sales WHERE vehicle_id=$1 FOR UPDATE",
@@ -70,6 +71,7 @@ export async function persistVehicleSale(
 
   if (existing && (hasPayments || existing.payment_mode === "paid_in_full")) {
     const unchanged =
+      existing.company_id === sale.companyId &&
       existing.payment_mode === sale.paymentMode &&
       requireMoneyToCents(existing.sale_price_amount, "Saved sale price") === requireMoneyToCents(sale.salePriceAmount, "Agreed sale price") &&
       existing.sale_price_currency.trim() === sale.salePriceCurrency &&
@@ -85,16 +87,16 @@ export async function persistVehicleSale(
   }
 
   await client.query(
-    "INSERT INTO vehicle_sales (vehicle_id, buyer_name, buyer_phone, buyer_email, sale_price_amount, sale_price_currency, sale_price_words, sale_date, agreement_file_name, payment_mode, down_payment_amount, installment_frequency, installment_count, first_installment_date) " +
-    "VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) " +
-    "ON CONFLICT (vehicle_id) DO UPDATE SET buyer_name=EXCLUDED.buyer_name, buyer_phone=EXCLUDED.buyer_phone, " +
+    "INSERT INTO vehicle_sales (vehicle_id, company_id, buyer_name, buyer_phone, buyer_email, sale_price_amount, sale_price_currency, sale_price_words, sale_date, agreement_file_name, payment_mode, down_payment_amount, installment_frequency, installment_count, first_installment_date) " +
+    "VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) " +
+    "ON CONFLICT (vehicle_id) DO UPDATE SET company_id=EXCLUDED.company_id, buyer_name=EXCLUDED.buyer_name, buyer_phone=EXCLUDED.buyer_phone, " +
     "buyer_email=EXCLUDED.buyer_email, sale_price_amount=EXCLUDED.sale_price_amount, " +
     "sale_price_currency=EXCLUDED.sale_price_currency, sale_price_words=EXCLUDED.sale_price_words, sale_date=EXCLUDED.sale_date, " +
     "agreement_file_name=EXCLUDED.agreement_file_name, payment_mode=EXCLUDED.payment_mode, " +
     "down_payment_amount=EXCLUDED.down_payment_amount, installment_frequency=EXCLUDED.installment_frequency, " +
     "installment_count=EXCLUDED.installment_count, first_installment_date=EXCLUDED.first_installment_date, updated_at=NOW()",
     [
-      vehicleId, sale.buyerName, sale.buyerPhone, sale.buyerEmail, sale.salePriceAmount,
+      vehicleId, sale.companyId, sale.buyerName, sale.buyerPhone, sale.buyerEmail, sale.salePriceAmount,
       sale.salePriceCurrency, sale.salePriceWords, sale.saleDate, sale.agreementFilename, sale.paymentMode,
       sale.downPaymentAmount, sale.installmentFrequency, sale.installmentCount, sale.firstInstallmentDate,
     ],
