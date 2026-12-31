@@ -38,6 +38,7 @@ export default function AdminCompaniesPage() {
   const [adminEmail, setAdminEmail] = useState("");
   const [auth, setAuth] = useState<"checking" | "logged-out" | "logged-in" | "unconfigured">("checking");
   const [loading, setLoading] = useState(false);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [pageError, setPageError] = useState("");
   const [notice, setNotice] = useState("");
   const [search, setSearch] = useState("");
@@ -88,6 +89,7 @@ export default function AdminCompaniesPage() {
       const result = await response.json() as Result;
       if (!response.ok) throw new Error(result.message || "Unable to load companies.");
       setCompanies(result.companies || []);
+      setHasLoaded(true);
     } finally {
       setLoading(false);
     }
@@ -371,14 +373,16 @@ export default function AdminCompaniesPage() {
       if (!response.ok) throw new Error(result.message || "Unable to save company.");
 
       if (result.company) {
+        const previousCompany = companies.find(company => company.id === result.company?.id);
         const savedCompany = {
           ...result.company,
-          created_at: result.company.created_at || new Date().toISOString(),
+          created_at: result.company.created_at || previousCompany?.created_at || new Date().toISOString(),
           updated_at: result.company.updated_at || new Date().toISOString(),
         };
         setCompanies(current => wasEditing
           ? current.map(company => company.id === savedCompany.id ? savedCompany : company)
           : [savedCompany, ...current.filter(company => company.id !== savedCompany.id)]);
+        setHasLoaded(true);
         setFailedLogoIds(current => {
           const next = { ...current };
           delete next[savedCompany.id];
@@ -427,8 +431,16 @@ export default function AdminCompaniesPage() {
       });
       const result = await response.json() as Result;
       if (!response.ok) throw new Error(result.message || "Unable to update company.");
-      if (result.company) {
-        setCompanies(current => current.map(item => item.id === company.id ? result.company as Company : item));
+      const updatedCompany = result.company;
+      if (updatedCompany) {
+        setCompanies(current => current.map(item => item.id === company.id
+          ? {
+              ...updatedCompany,
+              created_at: updatedCompany.created_at || item.created_at,
+              updated_at: updatedCompany.updated_at || new Date().toISOString(),
+            }
+          : item));
+        setHasLoaded(true);
       }
       setNotice(result.message || (company.is_active ? "Company deactivated." : "Company activated."));
       try {
@@ -446,6 +458,7 @@ export default function AdminCompaniesPage() {
   async function deleteCompany() {
     const company = pendingDeleteCompany;
     if (!company || deleteBusy) return;
+    deleteBusyRef.current = true;
     setDeleteBusy(true);
     setDeleteError("");
     try {
@@ -457,6 +470,7 @@ export default function AdminCompaniesPage() {
       if (!response.ok) throw new Error(result.message || "Unable to delete company.");
 
       setCompanies(current => current.filter(item => item.id !== company.id));
+      setHasLoaded(true);
       setPendingDeleteCompany(null);
       setNotice(result.message || "Company deleted.");
       try {
@@ -467,6 +481,7 @@ export default function AdminCompaniesPage() {
     } catch (caught) {
       setDeleteError(caught instanceof Error ? caught.message : "Unable to delete company.");
     } finally {
+      deleteBusyRef.current = false;
       setDeleteBusy(false);
     }
   }
@@ -563,13 +578,13 @@ export default function AdminCompaniesPage() {
               </select>
             </div>
 
-            {loading && companies.length === 0 ? (
+            {loading && !hasLoaded ? (
               <div className="admin-list-loading">Loading company profiles…</div>
-            ) : pageError && companies.length === 0 ? (
+            ) : pageError && !hasLoaded ? (
               <div className="admin-empty-state">
                 <span>!</span>
                 <h3>Company profiles could not be loaded.</h3>
-                <p>{pageError}</p>
+                <p>Check your connection, then retry to load the latest company profiles.</p>
                 <button type="button" className="admin-button admin-button-primary" onClick={() => void refreshCompanies()} disabled={loading}>
                   {loading ? "Retrying…" : "Retry"}
                 </button>
