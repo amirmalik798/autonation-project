@@ -555,16 +555,69 @@ function VehicleEditor({
                   <div><span>SALE COMPLETION</span><strong>Buyer & transaction details</strong><small>These details are private and visible only to authenticated administrators.</small></div>
                   <em>REQUIRED WHEN SOLD</em>
                 </div>
-                <div className="admin-form-grid">
-                  <label className="admin-full-field"><span>Company issuing this sale agreement *</span><select name={companyTermsLocked ? undefined : "sale_company_id"} value={saleCompanyId} onChange={(event) => setSaleCompanyId(event.target.value)} required disabled={companyTermsLocked}><option value="">Select the selling company</option>{companies.map(company => <option key={company.id} value={company.id}>{company.name}</option>)}</select>{companyTermsLocked && <input type="hidden" name="sale_company_id" value={saleCompanyId}/>}{companies.length === 0 && <small>No active companies. <a href="/admin/companies" target="_blank" rel="noreferrer">Create a company</a> first.</small>}</label>
-                  <label><span>Buyer full name *</span><input name="sale_buyer_name" required maxLength={160} autoComplete="name" defaultValue={vehicle?.sale_buyer_name || ""} placeholder="Enter the buyer’s full legal name"/></label>
-                  <label><span>Buyer contact number *</span><input name="sale_buyer_phone" type="tel" required maxLength={40} autoComplete="tel" defaultValue={vehicle?.sale_buyer_phone || ""} placeholder="Enter the buyer’s contact number"/></label>
-                  <label><span>Buyer email address <small>Optional</small></span><input name="sale_buyer_email" type="email" maxLength={254} autoComplete="email" defaultValue={vehicle?.sale_buyer_email || ""} placeholder="Enter the buyer’s email address"/></label>
-                  <label><span>Date of sale *</span><input name="sale_date" type="date" required readOnly={saleTermsLocked} defaultValue={vehicle?.sale_date || todayInKigali()}/></label>
-                  <label className="admin-sale-price-field"><span>Agreed sale price *</span><input name="sale_price_amount" type="number" min="0.01" step="0.01" required readOnly={saleTermsLocked} value={salePriceAmount} onChange={(event) => setSalePriceAmount(event.target.value)} placeholder="Enter the total agreed sale price"/><small className="admin-sale-price-hint">Total contract amount payable for this vehicle</small></label>
-                  <label><span>Sale price currency *</span><select name={saleTermsLocked ? undefined : "sale_price_currency"} disabled={saleTermsLocked} value={salePriceCurrency} onChange={(event) => setSalePriceCurrency(event.target.value)}><option>RWF</option><option>USD</option><option>EUR</option><option>GBP</option></select>{saleTermsLocked && <input type="hidden" name="sale_price_currency" value={salePriceCurrency}/>}</label>
-                  <label className="admin-full-field"><span>Sale price in words</span><input type="text" value={salePriceWords} placeholder="Generated automatically from the agreed sale price" readOnly aria-label="Sale price in words"/></label>
-                </div>
+                <section className="admin-sale-details-block">
+                  <div className="admin-sale-details-heading">
+                    <span>01</span>
+                    <div>
+                      <strong>Seller & buyer information</strong>
+                      <small>Identify the company issuing the agreement and record the buyer’s details.</small>
+                    </div>
+                  </div>
+                  <div className="admin-form-grid admin-sale-details-grid">
+                    <label>
+                      <span>Company issuing this sale agreement *</span>
+                      <select name={companyTermsLocked ? undefined : "sale_company_id"} value={saleCompanyId} onChange={(event) => setSaleCompanyId(event.target.value)} required disabled={companyTermsLocked}>
+                        <option value="">Select the selling company</option>
+                        {companies.map(company => <option key={company.id} value={company.id}>{company.name}</option>)}
+                      </select>
+                      {companyTermsLocked && <input type="hidden" name="sale_company_id" value={saleCompanyId}/>}
+                      {companies.length === 0 && <small>No active companies. <a href="/admin/companies" target="_blank" rel="noreferrer">Create a company</a> first.</small>}
+                    </label>
+                    <label>
+                      <span>Buyer full name *</span>
+                      <input name="sale_buyer_name" required maxLength={160} autoComplete="name" defaultValue={vehicle?.sale_buyer_name || ""} placeholder="Enter the buyer’s full legal name"/>
+                    </label>
+                    <label>
+                      <span>Buyer contact number *</span>
+                      <input name="sale_buyer_phone" type="tel" required maxLength={40} autoComplete="tel" defaultValue={vehicle?.sale_buyer_phone || ""} placeholder="Enter the buyer’s contact number"/>
+                    </label>
+                    <label>
+                      <span>Buyer email address <small>Optional</small></span>
+                      <input name="sale_buyer_email" type="email" maxLength={254} autoComplete="email" defaultValue={vehicle?.sale_buyer_email || ""} placeholder="Enter the buyer’s email address"/>
+                    </label>
+                  </div>
+                </section>
+
+                <section className="admin-sale-details-block">
+                  <div className="admin-sale-details-heading">
+                    <span>02</span>
+                    <div>
+                      <strong>Sale date & agreed price</strong>
+                      <small>Enter the agreed transaction amount and the currency used in the sale agreement.</small>
+                    </div>
+                  </div>
+                  <div className="admin-form-grid admin-sale-details-grid">
+                    <label>
+                      <span>Date of sale *</span>
+                      <input name="sale_date" type="date" required readOnly={saleTermsLocked} defaultValue={vehicle?.sale_date || todayInKigali()}/>
+                    </label>
+                    <label>
+                      <span>Agreed sale price *</span>
+                      <input name="sale_price_amount" type="number" min="0.01" step="0.01" required readOnly={saleTermsLocked} value={salePriceAmount} onChange={(event) => setSalePriceAmount(event.target.value)} placeholder="Enter the total agreed sale price"/>
+                    </label>
+                    <label>
+                      <span>Sale price currency *</span>
+                      <select name={saleTermsLocked ? undefined : "sale_price_currency"} disabled={saleTermsLocked} value={salePriceCurrency} onChange={(event) => setSalePriceCurrency(event.target.value)}>
+                        <option>RWF</option><option>USD</option><option>EUR</option><option>GBP</option>
+                      </select>
+                      {saleTermsLocked && <input type="hidden" name="sale_price_currency" value={salePriceCurrency}/>}
+                    </label>
+                    <label className="admin-sale-words-field">
+                      <span>Sale price in words</span>
+                      <input type="text" value={salePriceWords} placeholder="Generated automatically from the agreed sale price" readOnly aria-label="Sale price in words"/>
+                    </label>
+                  </div>
+                </section>
                 <div className="admin-sale-financing">
                   <label className="admin-sale-payment-mode">
                     <span>Payment arrangement *</span>
@@ -594,15 +647,21 @@ function VehicleEditor({
                     </div>
                   )}
                 </div>
-                <div className="admin-full-field admin-agreement-field">
-                  <span>Sale agreement PDF <small>Automatically generated from the saved sale and vehicle details</small></span>
+                <section className="admin-sale-document-block admin-agreement-field">
+                  <div className="admin-sale-details-heading">
+                    <span>03</span>
+                    <div>
+                      <strong>Sale agreement document</strong>
+                      <small>Generated from the saved sale and vehicle details.</small>
+                    </div>
+                  </div>
                   {vehicle?.has_sale_agreement ? (
                     <a className="admin-agreement-current" href={API_BASE + "/api/admin/vehicles/" + vehicle.id + "/sale-agreement"} target="_blank" rel="noreferrer">Download generated sale agreement PDF ↗</a>
                   ) : (
                     <p className="admin-sale-privacy-note">The agreement will be generated automatically when you save this vehicle as Sold. For financed sales, the PDF includes the complete saved instalment schedule and signature sections.</p>
                   )}
-                  <p className="admin-sale-privacy-note">Only authenticated administrators can generate or download this private document. Confirm the parties' legal details and signatures before execution.</p>
-                </div>
+                  <p className="admin-sale-privacy-note">Only authenticated administrators can generate or download this private document. Confirm the parties’ legal details and signatures before execution.</p>
+                </section>
               </div>
             )}
           </div>
