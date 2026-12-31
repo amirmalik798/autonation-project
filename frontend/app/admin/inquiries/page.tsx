@@ -321,7 +321,7 @@ export default function AdminInquiriesPage() {
   return (
     <>
     <main id="main-content" className="crm-shell" tabIndex={-1}>
-      <AdminNavigation active="inquiries" adminEmail={adminEmail} onSignOut={handleLogout}/>
+      <AdminNavigation active="inquiries" adminEmail={adminEmail} onSignOut={handleLogout} disabled={mobileDetailOpen}/>
 
       <section className="crm-main">
         <header className="crm-topbar">
