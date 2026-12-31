@@ -41,6 +41,7 @@ type AdminVehicleRow = QueryResultRow & {
   doors: number | null;
   features: string[];
   images: Array<{ id: string; image_url: string; alt_text: string | null; sort_order: number; is_primary: boolean }>;
+  sale_company_id: string | null;
   sale_buyer_name: string | null;
   sale_buyer_phone: string | null;
   sale_buyer_email: string | null;
@@ -207,7 +208,7 @@ export async function GET(request: NextRequest) {
       "v.is_featured, v.is_demo, v.status, v.description, v.condition, v.engine, v.drivetrain, " +
       "v.exterior_color, v.interior_color, v.seats, v.doors, v.features, " +
       "COALESCE((SELECT json_agg(json_build_object('id', i.id, 'image_url', i.image_url, 'alt_text', i.alt_text, 'sort_order', i.sort_order, 'is_primary', i.is_primary) ORDER BY i.sort_order, i.created_at) FROM vehicle_images i WHERE i.vehicle_id = v.id), '[]'::json) AS images, " +
-      "s.buyer_name AS sale_buyer_name, s.buyer_phone AS sale_buyer_phone, s.buyer_email AS sale_buyer_email, " +
+      "s.company_id::text AS sale_company_id, s.buyer_name AS sale_buyer_name, s.buyer_phone AS sale_buyer_phone, s.buyer_email AS sale_buyer_email, " +
       "s.sale_price_amount::text AS sale_price_amount, s.sale_price_words, s.sale_price_currency AS sale_price_currency, " +
       "s.sale_date::text AS sale_date, (s.agreement_file_name IS NOT NULL) AS has_sale_agreement, " +
       "s.payment_mode, s.down_payment_amount::text AS down_payment_amount, s.installment_frequency, " +
