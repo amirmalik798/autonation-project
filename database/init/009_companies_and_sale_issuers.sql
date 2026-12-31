@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS companies (
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  CONSTRAINT ck_companies_email CHECK (email ~* '^[^[:space:]@]+@[^[:space:]@]+\\.[^[:space:]@]+$')
+  CONSTRAINT ck_companies_email CHECK (email ~* '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$')
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_companies_name_lower ON companies (LOWER(name));
