@@ -1001,3 +1001,19 @@ body {
   .service-card p { font-size: 13px; }
   .footer-column a, .footer-column span { font-size: 12px; }
 }
+
+
+/* Keep the enquiry form stable while a submission is processing. */
+.inquiry-form-fields {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.inquiry-form-fields:disabled {
+  opacity: 1;
+}
+.inquiry-form-fields:disabled :is(input, select, textarea, button) {
+  cursor: wait;
+}
