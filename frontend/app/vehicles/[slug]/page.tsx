@@ -98,9 +98,9 @@ export default async function VehicleDetailsPage({ params }: PageProps) {
   const isSample = Boolean(vehicle.is_demo);
 
   return (
-    <main className="vehicle-details-page">
+    <>
       <SiteHeader />
-
+      <main className="vehicle-details-page">
       <div className="container vehicle-detail-breadcrumbs">
         <Link href="/">Home</Link>
         <span aria-hidden="true">/</span>
@@ -229,12 +229,12 @@ export default async function VehicleDetailsPage({ params }: PageProps) {
         </section>
       )}
 
-      <SiteFooter />
-
       <div className="vehicle-detail-mobile-cta">
         <div><span>PRICE</span><strong>{formatPrice(vehicle)}</strong></div>
         <a className="button button-primary" href={enquiryHref}>Enquire <span aria-hidden="true">↗</span></a>
       </div>
-    </main>
+      </main>
+      <SiteFooter />
+    </>
   );
 }
