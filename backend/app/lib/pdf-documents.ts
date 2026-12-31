@@ -335,17 +335,20 @@ function drawMainHeader(
 
   // Main document title and context sit on their own line beneath the brand.
   const titleSize = title.length > 30 ? 16.8 : title.length > 24 ? 18 : 20;
+  const titleY = subtitle.trim() ? 104 : 116;
   doc.font("Helvetica-Bold").fontSize(titleSize).fillColor(COLORS.white)
-    .text(title, 44, 104, {
+    .text(title, 44, titleY, {
       width: width - 88,
       characterSpacing: 0.15,
       lineBreak: false,
     });
-  doc.font("Helvetica").fontSize(8.3).fillColor("#CFD9E3")
-    .text(subtitle, 44, 132, {
-      width: width - 88,
-      lineBreak: false,
-    });
+  if (subtitle.trim()) {
+    doc.font("Helvetica").fontSize(8.3).fillColor("#CFD9E3")
+      .text(subtitle, 44, 132, {
+        width: width - 88,
+        lineBreak: false,
+      });
+  }
 
   doc.restore();
   doc.y = 184;
@@ -544,12 +547,7 @@ export async function generateSaleAgreementPdf(data: SaleAgreementPdfData, refer
     const documentTitle = "MOTOR VEHICLE SALE AGREEMENT";
     const seller = { name: data.company_name, address: data.company_address, phone: data.company_contact_number, email: data.company_email, registration: "", taxId: "" };
     const vehicle = [data.model_year, data.make, data.model, data.trim].filter(Boolean).join(" ");
-    drawMainHeader(doc, documentTitle, "Prepared from the saved sale record and vehicle details", reference, { name: seller.name, address: seller.address, logo: data.company_logo });
-
-    paragraph(doc,
-      "This Motor Vehicle Sale Agreement records the terms agreed between the seller and buyer identified below for the purchase and sale of the motor vehicle described in this document.",
-      documentTitle,
-    );
+    drawMainHeader(doc, documentTitle, "", reference, { name: seller.name, address: seller.address, logo: data.company_logo });
 
     sectionHeading(doc, "01  Contracting parties", documentTitle);
     keyValueGrid(doc, [
