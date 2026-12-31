@@ -3,6 +3,7 @@ import { getPool } from "../../../../../lib/db";
 import { readAdminSession } from "../../../../../lib/admin-auth";
 import { jsonResponse } from "../../../../../lib/http";
 import { requireMoneyToCents } from "../../../../../lib/money";
+import { readVehicleImage } from "../../../../../lib/vehicle-uploads";
 import { generateSaleAgreementPdf, type SaleAgreementPdfData, type AgreementScheduleItem } from "../../../../../lib/pdf-documents";
 
 export const runtime = "nodejs";
@@ -26,7 +27,8 @@ export async function GET(request: NextRequest, context: RouteContext) {
 
   try {
     const result = await getPool().query(
-      "SELECT s.vehicle_id::text AS vehicle_id, s.buyer_name, s.buyer_phone, s.buyer_email, " +
+      "SELECT c.name AS company_name, c.address AS company_address, c.contact_number AS company_contact_number, c.email AS company_email, c.logo_url AS company_logo_url, " +
+      "s.vehicle_id::text AS vehicle_id, s.buyer_name, s.buyer_phone, s.buyer_email, " +
       "s.sale_price_amount::text AS sale_price_amount, s.sale_price_words, s.sale_price_currency, " +
       "s.sale_date::text AS sale_date, s.payment_mode, s.down_payment_amount::text AS down_payment_amount, " +
       "s.installment_frequency, s.installment_count, s.first_installment_date::text AS first_installment_date, " +
@@ -36,7 +38,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
       "(SELECT p.reference FROM vehicle_sale_payments p WHERE p.vehicle_id=s.vehicle_id AND p.payment_type='down_payment' ORDER BY p.created_at, p.id LIMIT 1) AS down_payment_reference, " +
       "COALESCE((SELECT json_agg(json_build_object('installment_number', i.installment_number, 'due_date', i.due_date::text, 'amount', i.amount::text) ORDER BY i.installment_number) " +
       "FROM vehicle_sale_installments i WHERE i.vehicle_id=s.vehicle_id), '[]'::json) AS schedule " +
-      "FROM vehicle_sales s INNER JOIN vehicles v ON v.id=s.vehicle_id WHERE s.vehicle_id=$1 LIMIT 1",
+      "FROM vehicle_sales s INNER JOIN vehicles v ON v.id=s.vehicle_id INNER JOIN companies c ON c.id=s.company_id WHERE s.vehicle_id=$1 LIMIT 1",
       [id],
     );
     if (!result.rowCount) return jsonResponse(request, { message: "Sale agreement not found." }, 404);
@@ -62,7 +64,9 @@ export async function GET(request: NextRequest, context: RouteContext) {
     }
 
     const reference = "AN-SA-" + row.sale_date.replace(/-/g, "") + "-" + row.vehicle_id.slice(0, 8).toUpperCase();
-    const pdf = await generateSaleAgreementPdf({ ...row, schedule }, reference);
+    const logoFilename = typeof (row as typeof row & { company_logo_url?: string }).company_logo_url === "string" ? String((row as typeof row & { company_logo_url?: string }).company_logo_url).split("/").pop() : "";
+    const logoFile = logoFilename ? await readVehicleImage(logoFilename) : null;
+    const pdf = await generateSaleAgreementPdf({ ...row, company_logo: logoFile?.buffer || null, schedule }, reference);
     const filename = "AutoNation-Sale-Agreement-" + row.vehicle_id.slice(0, 8).toUpperCase() + ".pdf";
     return new Response(new Uint8Array(pdf), {
       status: 200,
