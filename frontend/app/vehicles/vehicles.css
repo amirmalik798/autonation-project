@@ -1057,3 +1057,47 @@
     padding: 12px;
   }
 }
+
+
+/* Catalogue loading skeletons and retry feedback */
+.inventory-card-skeleton {
+  pointer-events: none;
+}
+.inventory-skeleton-image {
+  display: block;
+  aspect-ratio: 16 / 10;
+  background: linear-gradient(
+    100deg,
+    rgba(255,255,255,.035) 20%,
+    rgba(255,255,255,.09) 38%,
+    rgba(255,255,255,.035) 56%
+  );
+  background-size: 220% 100%;
+  animation: inventory-skeleton-shimmer 1.45s ease-in-out infinite;
+}
+.inventory-skeleton-body {
+  display: grid;
+  gap: 13px;
+  padding: 20px;
+}
+.inventory-skeleton-line {
+  display: block;
+  width: 72%;
+  height: 12px;
+  border-radius: 6px;
+  background: rgba(179,197,218,.12);
+}
+.inventory-skeleton-line.is-short {
+  width: 38%;
+  height: 9px;
+}
+.inventory-skeleton-line.is-title {
+  width: 84%;
+  height: 19px;
+}
+@keyframes inventory-skeleton-shimmer {
+  to { background-position: -220% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .inventory-skeleton-image { animation: none; }
+}
