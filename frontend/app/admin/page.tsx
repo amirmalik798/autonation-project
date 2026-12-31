@@ -304,8 +304,8 @@ function VehicleEditor({
         issues.push(file.name + " is not a supported image. Choose JPG, PNG, WebP or AVIF.");
         continue;
       }
-      if (file.size <= 0 || file.size > 8 * 1024 * 1024) {
-        issues.push(file.name + " exceeds the 8 MB per-image limit.");
+      if (file.size <= 0 || file.size > 50 * 1024 * 1024) {
+        issues.push(file.name + " is larger than the 50 MB per-image limit.");
         continue;
       }
       const maximumNewPhotos = Math.max(0, 10 - remainingExistingPhotoCount);
@@ -572,7 +572,7 @@ function VehicleEditor({
 
           <div className="admin-form-section" id="vehicle-gallery">
             <div className="admin-form-section-heading">
-              <span>05</span><div><strong>Vehicle photo gallery</strong><small>Up to 10 photos · JPG, PNG, WebP or AVIF · 8 MB max each.</small></div>
+              <span>05</span><div><strong>Vehicle photo gallery</strong><small>Up to 10 photos · JPG, PNG, WebP or AVIF · 50 MB max each.</small></div>
             </div>
             {existingImages.length > 0 && (
               <div className="admin-existing-gallery">
@@ -624,7 +624,7 @@ function VehicleEditor({
               />
               <span className="admin-upload-icon" aria-hidden="true">＋</span>
               <strong>{vehicle ? "Add more photos" : "Choose vehicle photos"}</strong>
-              <small>Browse or drop images here · JPG, PNG, WebP or AVIF · up to 8 MB each</small>
+              <small>Browse or drop images here · JPG, PNG, WebP or AVIF · up to 50 MB each</small>
               <button
                 className="admin-upload-trigger"
                 type="button"
