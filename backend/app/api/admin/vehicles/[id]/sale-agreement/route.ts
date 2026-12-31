@@ -3,6 +3,7 @@ import { getPool } from "../../../../../lib/db";
 import { readAdminSession } from "../../../../../lib/admin-auth";
 import { jsonResponse } from "../../../../../lib/http";
 import { requireMoneyToCents } from "../../../../../lib/money";
+import { readVehicleImage } from "../../../../../lib/vehicle-uploads";
 import { generateSaleAgreementPdf, type SaleAgreementPdfData, type AgreementScheduleItem } from "../../../../../lib/pdf-documents";
 
 export const runtime = "nodejs";
@@ -26,7 +27,8 @@ export async function GET(request: NextRequest, context: RouteContext) {
 
   try {
     const result = await getPool().query(
-      "SELECT s.vehicle_id::text AS vehicle_id, s.buyer_name, s.buyer_phone, s.buyer_email, " +
+      "SELECT COALESCE(s.company_name_snapshot, 'AutoNation Rwanda') AS company_name, COALESCE(s.company_address_snapshot, 'Not configured') AS company_address, COALESCE(s.company_contact_snapshot, 'Not configured') AS company_contact_number, COALESCE(s.company_email_snapshot, 'Not configured') AS company_email, s.company_logo_snapshot AS company_logo_url, " +
+      "s.vehicle_id::text AS vehicle_id, s.buyer_name, s.buyer_phone, s.buyer_email, " +
       "s.sale_price_amount::text AS sale_price_amount, s.sale_price_words, s.sale_price_currency, " +
       "s.sale_date::text AS sale_date, s.payment_mode, s.down_payment_amount::text AS down_payment_amount, " +
       "s.installment_frequency, s.installment_count, s.first_installment_date::text AS first_installment_date, " +
@@ -62,7 +64,9 @@ export async function GET(request: NextRequest, context: RouteContext) {
     }
 
     const reference = "AN-SA-" + row.sale_date.replace(/-/g, "") + "-" + row.vehicle_id.slice(0, 8).toUpperCase();
-    const pdf = await generateSaleAgreementPdf({ ...row, schedule }, reference);
+    const logoFilename = typeof (row as typeof row & { company_logo_url?: string }).company_logo_url === "string" ? String((row as typeof row & { company_logo_url?: string }).company_logo_url).split("/").pop() : "";
+    const logoFile = logoFilename ? await readVehicleImage(logoFilename) : null;
+    const pdf = await generateSaleAgreementPdf({ ...row, company_logo: logoFile?.buffer || null, schedule }, reference);
     const filename = "AutoNation-Sale-Agreement-" + row.vehicle_id.slice(0, 8).toUpperCase() + ".pdf";
     return new Response(new Uint8Array(pdf), {
       status: 200,

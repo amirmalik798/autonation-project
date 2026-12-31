@@ -10,6 +10,7 @@ export type PaymentMethod =
   | "other";
 
 export type VehicleSaleInput = {
+  companyId: string;
   buyerName: string;
   buyerPhone: string;
   buyerEmail: string | null;
@@ -43,6 +44,7 @@ const paymentMethods = ["cash", "bank_transfer", "mobile_money", "card", "cheque
 export function parseVehicleSale(form: FormData, status: string): Omit<VehicleSaleInput, "agreementFilename"> | null {
   if (status !== "sold") return null;
 
+  const companyId = field(form, "sale_company_id", 36);
   const buyerName = field(form, "sale_buyer_name", 160);
   const buyerPhone = field(form, "sale_buyer_phone", 40);
   const buyerEmail = field(form, "sale_buyer_email", 254);
@@ -66,6 +68,7 @@ export function parseVehicleSale(form: FormData, status: string): Omit<VehicleSa
     : null;
   const firstInstallmentDate = paymentMode === "installments" ? firstInstallmentDateRaw : null;
 
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(companyId)) throw new Error("Choose the company issuing this sale agreement.");
   if (!buyerName) throw new Error("Buyer full name is required.");
   if (!/^[+0-9][0-9\s().-]{5,39}$/.test(buyerPhone)) throw new Error("Enter a valid buyer contact number.");
   if (buyerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(buyerEmail)) {
@@ -104,6 +107,7 @@ export function parseVehicleSale(form: FormData, status: string): Omit<VehicleSa
   const normalizedDownPaymentCents = downPaymentCents ?? 0;
 
   return {
+    companyId,
     buyerName,
     buyerPhone,
     buyerEmail: buyerEmail || null,

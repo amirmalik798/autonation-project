@@ -50,6 +50,7 @@ type AdminVehicle = {
   doors?: number | null;
   features?: string[];
   images?: VehicleImage[];
+  sale_company_id?: string | null;
   sale_buyer_name?: string | null;
   sale_buyer_phone?: string | null;
   sale_buyer_email?: string | null;
@@ -249,6 +250,9 @@ function VehicleEditor({
   const [salePaymentMode, setSalePaymentMode] = useState<"paid_in_full" | "installments">(vehicle?.payment_mode || "paid_in_full");
   const [salePriceAmount, setSalePriceAmount] = useState(String(vehicle?.sale_price_amount ?? ""));
   const [salePriceCurrency, setSalePriceCurrency] = useState(vehicle?.sale_price_currency || "RWF");
+  const [companies, setCompanies] = useState<Array<{ id: string; name: string; is_active: boolean }>>([]);
+  const [saleCompanyId, setSaleCompanyId] = useState(vehicle?.sale_company_id || "");
+  const companyTermsLocked = Boolean(vehicle?.sale_company_id && (vehicle.payment_mode === "paid_in_full" || vehicle.has_installment_payments));
   const [selectedPhotos, setSelectedPhotos] = useState<SelectedVehiclePhoto[]>([]);
   const [removedImageIds, setRemovedImageIds] = useState<string[]>([]);
   const [photoError, setPhotoError] = useState("");
@@ -267,6 +271,22 @@ function VehicleEditor({
   const photoCountAfterSave = remainingExistingPhotoCount + selectedPhotos.length;
   const photoLimitExceeded = photoCountAfterSave > 10;
   const photoMissing = photoCountAfterSave === 0;
+
+  useEffect(() => {
+    let active = true;
+    fetch(API_BASE + "/api/admin/companies", { credentials: "include", cache: "no-store" })
+      .then(async response => {
+        const result = await response.json() as { companies?: Array<{ id: string; name: string; is_active: boolean }> };
+        if (!response.ok) throw new Error("Unable to load companies.");
+        if (active) {
+          const available = (result.companies || []).filter(company => company.is_active);
+          setCompanies(available);
+          if (available.length === 1) setSaleCompanyId(current => current || available[0].id);
+        }
+      })
+      .catch(() => { if (active) setError("Could not load companies. Add or activate a company before recording a sale."); });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => () => {
     photoPreviewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
@@ -536,6 +556,7 @@ function VehicleEditor({
                   <em>REQUIRED WHEN SOLD</em>
                 </div>
                 <div className="admin-form-grid">
+                  <label className="admin-full-field"><span>Company issuing this sale agreement *</span><select name={companyTermsLocked ? undefined : "sale_company_id"} value={saleCompanyId} onChange={(event) => setSaleCompanyId(event.target.value)} required disabled={companyTermsLocked}><option value="">Select the selling company</option>{companies.map(company => <option key={company.id} value={company.id}>{company.name}</option>)}</select>{companyTermsLocked && <input type="hidden" name="sale_company_id" value={saleCompanyId}/>}{companies.length === 0 && <small>No active companies. <a href="/admin/companies" target="_blank" rel="noreferrer">Create a company</a> first.</small>}</label>
                   <label><span>Buyer full name *</span><input name="sale_buyer_name" required maxLength={160} autoComplete="name" defaultValue={vehicle?.sale_buyer_name || ""} placeholder="Enter the buyer’s full legal name"/></label>
                   <label><span>Buyer contact number *</span><input name="sale_buyer_phone" type="tel" required maxLength={40} autoComplete="tel" defaultValue={vehicle?.sale_buyer_phone || ""} placeholder="Enter the buyer’s contact number"/></label>
                   <label><span>Buyer email address <small>Optional</small></span><input name="sale_buyer_email" type="email" maxLength={254} autoComplete="email" defaultValue={vehicle?.sale_buyer_email || ""} placeholder="Enter the buyer’s email address"/></label>

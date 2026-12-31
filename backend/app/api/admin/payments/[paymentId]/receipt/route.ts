@@ -3,6 +3,7 @@ import type { QueryResultRow } from "pg";
 import { getPool } from "../../../../../lib/db";
 import { readAdminSession } from "../../../../../lib/admin-auth";
 import { jsonResponse } from "../../../../../lib/http";
+import { readVehicleImage } from "../../../../../lib/vehicle-uploads";
 import { generatePaymentReceiptPdf, type PaymentReceiptPdfData, type ReceiptAllocation } from "../../../../../lib/pdf-documents";
 
 export const runtime = "nodejs";
@@ -38,7 +39,8 @@ export async function GET(request: NextRequest, context: RouteContext) {
 
   try {
     const result = await getPool().query<QueryResultRow>(
-      "SELECT p.id::text AS payment_id, p.payment_type, p.amount::text AS amount, p.currency, " +
+      "SELECT COALESCE(s.company_name_snapshot, 'AutoNation Rwanda') AS company_name, COALESCE(s.company_address_snapshot, 'Not configured') AS company_address, COALESCE(s.company_contact_snapshot, 'Not configured') AS company_contact_number, COALESCE(s.company_email_snapshot, 'Not configured') AS company_email, s.company_logo_snapshot AS company_logo_url, " +
+      "p.id::text AS payment_id, p.payment_type, p.amount::text AS amount, p.currency, " +
       "p.paid_on::text AS paid_on, p.method, p.reference, p.notes, p.recorded_by, p.created_at::text AS created_at, " +
       "s.buyer_name, s.buyer_phone, s.buyer_email, s.sale_price_amount::text AS sale_price_amount, " +
       "s.sale_price_currency, s.payment_mode, s.sale_date::text AS sale_date, s.down_payment_amount::text AS down_payment_amount, " +
@@ -63,6 +65,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
       "FROM vehicle_sale_payments p " +
       "INNER JOIN vehicle_sales s ON s.vehicle_id=p.vehicle_id " +
       "INNER JOIN vehicles v ON v.id=p.vehicle_id " +
+      "LEFT JOIN companies c ON c.id=s.company_id " +
       "WHERE p.id=$1 LIMIT 1",
       [paymentId],
     );
@@ -90,7 +93,14 @@ export async function GET(request: NextRequest, context: RouteContext) {
     const receiptDate = String(row.paid_on).replace(/-/g, "");
     const receiptNumber = "AN-RCP-" + receiptDate + "-" + String(row.payment_id).slice(0, 8).toUpperCase();
 
+    const logoFilename = typeof row.company_logo_url === "string" ? String(row.company_logo_url).split("/").pop() : "";
+    const logoFile = logoFilename ? await readVehicleImage(logoFilename) : null;
     const pdfData: PaymentReceiptPdfData = {
+      company_name: String(row.company_name),
+      company_address: String(row.company_address),
+      company_contact_number: String(row.company_contact_number),
+      company_email: String(row.company_email),
+      company_logo: logoFile?.buffer || null,
       payment_id: String(row.payment_id),
       payment_type: row.payment_type,
       amount: String(row.amount),
