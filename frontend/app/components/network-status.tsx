@@ -9,9 +9,9 @@ type HealthPayload = { status?: string; database?: string };
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3002").replace(/\/$/, "");
 
 export function NetworkStatus() {
-  const [state, setState] = useState<ConnectionState>("online");
+  const [state, setState] = useState<ConnectionState>("checking");
   const [recovered, setRecovered] = useState(false);
-  const stateRef = useRef<ConnectionState>("online");
+  const stateRef = useRef<ConnectionState>("checking");
   const recoveryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const activeProbe = useRef<AbortController | null>(null);
 
@@ -107,8 +107,8 @@ export function NetworkStatus() {
 
   const messages: Record<Exclude<ConnectionState, "online">, { title: string; body: string }> = {
     checking: {
-      title: "Restoring connection",
-      body: "Checking your connection to AutoNation. Do not repeat a payment while its status is being confirmed.",
+      title: "Checking connection",
+      body: "Checking that AutoNation services are reachable. If you just submitted a sale or payment, verify its status before trying again.",
     },
     offline: {
       title: "You are offline",
