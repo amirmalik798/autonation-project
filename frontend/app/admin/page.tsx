@@ -450,10 +450,8 @@ function VehicleEditor({
       <section ref={modalRef} className="admin-editor-modal" role="dialog" aria-modal="true" aria-labelledby="admin-editor-title" onKeyDown={handleModalKeyDown}>
         <div className="admin-editor-header">
           <div>
-            <span className="admin-kicker">VEHICLE RECORD</span>
             <h2 id="admin-editor-title">{vehicle ? "Edit vehicle" : "Add a vehicle"}</h2>
-            <p>{vehicle ? "Update the listing, specifications and sale record." : "Create a complete, publication-ready vehicle record."}</p>
-          </div>
+                      </div>
           <button className="admin-icon-button" type="button" onClick={requestClose} disabled={saving} aria-label="Close editor">×</button>
         </div>
 
