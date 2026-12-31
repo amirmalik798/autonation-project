@@ -4,8 +4,13 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import "../admin.css";
 import "./companies.css";
 import { AdminNavigation } from "../admin-navigation";
+import { vehicleMediaUrl } from "../../lib/media";
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3002").replace(/\/$/, "");
+
+function companyLogoSrc(path: string) {
+  return path.startsWith("blob:") ? path : vehicleMediaUrl(path);
+}
 
 type Company = {
   id: string;
@@ -49,7 +54,28 @@ export default function AdminCompaniesPage() {
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState("");
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [formDirty, setFormDirty] = useState(false);
+  const [discardConfirmOpen, setDiscardConfirmOpen] = useState(false);
+  const [pendingDeleteCompany, setPendingDeleteCompany] = useState<Company | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const [failedLogoIds, setFailedLogoIds] = useState<Record<string, boolean>>({});
+  const [logoPreviewFailed, setLogoPreviewFailed] = useState(false);
   const drawerRef = useRef<HTMLElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const discardDialogRef = useRef<HTMLElement>(null);
+  const discardCancelRef = useRef<HTMLButtonElement>(null);
+  const logoInputRef = useRef<HTMLInputElement>(null);
+  const deleteDialogRef = useRef<HTMLElement>(null);
+  const deleteCancelRef = useRef<HTMLButtonElement>(null);
+  const busyRef = useRef(false);
+  const formDirtyRef = useRef(false);
+  const discardOpenRef = useRef(false);
+  const deleteBusyRef = useRef(false);
+  busyRef.current = busy;
+  formDirtyRef.current = formDirty;
+  discardOpenRef.current = discardConfirmOpen;
+  deleteBusyRef.current = deleteBusy;
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -135,7 +161,17 @@ export default function AdminCompaniesPage() {
     setEmail("");
     setLogo(null);
     setLogoPreview("");
+    setLogoPreviewFailed(false);
     setFormError("");
+    formDirtyRef.current = false;
+    setFormDirty(false);
+    discardOpenRef.current = false;
+    setDiscardConfirmOpen(false);
+  }
+
+  function markFormDirty() {
+    formDirtyRef.current = true;
+    setFormDirty(true);
   }
 
   function openCreate() {
@@ -152,16 +188,28 @@ export default function AdminCompaniesPage() {
     setEmail(company.email);
     setLogo(null);
     setLogoPreview(company.logo_url || "");
+    setLogoPreviewFailed(false);
     setFormError("");
+    formDirtyRef.current = false;
+    setFormDirty(false);
     setNotice("");
     setDrawerOpen(true);
   }
 
   const closeDrawer = useCallback(() => {
-    if (busy) return;
     setDrawerOpen(false);
     clearForm();
-  }, [busy]);
+  }, []);
+
+  const requestCloseDrawer = useCallback(() => {
+    if (busyRef.current) return;
+    if (formDirtyRef.current) {
+      discardOpenRef.current = true;
+      setDiscardConfirmOpen(true);
+      return;
+    }
+    closeDrawer();
+  }, [closeDrawer]);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -171,21 +219,27 @@ export default function AdminCompaniesPage() {
     document.body.style.overflow = "hidden";
     document.documentElement.style.overflow = "hidden";
 
-    const firstField = drawerRef.current?.querySelector<HTMLElement>(
-      'input:not([disabled]), textarea:not([disabled]), button:not([disabled])',
-    );
-    firstField?.focus();
+    drawerRef.current?.querySelector<HTMLElement>(
+      'input:not([disabled]):not([type="file"]), textarea:not([disabled])',
+    )?.focus();
 
     const handleKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        if (!busy) closeDrawer();
+        if (discardOpenRef.current) {
+          discardOpenRef.current = false;
+          setDiscardConfirmOpen(false);
+        } else {
+          requestCloseDrawer();
+        }
         return;
       }
       if (event.key !== "Tab") return;
+
+      const focusScope = discardOpenRef.current ? discardDialogRef.current : drawerRef.current;
       const focusable = Array.from(
-        drawerRef.current?.querySelectorAll<HTMLElement>(
-          'a[href], button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])',
+        focusScope?.querySelectorAll<HTMLElement>(
+          'a[href], button:not(:disabled), input:not(:disabled):not([tabindex="-1"]), textarea:not(:disabled), select:not(:disabled)',
         ) || [],
       ).filter(element =>
         element.getClientRects().length > 0
@@ -211,28 +265,46 @@ export default function AdminCompaniesPage() {
       window.removeEventListener("keydown", handleKeyDown);
       if (returnFocus?.isConnected) returnFocus.focus();
     };
-  }, [drawerOpen, busy, closeDrawer]);
+  }, [drawerOpen, requestCloseDrawer]);
+
+  const discardWasOpenRef = useRef(false);
+  useEffect(() => {
+    if (!drawerOpen) return;
+    if (discardConfirmOpen) {
+      discardWasOpenRef.current = true;
+      discardCancelRef.current?.focus();
+    } else if (discardWasOpenRef.current) {
+      discardWasOpenRef.current = false;
+      closeButtonRef.current?.focus();
+    }
+  }, [discardConfirmOpen, drawerOpen]);
 
   function chooseLogo(file: File | null) {
-    if (file) {
-      const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
-      if (!allowedTypes.has(file.type)) {
-        setFormError("Choose a JPG, PNG, WebP or AVIF image.");
-        return;
-      }
-      if (file.size <= 0 || file.size > 50 * 1024 * 1024) {
-        setFormError("The company logo must be no larger than 50 MB.");
-        return;
-      }
+    if (!file) return;
+    const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
+    if (!allowedTypes.has(file.type)) {
+      setFormError("Choose a JPG, PNG, WebP or AVIF image.");
+      return;
+    }
+    if (file.size <= 0 || file.size > 50 * 1024 * 1024) {
+      setFormError("The company logo must be no larger than 50 MB.");
+      return;
     }
     setFormError("");
     setLogo(file);
-    setLogoPreview(file ? URL.createObjectURL(file) : editing?.logo_url || "");
+    setLogoPreview(URL.createObjectURL(file));
+    setLogoPreviewFailed(false);
+    markFormDirty();
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
+    if (!name.trim() || !address.trim() || !contact.trim() || !email.trim()) {
+      setFormError("Complete the company name, business address, contact number and email address.");
+      return;
+    }
+    const wasEditing = Boolean(editing);
     setBusy(true);
     setFormError("");
     setPageError("");
@@ -257,10 +329,36 @@ export default function AdminCompaniesPage() {
       });
       const result = await response.json() as Result;
       if (!response.ok) throw new Error(result.message || "Unable to save company.");
-      await load();
+
+      if (result.company) {
+        const savedCompany = {
+          ...result.company,
+          created_at: result.company.created_at || new Date().toISOString(),
+          updated_at: result.company.updated_at || new Date().toISOString(),
+        };
+        setCompanies(current => wasEditing
+          ? current.map(company => company.id === savedCompany.id ? savedCompany : company)
+          : [savedCompany, ...current.filter(company => company.id !== savedCompany.id)]);
+        setFailedLogoIds(current => {
+          const next = { ...current };
+          delete next[savedCompany.id];
+          return next;
+        });
+      }
+
+      formDirtyRef.current = false;
+      setFormDirty(false);
       setDrawerOpen(false);
       clearForm();
-      setNotice(result.message || (editing ? "Company updated successfully." : "Company created successfully."));
+      setNotice(result.message || (wasEditing ? "Company updated successfully." : "Company created successfully."));
+
+      // A successful save must not look like a failed create just because a
+      // subsequent list refresh cannot reach the server.
+      try {
+        await load();
+      } catch {
+        setPageError("Company saved successfully, but the list could not refresh. Use Refresh to reload the latest records.");
+      }
     } catch (caught) {
       setFormError(caught instanceof Error ? caught.message : "Unable to save company.");
     } finally {
@@ -289,12 +387,55 @@ export default function AdminCompaniesPage() {
       });
       const result = await response.json() as Result;
       if (!response.ok) throw new Error(result.message || "Unable to update company.");
-      await load();
+      if (result.company) {
+        setCompanies(current => current.map(item => item.id === company.id ? result.company as Company : item));
+      }
       setNotice(result.message || (company.is_active ? "Company deactivated." : "Company activated."));
+      try {
+        await load();
+      } catch {
+        setPageError("Company status updated, but the list could not refresh. Use Refresh to reload the latest records.");
+      }
     } catch (caught) {
       setPageError(caught instanceof Error ? caught.message : "Unable to update company.");
     } finally {
       setUpdatingId(null);
+    }
+  }
+
+  async function deleteCompany() {
+    const company = pendingDeleteCompany;
+    if (!company || deleteBusy) return;
+    setDeleteBusy(true);
+    setDeleteError("");
+    try {
+      const response = await fetch(API_BASE + "/api/admin/companies?id=" + encodeURIComponent(company.id), {
+        method: "DELETE",
+        credentials: "include",
+      });
+      const result = await response.json() as Result;
+      if (!response.ok) throw new Error(result.message || "Unable to delete company.");
+
+      setCompanies(current => current.filter(item => item.id !== company.id));
+      setPendingDeleteCompany(null);
+      setNotice(result.message || "Company deleted.");
+      try {
+        await load();
+      } catch {
+        setPageError("Company deleted successfully, but the list could not refresh. Use Refresh to reload the latest records.");
+      }
+    } catch (caught) {
+      setDeleteError(caught instanceof Error ? caught.message : "Unable to delete company.");
+    } finally {
+      setDeleteBusy(false);
+    }
+  }
+
+  async function refreshCompanies() {
+    try {
+      await load();
+    } catch (caught) {
+      setPageError(caught instanceof Error ? caught.message : "Unable to load companies.");
     }
   }
 
@@ -359,7 +500,7 @@ export default function AdminCompaniesPage() {
           <section className="admin-inventory-panel companies-list-panel">
             <div className="admin-panel-heading">
               <div><h2>Registered companies <span>{companies.length.toLocaleString("en-RW")}</span></h2></div>
-              <button type="button" className="admin-refresh-button" onClick={() => void load().catch(caught => setPageError(caught instanceof Error ? caught.message : "Unable to load companies."))} disabled={loading}>
+              <button type="button" className="admin-refresh-button" onClick={() => void refreshCompanies()} disabled={loading}>
                 {loading ? "Refreshing…" : "↻ Refresh"}
               </button>
             </div>
@@ -384,6 +525,15 @@ export default function AdminCompaniesPage() {
 
             {loading && companies.length === 0 ? (
               <div className="admin-list-loading">Loading company profiles…</div>
+            ) : pageError && companies.length === 0 ? (
+              <div className="admin-empty-state">
+                <span>!</span>
+                <h3>Company profiles could not be loaded.</h3>
+                <p>{pageError}</p>
+                <button type="button" className="admin-button admin-button-primary" onClick={() => void refreshCompanies()} disabled={loading}>
+                  {loading ? "Retrying…" : "Retry"}
+                </button>
+              </div>
             ) : visibleCompanies.length === 0 ? (
               <div className="admin-empty-state">
                 <span>▣</span>
@@ -396,9 +546,14 @@ export default function AdminCompaniesPage() {
                 {visibleCompanies.map(company => (
                   <article className="admin-company-row" key={company.id}>
                     <div className="admin-company-logo">
-                      {company.logo_url
-                        ? <img src={company.logo_url} alt={company.name + " logo"} />
-                        : <span>{company.name.trim().slice(0, 1).toUpperCase() || "C"}</span>}
+                      {company.logo_url && !failedLogoIds[company.id]
+                        ? <img
+                            src={companyLogoSrc(company.logo_url)}
+                            alt={company.name + " logo"}
+                            loading="lazy"
+                            onError={() => setFailedLogoIds(current => ({ ...current, [company.id]: true }))}
+                          />
+                        : <span aria-label={company.name + " logo placeholder"}>{company.name.trim().slice(0, 1).toUpperCase() || "C"}</span>}
                     </div>
                     <div className="admin-company-primary">
                       <span>BUSINESS PROFILE</span>
@@ -413,9 +568,24 @@ export default function AdminCompaniesPage() {
                       <span className={"admin-status " + (company.is_active ? "status-available" : "status-hidden")}>{company.is_active ? "Active" : "Inactive"}</span>
                     </div>
                     <div className="admin-company-actions">
-                      <button type="button" onClick={() => openEdit(company)}>Edit company</button>
-                      <button type="button" onClick={() => void toggle(company)} disabled={Boolean(updatingId)} className={company.is_active ? "is-danger" : ""}>
+                      <button type="button" onClick={() => openEdit(company)} disabled={Boolean(updatingId) || deleteBusy}>Edit company</button>
+                      <button
+                        type="button"
+                        onClick={() => void toggle(company)}
+                        disabled={Boolean(updatingId) || deleteBusy}
+                        className={company.is_active ? "is-danger" : ""}
+                        title="Inactive companies cannot be selected for new sales. Existing sale documents remain unchanged."
+                      >
                         {updatingId === company.id ? "Updating…" : company.is_active ? "Deactivate" : "Activate"}
+                      </button>
+                      <button
+                        type="button"
+                        className="is-delete"
+                        onClick={() => { setDeleteError(""); setPendingDeleteCompany(company); }}
+                        disabled={Boolean(updatingId) || deleteBusy}
+                        title="Deletion is allowed only when no saved sales reference this company."
+                      >
+                        Delete
                       </button>
                     </div>
                   </article>
@@ -431,7 +601,7 @@ export default function AdminCompaniesPage() {
           className="company-drawer-backdrop"
           role="presentation"
           onMouseDown={event => {
-            if (event.target === event.currentTarget) closeDrawer();
+            if (event.target === event.currentTarget) requestCloseDrawer();
           }}
         >
           <section
@@ -448,7 +618,7 @@ export default function AdminCompaniesPage() {
                 <h2 id="company-drawer-title">{editing ? "Edit company" : "Add a company"}</h2>
                 <p id="company-drawer-description">Company details are saved with new sales and used to brand their agreements and payment receipts.</p>
               </div>
-              <button className="admin-icon-button" type="button" onClick={closeDrawer} disabled={busy} aria-label="Close company editor">×</button>
+              <button ref={closeButtonRef} className="admin-icon-button" type="button" onClick={requestCloseDrawer} disabled={busy} aria-label="Close company editor">×</button>
             </header>
 
             <form className="company-drawer-form" onSubmit={save}>
@@ -461,19 +631,19 @@ export default function AdminCompaniesPage() {
                 <div className="company-form-grid">
                   <label className="company-form-full">
                     <span>Company name *</span>
-                    <input value={name} onChange={event => setName(event.target.value)} required maxLength={160} autoComplete="organization" placeholder="Enter the registered company name" />
+                    <input value={name} onChange={event => { setName(event.target.value); markFormDirty(); }} required maxLength={160} autoComplete="organization" placeholder="Enter the registered company name" />
                   </label>
                   <label className="company-form-full">
                     <span>Business address *</span>
-                    <textarea value={address} onChange={event => setAddress(event.target.value)} required maxLength={500} rows={3} placeholder="Enter the company's full business address" />
+                    <textarea value={address} onChange={event => { setAddress(event.target.value); markFormDirty(); }} required maxLength={500} rows={3} placeholder="Enter the company's full business address" />
                   </label>
                   <label>
                     <span>Contact number *</span>
-                    <input value={contact} onChange={event => setContact(event.target.value)} required maxLength={40} type="tel" autoComplete="tel" placeholder="Enter contact number" />
+                    <input value={contact} onChange={event => { setContact(event.target.value); markFormDirty(); }} required maxLength={40} type="tel" autoComplete="tel" placeholder="Enter contact number" />
                   </label>
                   <label>
                     <span>Email address *</span>
-                    <input value={email} onChange={event => setEmail(event.target.value)} required maxLength={254} type="email" autoComplete="email" placeholder="Enter official email address" />
+                    <input value={email} onChange={event => { setEmail(event.target.value); markFormDirty(); }} required maxLength={254} type="email" autoComplete="email" placeholder="Enter official email address" />
                   </label>
                 </div>
 
@@ -482,29 +652,102 @@ export default function AdminCompaniesPage() {
                   <div><strong>Company branding</strong><small>Add the logo that will appear on sale agreements and payment receipts.</small></div>
                 </div>
 
-                <label className="company-logo-upload">
+                <div className="company-logo-upload">
                   <span className="company-logo-upload-preview">
-                    {logoPreview
-                      ? <img src={logoPreview} alt="Company logo preview" />
+                    {logoPreview && !logoPreviewFailed
+                      ? <img src={companyLogoSrc(logoPreview)} alt="Company logo preview" onError={() => setLogoPreviewFailed(true)} />
                       : <span aria-hidden="true">＋</span>}
                   </span>
                   <span className="company-logo-upload-copy">
-                    <strong>{logoPreview ? "Change company logo" : "Upload company logo"}</strong>
-                    <small>JPG, PNG, WebP or AVIF · maximum 50 MB</small>
-                    <em>Choose image</em>
+                    <strong>{logoPreview ? "Company logo selected" : "No company logo selected"}</strong>
+                    <small>{logo?.name || "JPG, PNG, WebP or AVIF · maximum 50 MB"}</small>
+                    <button type="button" className="company-logo-choose" onClick={() => logoInputRef.current?.click()}>
+                      {logoPreview ? "Change logo" : "Choose image"}
+                    </button>
                   </span>
-                  <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={event => chooseLogo(event.target.files?.[0] || null)} />
-                </label>
+                  <input
+                    ref={logoInputRef}
+                    className="company-logo-input"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/avif"
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    onChange={event => {
+                      chooseLogo(event.currentTarget.files?.[0] || null);
+                      event.currentTarget.value = "";
+                    }}
+                  />
+                </div>
                 {formError && <div className="admin-form-error" role="alert">{formError}</div>}
               </div>
 
               <footer className="company-drawer-footer">
-                <button className="admin-button admin-button-quiet" type="button" onClick={closeDrawer} disabled={busy}>Cancel</button>
+                <button className="admin-button admin-button-quiet" type="button" onClick={requestCloseDrawer} disabled={busy}>Cancel</button>
                 <button className="admin-button admin-button-primary" type="submit" disabled={busy}>
                   {busy ? "Saving company…" : editing ? "Save changes" : "Create company"}
                 </button>
               </footer>
             </form>
+
+            {discardConfirmOpen && (
+              <div
+                className="company-discard-backdrop"
+                role="presentation"
+                onMouseDown={event => {
+                  if (event.target === event.currentTarget) {
+                    discardOpenRef.current = false;
+                    setDiscardConfirmOpen(false);
+                  }
+                }}
+              >
+                <section
+                  ref={discardDialogRef}
+                  className="company-confirm-dialog"
+                  role="alertdialog"
+                  aria-modal="true"
+                  aria-labelledby="company-discard-title"
+                  aria-describedby="company-discard-description"
+                >
+                  <span className="company-confirm-eyebrow">UNSAVED CHANGES</span>
+                  <h3 id="company-discard-title">Discard company changes?</h3>
+                  <p id="company-discard-description">Your edits and selected logo have not been saved. Keep editing or discard these changes.</p>
+                  <div className="company-confirm-actions">
+                    <button ref={discardCancelRef} type="button" className="admin-button admin-button-quiet" onClick={() => { discardOpenRef.current = false; setDiscardConfirmOpen(false); }}>Keep editing</button>
+                    <button type="button" className="admin-button company-danger-button" onClick={() => { discardOpenRef.current = false; setDiscardConfirmOpen(false); closeDrawer(); }}>Discard changes</button>
+                  </div>
+                </section>
+              </div>
+            )}
+          </section>
+        </div>
+      )}
+
+      {pendingDeleteCompany && (
+        <div
+          className="company-confirm-backdrop"
+          role="presentation"
+          onMouseDown={event => {
+            if (event.target === event.currentTarget && !deleteBusyRef.current) setPendingDeleteCompany(null);
+          }}
+        >
+          <section
+            ref={deleteDialogRef}
+            className="company-confirm-dialog"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="company-delete-title"
+            aria-describedby="company-delete-description"
+          >
+            <span className="company-confirm-eyebrow">PERMANENT ACTION</span>
+            <h3 id="company-delete-title">Delete {pendingDeleteCompany.name}?</h3>
+            <p id="company-delete-description">This permanently removes the company profile and its logo. Companies linked to saved sales cannot be deleted; deactivate those companies instead.</p>
+            {deleteError && <div className="admin-form-error" role="alert">{deleteError}</div>}
+            <div className="company-confirm-actions">
+              <button ref={deleteCancelRef} type="button" className="admin-button admin-button-quiet" onClick={() => setPendingDeleteCompany(null)} disabled={deleteBusy}>Cancel</button>
+              <button type="button" className="admin-button company-danger-button" onClick={() => void deleteCompany()} disabled={deleteBusy}>
+                {deleteBusy ? "Deleting…" : "Delete company"}
+              </button>
+            </div>
           </section>
         </div>
       )}
