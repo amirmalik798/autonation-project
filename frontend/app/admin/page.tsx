@@ -143,7 +143,9 @@ function AdminConfirmDialog({
   useEffect(() => {
     const returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousBodyOverflow = document.body.style.overflow;
+    const previousRootOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
 
     const initialFocus = requiresPassword
       ? dialogRef.current?.querySelector<HTMLInputElement>("[data-admin-password]")
@@ -152,6 +154,7 @@ function AdminConfirmDialog({
 
     return () => {
       document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousRootOverflow;
       if (returnFocus?.isConnected) returnFocus.focus();
     };
   }, [requiresPassword]);
@@ -272,13 +275,16 @@ function VehicleEditor({
   useEffect(() => {
     const returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousBodyOverflow = document.body.style.overflow;
+    const previousRootOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
     const firstField = modalRef.current?.querySelector<HTMLElement>(
       'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled])'
     );
     firstField?.focus();
     return () => {
       document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousRootOverflow;
       returnFocus?.focus();
     };
   }, []);
