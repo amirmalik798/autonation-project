@@ -127,6 +127,18 @@ Get-Content .\database\init\006_vehicle_installment_payments.sql -Raw | docker c
 
 Fresh databases apply migration 006 automatically during initial setup. Do not delete the PostgreSQL volume.
 
+### Add company management and branded sale documents
+
+The Companies workspace lets administrators manage seller/company profiles and select the issuing company when recording a vehicle sale. The selected company's name, address, contact details and logo are snapshotted on the sale so later profile edits do not change previously issued sale documents.
+
+For an existing database, apply migration 009 once from the project root in PowerShell:
+
+```powershell
+Get-Content .\database\init\009_companies_and_sale_issuers.sql -Raw | docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+```
+
+This creates the `companies` table and adds the company reference and seller identity snapshot fields to `vehicle_sales`. Existing sales are preserved; sales without a company snapshot remain readable using the existing AutoNation fallback. Fresh databases apply migration 009 automatically during initial setup because Docker processes the numbered files in `database/init` in filename order. Do not delete the PostgreSQL volume.
+
 ### Generated agreements and payment receipts
 
 Sale agreements and instalment receipts are generated on demand as PDF documents by the backend. They are rendered from protected sale/payment records in PostgreSQL rather than saved as static files.
@@ -162,7 +174,7 @@ INTERNAL_API_URL=http://localhost:3002
 NEXT_PUBLIC_API_BASE_URL=http://localhost:3002
 ```
 
-Initialize the database by executing **all** SQL files in `database/init` against the `autonation` database in filename order: `001_schema.sql`, `002_vehicle_admin_gallery.sql`, `003_inquiry_management.sql`, `004_vehicle_identifier.sql`, `005_vehicle_sales.sql`, `006_vehicle_installment_payments.sql`, `007_financial_integrity.sql`, and `008_vehicle_chassis_and_sale_price_words.sql`. Use `psql -v ON_ERROR_STOP=1` for each file so a failed statement stops the migration instead of being silently skipped. Then, in two terminals:
+Initialize the database by executing **all** SQL files in `database/init` against the `autonation` database in filename order: `001_schema.sql`, `002_vehicle_admin_gallery.sql`, `003_inquiry_management.sql`, `004_vehicle_identifier.sql`, `005_vehicle_sales.sql`, `006_vehicle_installment_payments.sql`, `007_financial_integrity.sql`, `008_vehicle_chassis_and_sale_price_words.sql`, and `009_companies_and_sale_issuers.sql`. Use `psql -v ON_ERROR_STOP=1` for each file so a failed statement stops the migration instead of being silently skipped. Then, in two terminals:
 
 ```powershell
 cd backend
