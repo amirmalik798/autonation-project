@@ -564,13 +564,13 @@ export default function AdminInstallmentsPage() {
     : null;
 
   if (authState === "checking") {
-    return <main id="main-content" className="crm-gate"><div className="crm-gate-card"><span className="crm-wordmark">AN<span>.</span></span><h1>Loading installment tracking…</h1></div></main>;
+    return <main id="main-content" className="crm-gate" tabIndex={-1}><div className="crm-gate-card"><span className="crm-wordmark">AN<span>.</span></span><h1>Loading installment tracking…</h1></div></main>;
   }
   if (authState === "unconfigured") {
-    return <main id="main-content" className="crm-gate"><div className="crm-gate-card"><span className="crm-wordmark">AN<span>.</span></span><h1>Admin access not configured.</h1><a href="/admin">Return to admin setup <b>↗</b></a></div></main>;
+    return <main id="main-content" className="crm-gate" tabIndex={-1}><div className="crm-gate-card"><span className="crm-wordmark">AN<span>.</span></span><h1>Admin access not configured.</h1><a href="/admin">Return to admin setup <b>↗</b></a></div></main>;
   }
   if (authState === "logged-out") {
-    return <main id="main-content" className="crm-gate"><div className="crm-gate-card"><span className="crm-wordmark">AN<span>.</span></span><h1>Sign in to view installment tracking.</h1><a href="/admin">Go to secure admin sign in <b>↗</b></a></div></main>;
+    return <main id="main-content" className="crm-gate" tabIndex={-1}><div className="crm-gate-card"><span className="crm-wordmark">AN<span>.</span></span><h1>Sign in to view installment tracking.</h1><a href="/admin">Go to secure admin sign in <b>↗</b></a></div></main>;
   }
 
   return (
