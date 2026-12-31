@@ -3205,3 +3205,79 @@
 @media (prefers-reduced-motion: reduce) {
   .admin-photo-preview-image > img { transition: none; }
 }
+
+
+/* Vehicle editor close-control refinement */
+.admin-editor-header {
+  align-items: center;
+  gap: 16px;
+}
+.admin-editor-header > div:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-right: 8px;
+}
+.admin-icon-button {
+  position: relative;
+  z-index: 6;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 1px solid rgba(181, 199, 220, .28);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .025);
+  color: #f5f8fc;
+  font-size: 23px;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background .18s ease,
+    border-color .18s ease,
+    box-shadow .18s ease,
+    color .18s ease,
+    transform .18s ease;
+}
+.admin-icon-button:hover:not(:disabled) {
+  border-color: rgba(255, 126, 134, .65);
+  background: rgba(213, 53, 64, .16);
+  color: #fff;
+  box-shadow: 0 0 0 4px rgba(213, 53, 64, .09);
+  transform: translateY(-1px);
+}
+.admin-icon-button:active:not(:disabled) {
+  transform: scale(.96);
+}
+.admin-icon-button:focus-visible {
+  outline: 3px solid #ff9097;
+  outline-offset: 3px;
+}
+.admin-icon-button:disabled {
+  cursor: wait;
+  opacity: .55;
+}
+@media (max-width: 640px) {
+  .admin-editor-header {
+    gap: 12px;
+    padding-inline: 16px;
+  }
+  .admin-editor-header > div:first-child {
+    padding-right: 0;
+  }
+  .admin-icon-button {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    flex-basis: 42px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-icon-button {
+    transition: none;
+  }
+}
