@@ -49,9 +49,9 @@ export default async function HomePage() {
   const vehicles = await getFeaturedVehicles();
 
   return (
-    <main id="home">
+    <>
       <SiteHeader />
-
+      <main id="home">
       <section id="main-content" tabIndex={-1} className="hero-section">
         <div className="hero-backdrop" />
         <div className="container hero-content">
@@ -157,7 +157,8 @@ export default async function HomePage() {
         </div>
       </section>
 
+      </main>
       <SiteFooter />
-    </main>
+    </>
   );
 }
