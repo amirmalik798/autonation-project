@@ -584,7 +584,7 @@ export async function generatePaymentReceiptPdf(data: PaymentReceiptPdfData) {
     const documentTitle = "PAYMENT RECEIPT";
     const amountWords = amountToWords(data.amount, data.currency);
     const vehicle = [data.model_year, data.make, data.model, data.trim].filter(Boolean).join(" ");
-    drawMainHeader(doc, documentTitle, "Acknowledgement of a payment recorded against a vehicle sale", data.receipt_number);
+    drawMainHeader(doc, documentTitle, "Acknowledgement of a payment recorded against a vehicle sale", data.receipt_number, { name: data.company_name, address: data.company_address, logo: data.company_logo });
 
     const cardX = 44;
     const cardWidth = doc.page.width - 88;
@@ -611,7 +611,6 @@ export async function generatePaymentReceiptPdf(data: PaymentReceiptPdfData) {
     doc.y = amountCardY + amountCardHeight + 13;
 
     const seller = { name: data.company_name, address: data.company_address, phone: data.company_contact_number, email: data.company_email };
-    drawMainHeader(doc, documentTitle, "Acknowledgement of a payment recorded against a vehicle sale", data.receipt_number, { name: seller.name, address: seller.address, logo: data.company_logo });
     sectionHeading(doc, "01  Receipt details", documentTitle);
     keyValueGrid(doc, [
       { label: "Receipt number", value: data.receipt_number },
