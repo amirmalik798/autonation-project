@@ -25,3 +25,12 @@ export function vehicleMediaUrl(path: string | null | undefined): string {
 
   return API_BASE + normalized;
 }
+
+/**
+ * Uploaded vehicle photos use the same-origin media proxy. Request them
+ * directly instead of routing them through Next.js image optimization so
+ * the frontend media route can proxy the persistent backend upload volume.
+ */
+export function shouldUnoptimizeVehicleImage(src: string): boolean {
+  return !src.startsWith("/") || src.startsWith("/media/vehicles/");
+}
