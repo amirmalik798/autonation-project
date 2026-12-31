@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./public-experience.css";
+import "./resilience.css";
+import { NetworkStatus } from "./components/network-status";
 
 export const metadata: Metadata = {
   title: "AutoNation Rwanda | Your Journey, Our Drive",
@@ -18,7 +20,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body><a className="skip-link" href="#main-content">Skip to main content</a>{children}</body>
+      <body><a className="skip-link" href="#main-content">Skip to main content</a><NetworkStatus />{children}</body>
     </html>
   );
 }

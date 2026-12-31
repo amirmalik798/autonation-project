@@ -1,0 +1,24 @@
+.network-status-banner{position:fixed;z-index:2000;top:12px;left:50%;transform:translateX(-50%);width:min(760px,calc(100vw - 28px));display:flex;align-items:center;gap:13px;padding:13px 15px;border:1px solid rgba(255,255,255,.13);border-radius:16px;background:rgba(13,20,32,.96);box-shadow:0 18px 55px rgba(0,0,0,.34);backdrop-filter:blur(18px);color:#f4f7fb;animation:network-enter .28s cubic-bezier(.2,.8,.2,1) both}
+.network-status-banner.is-offline,.network-status-banner.is-unreachable{border-color:rgba(255,125,133,.35)}
+.network-status-banner.is-service-unavailable{border-color:rgba(255,190,96,.38)}
+.network-status-indicator{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:11px;background:rgba(255,113,124,.12);color:#ff9aa1}
+.network-status-banner.is-service-unavailable .network-status-indicator{background:rgba(255,190,96,.13);color:#ffd08a}
+.network-status-icon{font-size:17px;font-weight:800}
+.network-status-spinner{width:17px;height:17px;border:2px solid rgba(255,255,255,.2);border-top-color:#8ec5ff;border-radius:50%;animation:network-spin .7s linear infinite}
+.network-status-copy{min-width:0;display:flex;flex:1;flex-direction:column;gap:3px}
+.network-status-copy strong{font-size:13px;letter-spacing:.01em}
+.network-status-copy>span{color:#aebccd;font-size:11px;line-height:1.5}
+.network-status-retry{flex:0 0 auto;padding:9px 12px;border:1px solid rgba(255,255,255,.17);border-radius:10px;background:rgba(255,255,255,.07);color:#f4f7fb;font:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+.network-status-retry:hover:not(:disabled){background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.3);transform:translateY(-1px)}
+.network-status-retry:disabled{opacity:.55;cursor:wait}
+.network-status-toast{position:fixed;z-index:2000;right:18px;bottom:18px;width:min(380px,calc(100vw - 36px));display:flex;align-items:flex-start;gap:11px;padding:14px 15px;border:1px solid rgba(82,211,157,.32);border-radius:15px;background:rgba(11,25,25,.96);box-shadow:0 18px 55px rgba(0,0,0,.32);color:#eafaf3;animation:network-toast-in .3s cubic-bezier(.2,.8,.2,1) both}
+.network-status-toast>span:first-child{width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:rgba(82,211,157,.15);color:#70e4b0;font-size:14px;font-weight:800}
+.network-status-toast>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:3px}
+.network-status-toast strong{font-size:12px}
+.network-status-toast small{color:#a9c9bd;font-size:10px;line-height:1.5}
+.network-status-toast button{border:0;background:transparent;color:#9bb5aa;font-size:20px;line-height:1;cursor:pointer}
+@keyframes network-spin{to{transform:rotate(360deg)}}
+@keyframes network-enter{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes network-toast-in{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){.network-status-banner{align-items:flex-start;gap:10px;padding:12px;border-radius:14px}.network-status-copy strong{font-size:12px}.network-status-copy>span{font-size:10px}.network-status-retry{padding:8px 9px;font-size:10px}.network-status-toast{right:12px;bottom:12px;width:calc(100vw - 24px)}}
+@media(prefers-reduced-motion:reduce){.network-status-banner,.network-status-toast{animation:none}.network-status-spinner{animation-duration:2s}.network-status-retry{transition:none}}
