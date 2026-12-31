@@ -575,7 +575,7 @@ export default function AdminInstallmentsPage() {
 
   return (
     <main id="main-content" className="crm-shell installments-shell" tabIndex={-1}>
-      <AdminNavigation active="installments" adminEmail={adminEmail} onSignOut={handleLogout}/>
+      <AdminNavigation active="installments" adminEmail={adminEmail} onSignOut={handleLogout} disabled={mobileDetailOpen}/>
       <section className="crm-main">
         <header className="crm-topbar"><a href="/" target="_blank" rel="noreferrer">Open website <span>↗</span></a></header>
         <div id="main-content" tabIndex={-1} className="crm-content">
