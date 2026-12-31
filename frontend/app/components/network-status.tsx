@@ -73,7 +73,10 @@ export function NetworkStatus() {
 
   useEffect(() => {
     void checkConnection(false);
-    const handleOffline = () => updateState("offline");
+    const handleOffline = () => {
+      activeProbe.current?.abort();
+      updateState("offline");
+    };
     const handleOnline = () => void checkConnection(true);
     const handleVisibility = () => {
       if (document.visibilityState === "visible") void checkConnection(true);
