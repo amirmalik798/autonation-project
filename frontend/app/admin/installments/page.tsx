@@ -380,7 +380,9 @@ export default function AdminInstallmentsPage() {
       ? document.activeElement
       : null;
     const previousOverflow = document.body.style.overflow;
+    const previousRootOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
 
     const getFocusable = () => Array.from(
       dialog.querySelectorAll<HTMLElement>(
@@ -425,6 +427,7 @@ export default function AdminInstallmentsPage() {
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
+      document.documentElement.style.overflow = previousRootOverflow;
       window.removeEventListener("keydown", handleKeyDown);
       if (previousFocus?.isConnected) previousFocus.focus();
     };
