@@ -888,12 +888,12 @@ export default function AdminPage() {
 
 
   if (authState === "checking") {
-    return <main id="main-content" className="admin-gate"><div className="admin-gate-card"><span className="admin-brand-mark">AN<span>.</span></span><p>SECURE ADMINISTRATION</p><h1>Preparing your workspace…</h1></div></main>;
+    return <main id="main-content" className="admin-gate" tabIndex={-1}><div className="admin-gate-card"><span className="admin-brand-mark">AN<span>.</span></span><p>SECURE ADMINISTRATION</p><h1>Preparing your workspace…</h1></div></main>;
   }
 
   if (authState === "unconfigured") {
     return (
-      <main id="main-content" className="admin-gate">
+      <main id="main-content" className="admin-gate" tabIndex={-1}>
         <div className="admin-gate-card admin-setup-card">
           <span className="admin-brand-mark">AN<span>.</span></span>
           <p>SECURE ADMINISTRATION</p>
@@ -908,7 +908,7 @@ export default function AdminPage() {
 
   if (authState === "logged-out") {
     return (
-      <main id="main-content" className="admin-gate">
+      <main id="main-content" className="admin-gate" tabIndex={-1}>
         <div className="admin-login-layout">
           <div className="admin-login-brand-panel">
             <span className="admin-brand-mark">AN<span>.</span></span>
