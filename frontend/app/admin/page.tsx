@@ -972,7 +972,7 @@ export default function AdminPage() {
             </div>
 
             <div className="admin-list-toolbar">
-              <label className="admin-list-search"><span>⌕</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search make, model, plate or chassis #" aria-label="Search vehicle inventory" autoComplete="off"/><small className="admin-live-search-hint">LIVE</small></label>
+              <label className="admin-list-search"><span>⌕</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search make, model, plate or chassis #" aria-label="Search vehicle inventory" autoComplete="off"/></label>
               <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter by vehicle status">
                 <option value="all">All statuses</option><option value="available">Available</option><option value="reserved">Reserved</option><option value="sold">Sold</option><option value="hidden">Hidden</option>
               </select>
