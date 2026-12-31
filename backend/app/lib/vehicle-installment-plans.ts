@@ -77,7 +77,7 @@ export async function persistVehicleSale(
 
   if (existing && (hasPayments || existing.payment_mode === "paid_in_full")) {
     const unchanged =
-      existing.company_id === sale.companyId &&
+      (existing.company_id === null || existing.company_id === sale.companyId) &&
       existing.payment_mode === sale.paymentMode &&
       requireMoneyToCents(existing.sale_price_amount, "Saved sale price") === requireMoneyToCents(sale.salePriceAmount, "Agreed sale price") &&
       existing.sale_price_currency.trim() === sale.salePriceCurrency &&
