@@ -45,6 +45,12 @@ export async function persistVehicleSale(
   sale: VehicleSaleInput,
   recordedBy: string,
 ) {
+  const companyResult = await client.query<{ id: string }>(
+    "SELECT id::text AS id FROM companies WHERE id=$1 AND is_active=TRUE",
+    [sale.companyId],
+  );
+  if (!companyResult.rowCount) throw new Error("The selected company is unavailable or inactive. Choose an active company.");
+
   const existingResult = await client.query<{
     payment_mode: string;
     company_id: string | null;
