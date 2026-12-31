@@ -320,7 +320,7 @@ export default function AdminInquiriesPage() {
 
   return (
     <>
-    <main className="crm-shell">
+    <main id="main-content" className="crm-shell">
       <AdminNavigation active="inquiries" adminEmail={adminEmail} onSignOut={handleLogout}/>
 
       <section className="crm-main">
