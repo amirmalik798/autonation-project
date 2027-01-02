@@ -243,7 +243,13 @@ export default function AdminSalesPage() {
       return;
     }
     setDateFilterError("");
+    if (dateFrom === appliedDateFrom && dateTo === appliedDateTo) {
+      void loadSales(1, search, appliedDateFrom, appliedDateTo, sortOrder);
+      return;
+    }
+    salesRequestRef.current += 1;
     setPage(1);
+    setLoading(true);
     setAppliedDateFrom(dateFrom);
     setAppliedDateTo(dateTo);
   }
@@ -252,7 +258,11 @@ export default function AdminSalesPage() {
     setDateFrom("");
     setDateTo("");
     setDateFilterError("");
-    setPage(1);
+    if (appliedDateFrom || appliedDateTo) {
+      salesRequestRef.current += 1;
+      setPage(1);
+      setLoading(true);
+    }
     setAppliedDateFrom("");
     setAppliedDateTo("");
   }
@@ -347,8 +357,8 @@ export default function AdminSalesPage() {
               </div>
 
               <div className="crm-search-row sales-search-row">
-                <label className="crm-search-box"><span>⌕</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search buyer, contact, vehicle, plate or chassis #" aria-label="Search sales records" autoComplete="off"/></label>
-                <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)} aria-label="Sort sales records">
+                <label className="crm-search-box"><span>⌕</span><input type="search" value={search} onChange={(event) => { salesRequestRef.current += 1; setPage(1); setLoading(true); setSearch(event.target.value); }} placeholder="Search buyer, contact, vehicle, plate or chassis #" aria-label="Search sales records" autoComplete="off"/></label>
+                <select value={sortOrder} onChange={(event) => { salesRequestRef.current += 1; setPage(1); setLoading(true); setSortOrder(event.target.value); }} aria-label="Sort sales records">
                   <option value="newest_sale">Newest sale date</option><option value="oldest_sale">Oldest sale date</option><option value="recently_recorded">Recently recorded</option><option value="buyer_asc">Buyer: A–Z</option><option value="vehicle_asc">Vehicle: A–Z</option>
                 </select>
               </div>

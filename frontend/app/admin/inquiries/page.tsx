@@ -272,10 +272,18 @@ export default function AdminInquiriesPage() {
   }
 
   function applyStatus(status: string) {
+    if (status === statusFilter) return;
+    inquiryRequestRef.current += 1;
+    setPage(1);
+    setLoading(true);
     setStatusFilter(status);
   }
 
   function applyPriority(priority: string) {
+    if (priority === priorityFilter) return;
+    inquiryRequestRef.current += 1;
+    setPage(1);
+    setLoading(true);
     setPriorityFilter(priority);
   }
 
@@ -350,11 +358,11 @@ export default function AdminInquiriesPage() {
               </div>
 
               <div className="crm-search-row">
-                <label className="crm-search-box"><span>⌕</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search name, email, phone or message" aria-label="Search customer enquiries" autoComplete="off"/></label>
+                <label className="crm-search-box"><span>⌕</span><input type="search" value={search} onChange={(event) => { inquiryRequestRef.current += 1; setPage(1); setLoading(true); setSearch(event.target.value); }} placeholder="Search name, email, phone or message" aria-label="Search customer enquiries" autoComplete="off"/></label>
                 <select value={priorityFilter} onChange={(event) => applyPriority(event.target.value)} aria-label="Filter by priority">
                   <option value="all">All priorities</option><option value="urgent">Urgent</option><option value="high">High</option><option value="normal">Normal</option><option value="low">Low</option>
                 </select>
-                <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)} aria-label="Sort customer enquiries">
+                <select value={sortOrder} onChange={(event) => { inquiryRequestRef.current += 1; setPage(1); setLoading(true); setSortOrder(event.target.value); }} aria-label="Sort customer enquiries">
                   <option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="updated">Recently updated</option><option value="priority">Highest priority</option>
                 </select>
               </div>

@@ -106,6 +106,9 @@ export function InventoryBrowser({ initialVehicles, initialCount, initialFacets 
   const [transmission, setTransmission] = useState("");
   const [fuelType, setFuelType] = useState("");
   const [yearFrom, setYearFrom] = useState("");
+  const [yearTo, setYearTo] = useState("");
+  const [minimumMileage, setMinimumMileage] = useState("");
+  const [maximumMileage, setMaximumMileage] = useState("");
   const [sort, setSort] = useState("recently_updated");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [page, setPage] = useState(1);
@@ -127,6 +130,9 @@ export function InventoryBrowser({ initialVehicles, initialCount, initialFacets 
     transmission,
     fuelType,
     yearFrom,
+    yearTo,
+    minimumMileage,
+    maximumMileage,
   ].filter(Boolean).length;
 
   useEffect(() => {
@@ -152,6 +158,9 @@ export function InventoryBrowser({ initialVehicles, initialCount, initialFacets 
       if (transmission) params.set("transmission", transmission);
       if (fuelType) params.set("fuelType", fuelType);
       if (yearFrom) params.set("yearFrom", yearFrom);
+      if (yearTo) params.set("yearTo", yearTo);
+      if (minimumMileage) params.set("minMileage", minimumMileage);
+      if (maximumMileage) params.set("maxMileage", maximumMileage);
 
       const apiBase = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3002").replace(/\/$/, "");
 
@@ -172,6 +181,7 @@ export function InventoryBrowser({ initialVehicles, initialCount, initialFacets 
         setVehicles(nextVehicles);
         setCount(Number(payload.count || 0));
         setTotalPages(Math.max(1, Number(payload.totalPages) || 1));
+        setPage(Math.max(1, Number(payload.page) || page));
         if (payload.facets) setFacets(payload.facets);
       } catch (caught) {
         if (!controller.signal.aborted) {
@@ -186,7 +196,7 @@ export function InventoryBrowser({ initialVehicles, initialCount, initialFacets 
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [search, bodyType, make, transmission, fuelType, yearFrom, sort, page, retryVersion]);
+  }, [search, bodyType, make, transmission, fuelType, yearFrom, yearTo, minimumMileage, maximumMileage, sort, page, retryVersion]);
 
   function clearFilters() {
     setSearch("");
@@ -195,12 +205,41 @@ export function InventoryBrowser({ initialVehicles, initialCount, initialFacets 
     setTransmission("");
     setFuelType("");
     setYearFrom("");
+    setYearTo("");
+    setMinimumMileage("");
+    setMaximumMileage("");
     setSort("recently_updated");
     setPage(1);
   }
 
   function updateFilter<T>(setter: (value: T) => void, value: T) {
     setter(value);
+    setPage(1);
+  }
+
+  function updateYearFrom(value: string) {
+    setYearFrom(value);
+    if (value && yearTo && Number(value) > Number(yearTo)) setYearTo("");
+    setPage(1);
+  }
+
+  function updateYearTo(value: string) {
+    setYearTo(value);
+    if (value && yearFrom && Number(value) < Number(yearFrom)) setYearFrom("");
+    setPage(1);
+  }
+
+  function updateMinimumMileage(value: string) {
+    if (value && (!/^[0-9]+$/.test(value) || Number(value) > 2_000_000)) return;
+    setMinimumMileage(value);
+    if (value && maximumMileage && Number(value) > Number(maximumMileage)) setMaximumMileage("");
+    setPage(1);
+  }
+
+  function updateMaximumMileage(value: string) {
+    if (value && (!/^[0-9]+$/.test(value) || Number(value) > 2_000_000)) return;
+    setMaximumMileage(value);
+    if (value && minimumMileage && Number(value) < Number(minimumMileage)) setMinimumMileage("");
     setPage(1);
   }
 
@@ -315,10 +354,25 @@ export function InventoryBrowser({ initialVehicles, initialCount, initialFacets 
             </label>
             <label>
               <span>Model year from</span>
-              <select value={yearFrom} onChange={(event) => updateFilter(setYearFrom, event.target.value)}>
+              <select value={yearFrom} onChange={(event) => updateYearFrom(event.target.value)}>
                 <option value="">Any year</option>
                 {years.map((year) => <option key={year} value={year}>{year} and newer</option>)}
               </select>
+            </label>
+            <label>
+              <span>Model year to</span>
+              <select value={yearTo} onChange={(event) => updateYearTo(event.target.value)}>
+                <option value="">Any year</option>
+                {years.map((year) => <option key={year} value={year}>{year} and older</option>)}
+              </select>
+            </label>
+            <label>
+              <span>Minimum mileage (km)</span>
+              <input type="number" inputMode="numeric" min="0" max="2000000" step="1" value={minimumMileage} onChange={(event) => updateMinimumMileage(event.target.value)} placeholder="No minimum" aria-label="Minimum mileage in kilometres"/>
+            </label>
+            <label>
+              <span>Maximum mileage (km)</span>
+              <input type="number" inputMode="numeric" min="0" max="2000000" step="1" value={maximumMileage} onChange={(event) => updateMaximumMileage(event.target.value)} placeholder="No maximum" aria-label="Maximum mileage in kilometres"/>
             </label>
             <button type="button" className="inventory-clear-button" onClick={clearFilters}>Clear all filters</button>
           </div>

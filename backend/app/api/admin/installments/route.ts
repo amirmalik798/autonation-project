@@ -72,6 +72,16 @@ export async function GET(request: NextRequest) {
     const requestedPage = Number(params.get("page") || 1);
     const page = Number.isInteger(requestedPage) ? Math.max(1, Math.min(10000, requestedPage)) : 1;
     const pageSize = 25;
+    const requestedSort = (params.get("sort") || "priority").trim();
+    const sortOptions: Record<string, string> = {
+      priority: "CASE status WHEN 'overdue' THEN 0 WHEN 'due' THEN 1 WHEN 'upcoming' THEN 2 ELSE 3 END, due_date ASC, buyer_name ASC, installment_number ASC, id ASC",
+      due_soon: "due_date ASC, CASE status WHEN 'overdue' THEN 0 WHEN 'due' THEN 1 WHEN 'upcoming' THEN 2 ELSE 3 END, buyer_name ASC, installment_number ASC, id ASC",
+      due_latest: "due_date DESC, CASE status WHEN 'overdue' THEN 0 WHEN 'due' THEN 1 WHEN 'upcoming' THEN 2 ELSE 3 END, buyer_name ASC, installment_number ASC, id ASC",
+      buyer_asc: "buyer_name ASC, due_date ASC, installment_number ASC, id ASC",
+      balance_desc: "balance DESC, CASE status WHEN 'overdue' THEN 0 WHEN 'due' THEN 1 WHEN 'upcoming' THEN 2 ELSE 3 END, due_date ASC, buyer_name ASC, installment_number ASC, id ASC",
+    };
+    const activeSort = sortOptions[requestedSort] ? requestedSort : "priority";
+    const orderBy = sortOptions[activeSort];
     const asOfDate = kigaliDate();
 
     const values: unknown[] = [asOfDate];
@@ -129,7 +139,7 @@ export async function GET(request: NextRequest) {
       "installment_amount::text AS installment_amount, amount_paid::text AS amount_paid, balance::text AS balance, " +
       "currency, buyer_name, buyer_phone, buyer_email, make, model, trim, model_year, vehicle_identifier, chassis_number, slug, image_url, status " +
       "FROM installment_rows " + filter +
-      " ORDER BY CASE status WHEN 'overdue' THEN 0 WHEN 'due' THEN 1 WHEN 'upcoming' THEN 2 ELSE 3 END, due_date ASC, buyer_name ASC " +
+      " ORDER BY " + orderBy + " " +
       "LIMIT $" + (values.length + 1) + " OFFSET $" + (values.length + 2),
       listValues,
     );
@@ -166,6 +176,7 @@ export async function GET(request: NextRequest) {
       page: currentPage,
       pages,
       pageSize,
+      sort: activeSort,
       asOfDate,
       summary: {
         ...statusCounts,

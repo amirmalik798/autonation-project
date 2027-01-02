@@ -79,7 +79,7 @@ export async function GET(request: NextRequest) {
     }
 
     const requestedPage = Number(request.nextUrl.searchParams.get("page") || 1);
-    const page = Number.isInteger(requestedPage) ? Math.max(1, requestedPage) : 1;
+    const page = Number.isInteger(requestedPage) ? Math.max(1, Math.min(10000, requestedPage)) : 1;
     const pageSize = 25;
     const requestedSort = (request.nextUrl.searchParams.get("sort") || "newest_sale").trim();
     const sortOptions: Record<string, string> = {

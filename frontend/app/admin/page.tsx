@@ -1080,11 +1080,11 @@ export default function AdminPage() {
             </div>
 
             <div className="admin-list-toolbar">
-              <label className="admin-list-search"><span>⌕</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search make, model, plate or chassis #" aria-label="Search vehicle inventory" autoComplete="off"/></label>
-              <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter by vehicle status">
+              <label className="admin-list-search"><span>⌕</span><input type="search" value={search} onChange={(event) => { inventoryRequestRef.current += 1; setPage(1); setLoading(true); setSearch(event.target.value); }} placeholder="Search make, model, plate or chassis #" aria-label="Search vehicle inventory" autoComplete="off"/></label>
+              <select value={statusFilter} onChange={(event) => { inventoryRequestRef.current += 1; setPage(1); setLoading(true); setStatusFilter(event.target.value); }} aria-label="Filter by vehicle status">
                 <option value="all">All statuses</option><option value="available">Available</option><option value="reserved">Reserved</option><option value="sold">Sold</option><option value="hidden">Hidden</option>
               </select>
-              <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)} aria-label="Sort vehicle inventory">
+              <select value={sortOrder} onChange={(event) => { inventoryRequestRef.current += 1; setPage(1); setLoading(true); setSortOrder(event.target.value); }} aria-label="Sort vehicle inventory">
                 <option value="recently_updated">Recently updated</option><option value="recently_added">Recently added</option><option value="oldest_added">Oldest added</option><option value="year_desc">Newest model year</option><option value="year_asc">Oldest model year</option><option value="price_asc">Price: low to high</option><option value="price_desc">Price: high to low</option><option value="make_asc">Make: A–Z</option>
               </select>
             </div>

@@ -235,6 +235,7 @@ export default function AdminInstallmentsPage() {
   const [summary, setSummary] = useState<InstallmentSummary>(EMPTY_SUMMARY);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [sortOrder, setSortOrder] = useState("priority");
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
   const [total, setTotal] = useState(0);
@@ -259,7 +260,7 @@ export default function AdminInstallmentsPage() {
   const [paymentNotes, setPaymentNotes] = useState("");
   const requestRef = useRef(0);
   const planRequestRef = useRef(0);
-  const appliedFiltersRef = useRef({ search: "", status: "all" });
+  const appliedFiltersRef = useRef({ search: "", status: "all", sort: "priority" });
   const isMobileDetailViewport = useMobileDetailDialog(
     mobileDetailOpen,
     detailPanelRef,
@@ -272,11 +273,11 @@ export default function AdminInstallmentsPage() {
     !paymentConfirmationOpen,
   );
 
-  async function loadInstallments(nextPage = page, term = search, status = statusFilter) {
+  async function loadInstallments(nextPage = page, term = search, status = statusFilter, sort = sortOrder) {
     const requestId = ++requestRef.current;
     setLoading(true);
     setError("");
-    const params = new URLSearchParams({ page: String(nextPage), status });
+    const params = new URLSearchParams({ page: String(nextPage), status, sort });
     if (term.trim()) params.set("q", term.trim());
 
     try {
@@ -333,13 +334,13 @@ export default function AdminInstallmentsPage() {
   useEffect(() => {
     if (authState !== "logged-in") return;
     const previous = appliedFiltersRef.current;
-    if (previous.search === search && previous.status === statusFilter) return;
-    appliedFiltersRef.current = { search, status: statusFilter };
+    if (previous.search === search && previous.status === statusFilter && previous.sort === sortOrder) return;
+    appliedFiltersRef.current = { search, status: statusFilter, sort: sortOrder };
     const timeout = window.setTimeout(() => {
-      void loadInstallments(1, search, statusFilter);
+      void loadInstallments(1, search, statusFilter, sortOrder);
     }, 300);
     return () => window.clearTimeout(timeout);
-  }, [search, statusFilter, authState]);
+  }, [search, statusFilter, sortOrder, authState]);
 
   useEffect(() => {
     let active = true;
@@ -610,6 +611,8 @@ export default function AdminInstallmentsPage() {
             </article>
           </section>
 
+          <p className="installments-summary-note" role="note">Summary cards and status counts cover all financed sales. Search, status and sorting controls below only change the payment list.</p>
+
           {error && <div className="crm-error" role="alert">{error}</div>}
 
           <div className="crm-workspace installments-workspace">
@@ -620,7 +623,14 @@ export default function AdminInstallmentsPage() {
               </div>
 
               <div className="crm-search-row installments-search-row">
-                <label className="crm-search-box"><span>⌕</span><input type="search" value={search} onChange={(event) => { setPage(1); setSearch(event.target.value); }} placeholder="Search buyer, phone, vehicle, plate or chassis #" aria-label="Search installment records" autoComplete="off"/></label>
+                <label className="crm-search-box"><span>⌕</span><input type="search" value={search} onChange={(event) => { requestRef.current += 1; setPage(1); setLoading(true); setSearch(event.target.value); }} placeholder="Search buyer, phone, vehicle, plate or chassis #" aria-label="Search installment records" autoComplete="off"/></label>
+                <select value={sortOrder} onChange={(event) => { requestRef.current += 1; setPage(1); setLoading(true); setSortOrder(event.target.value); }} aria-label="Sort installment records">
+                  <option value="priority">Payment priority</option>
+                  <option value="due_soon">Due date: soonest first</option>
+                  <option value="due_latest">Due date: latest first</option>
+                  <option value="buyer_asc">Buyer: A–Z</option>
+                  <option value="balance_desc">Highest remaining balance</option>
+                </select>
               </div>
 
               <div className="installments-status-tabs" role="group" aria-label="Filter installment status">
@@ -632,13 +642,13 @@ export default function AdminInstallmentsPage() {
                   ["upcoming", "Upcoming", summary.upcoming],
                   ["paid", "Paid", summary.paid],
                 ].map(([value, label, count]) => (
-                  <button key={String(value)} type="button" className={statusFilter === value ? "is-active" : ""} aria-pressed={statusFilter === value} onClick={() => { setPage(1); setStatusFilter(String(value)); }}>
+                  <button key={String(value)} type="button" className={statusFilter === value ? "is-active" : ""} aria-pressed={statusFilter === value} onClick={() => { if (statusFilter === String(value)) return; requestRef.current += 1; setPage(1); setLoading(true); setStatusFilter(String(value)); }}>
                     {label}<span>{Number(count).toLocaleString("en-RW")}</span>
                   </button>
                 ))}
               </div>
 
-              <div className="crm-list-caption"><small>{total === 0 ? "No installments found" : "Showing " + Math.min(total, (page - 1) * 25 + 1) + "–" + Math.min(total, page * 25) + " of " + total + " installments"}</small><small>{summary.paid.toLocaleString("en-RW")} paid in full</small></div>
+              <div className="crm-list-caption"><small>{total === 0 ? "No installments found" : "Showing " + Math.min(total, (page - 1) * 25 + 1) + "–" + Math.min(total, page * 25) + " of " + total + " installments"}</small><small>{summary.paid.toLocaleString("en-RW")} instalments fully paid</small></div>
 
               <div className="installments-record-list" aria-busy={loading}>
                 {loading ? (
@@ -666,7 +676,7 @@ export default function AdminInstallmentsPage() {
                 itemLabel="installments"
                 isLoading={loading}
                 ariaLabel="Installment schedule pagination"
-                onPageChange={(nextPage) => void loadInstallments(nextPage, search, statusFilter)}
+                onPageChange={(nextPage) => void loadInstallments(nextPage, search, statusFilter, sortOrder)}
               />
             </section>
 
